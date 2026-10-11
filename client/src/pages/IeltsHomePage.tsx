@@ -8,6 +8,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, IeltsOverview } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '阅读',
@@ -32,8 +33,8 @@ export default function IeltsHomePage() {
       setAttempts((prev) => prev.filter((item) => item.id !== pendingDelete.id));
       showToast('已删除这条练习记录');
       setPendingDelete(null);
-    } catch {
-      showToast('删除失败，请稍后再试');
+    } catch (error) {
+      showToast(describeFailure(error, '删除'), { variant: 'danger' });
     } finally {
       setDeleting(false);
     }

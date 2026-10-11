@@ -11,6 +11,7 @@ import { wordCount } from '../lib/text';
 import type { AttemptFull, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '雅思阅读',
@@ -35,8 +36,8 @@ export default function IeltsAttemptPage() {
       await api.del(`/ielts/attempts/${id}`);
       showToast('已删除');
       navigate('/english/ielts', { replace: true });
-    } catch {
-      showToast('删除失败');
+    } catch (error) {
+      showToast(describeFailure(error, '删除'), { variant: 'danger' });
       setDeleting(false);
     }
   }

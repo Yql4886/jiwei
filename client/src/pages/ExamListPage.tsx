@@ -9,6 +9,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, ExamListItem } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 const TYPE_LABELS: Record<string, string> = {
   cet4: '四级',
@@ -33,8 +34,8 @@ export default function ExamListPage() {
       setAttempts((prev) => prev.filter((item) => item.id !== pendingDelete.id));
       showToast('已删除这份成绩');
       setPendingDelete(null);
-    } catch {
-      showToast('删除失败，请稍后再试');
+    } catch (error) {
+      showToast(describeFailure(error, '删除'), { variant: 'danger' });
     } finally {
       setDeleting(false);
     }

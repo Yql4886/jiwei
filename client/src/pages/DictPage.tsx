@@ -11,6 +11,7 @@ import type {
   DictWord,
 } from '../types';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 const MASTERY_LABELS = ['新词', '眼熟', '会用', '掌握'];
 
@@ -73,8 +74,8 @@ export default function DictPage() {
           showToast(data.onlineEnabled ? '没有查到这个词' : '本地词库没有这个词，可在设置里开启联网兜底');
         }
         await Promise.all([loadSide(), loadBook()]);
-      } catch {
-        showToast('查询失败，请稍后再试');
+      } catch (error) {
+        showToast(describeFailure(error, '查询'), { variant: 'danger' });
       } finally {
         setSearching(false);
       }
@@ -102,9 +103,9 @@ export default function DictPage() {
     try {
       await api.post('/dict/book', { term: word.term });
       await Promise.all([loadBook(), loadSide()]);
-      showToast(`已加入生词本：${word.term}`);
-    } catch {
-      showToast('加入生词本失败');
+      showToast(`已加入生词本：${word.term}`, { variant: 'success' });
+    } catch (error) {
+      showToast(describeFailure(error, '加入生词本'), { variant: 'danger' });
     }
   }
 
@@ -113,8 +114,8 @@ export default function DictPage() {
       const data = await api.patch<{ item: DictBookItem }>(`/dict/book/${item.id}`, { mastery });
       setBook((prev) => prev.map((row) => (row.id === item.id ? data.item : row)));
       await loadSide();
-    } catch {
-      showToast('更新失败');
+    } catch (error) {
+      showToast(describeFailure(error, '更新掌握度'), { variant: 'danger' });
     }
   }
 
@@ -123,14 +124,14 @@ export default function DictPage() {
       await api.del(`/dict/book/${item.id}`);
       setBook((prev) => prev.filter((row) => row.id !== item.id));
       await loadSide();
-    } catch {
-      showToast('移除失败');
+    } catch (error) {
+      showToast(describeFailure(error, '移除'), { variant: 'danger' });
     }
   }
 
   async function runImport() {
     if (!importText.trim()) {
-      showToast('先粘贴内容或选择文件');
+      showToast('先粘贴内容或选择文件', { variant: 'warning' });
       return;
     }
     setImporting(true);
@@ -139,12 +140,16 @@ export default function DictPage() {
         '/dict/import',
         { format: importFormat, text: importText }
       );
-      showToast(`导入完成：新增/更新 ${data.imported} 条${data.skipped ? `，跳过 ${data.skipped} 条` : ''}`);
+      showToast(
+        `导入完成：新增/更新 ${data.imported} 条${data.skipped ? `，跳过 ${data.skipped} 条` : ''}`,
+        { variant: 'success' }
+      );
       if (data.errors.length > 0) console.warn('导入警告：', data.errors);
       setImportText('');
       await loadSide();
-    } catch {
-      showToast('导入失败，检查格式是否正确');
+    } catch (error) {
+      /* 校验类失败（格式/体量）走 400，网络与服务异常各有各的说法 */
+      showToast(describeFailure(error, '导入'), { variant: 'danger' });
     } finally {
       setImporting(false);
     }

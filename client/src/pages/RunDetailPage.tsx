@@ -12,6 +12,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { RunDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 export default function RunDetailPage() {
   const { id } = useParams();
@@ -47,8 +48,8 @@ export default function RunDetailPage() {
       await api.del(`/runs/${run.id}`);
       showToast('已删除');
       navigate('/run', { replace: true });
-    } catch {
-      showToast('删除失败，请稍后再试');
+    } catch (error) {
+      showToast(describeFailure(error, '删除'), { variant: 'danger' });
       setDeleting(false);
     }
   }

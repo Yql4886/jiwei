@@ -11,6 +11,7 @@ import { wordCount } from '../lib/text';
 import type { AttemptFull, ExamReview, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import { describeFailure } from '../lib/errors';
 
 /** 交卷时把翻译与写作合并存进 writing 字段，回看时再拆开 */
 function splitWriting(raw: string): { translation: string; writing: string } {
@@ -49,8 +50,8 @@ export default function AttemptResultPage() {
       await api.del(`/exams/attempts/${id}`);
       showToast('已删除');
       navigate('/english/exam', { replace: true });
-    } catch {
-      showToast('删除失败');
+    } catch (error) {
+      showToast(describeFailure(error, '删除'), { variant: 'danger' });
       setDeleting(false);
     }
   }
