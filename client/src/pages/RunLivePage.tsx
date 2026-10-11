@@ -291,7 +291,10 @@ export default function RunLivePage() {
       </section>
 
       <section className="glass-card run-map-card">
-        <RouteMap points={tracker.points} height={200} referencePace={tracker.avgPace} />
+        {/* 实时页只画单色 polyline：按配速着色要生成几百个 <line>，
+            而实时页每 2 秒就会随 setPoints 重渲染一次（方案 §10-11）。
+            静态详情页才做着色。 */}
+        <RouteMap points={tracker.points} height={200} colorByPace={false} />
         <div className="gps-line">
           {tracker.gps.kind && tracker.gps.kind !== 'transient' ? (
             /* 三分支：各自的原因与下一步都不同（方案 §4.5） */

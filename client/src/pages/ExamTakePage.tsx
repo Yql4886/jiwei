@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import InlineBanner from '../components/InlineBanner';
+import QuestionNav, { useCurrentQuestion } from '../components/QuestionNav';
 import QuizQuestions from '../components/QuizQuestions';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
@@ -107,6 +108,12 @@ export default function ExamTakePage() {
   const answered = objectiveIds.filter((id) => typeof answers[id] === 'number').length;
   const unanswered = objectiveIds.length - answered;
 
+  /* 题号导航：当前题用 IntersectionObserver 跟踪，跳转用 scrollIntoView */
+  const currentQuestionId = useCurrentQuestion(objectiveIds);
+  const jumpToQuestion = useCallback((id: string) => {
+    document.getElementById(`q-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+
   /* 交卷是提交类操作：必须有硬时限（60 秒）。
      答案已由 useStoredState 写在本机，所以任何终态都不会丢答案。 */
   const submitAttempt = useSubmit<ExamSubmitResult>(
@@ -189,6 +196,14 @@ export default function ExamTakePage() {
         </div>
       </section>
 
+      {/* 67 题的关键导航：三态九宫格 + 一键跳到第一道未答 */}
+      <QuestionNav
+        ids={objectiveIds}
+        answers={answers}
+        currentId={currentQuestionId}
+        onJump={jumpToQuestion}
+      />
+
       {timer.remaining === 0 && (
         <p className="error-text">已到建议用时，可以继续作答，也可以直接交卷。</p>
       )}
@@ -204,7 +219,7 @@ export default function ExamTakePage() {
                 <h2>{section.title}</h2>
                 <span className="muted">{items.length} 题</span>
               </div>
-              <QuizQuestions items={items} answers={answers} onSelect={select} startNumber={start} />
+              <QuizQuestions items={items} answers={answers} onSelect={select} startNumber={start} idPrefix="q-" />
             </section>
           );
         }
@@ -227,7 +242,7 @@ export default function ExamTakePage() {
               <div className="glass-card">
                 <ClozePassage passage={section.passage ?? ''} />
               </div>
-              <QuizQuestions items={items} answers={answers} onSelect={select} startNumber={start} />
+              <QuizQuestions items={items} answers={answers} onSelect={select} startNumber={start} idPrefix="q-" />
             </section>
           );
         }
@@ -255,6 +270,7 @@ export default function ExamTakePage() {
                       answers={answers}
                       onSelect={select}
                       startNumber={start}
+                      idPrefix="q-"
                     />
                   </div>
                 );

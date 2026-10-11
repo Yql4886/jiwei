@@ -523,6 +523,75 @@
   opacity: 0.6;
 }
 
+/* ── 题号导航（67 题的三态九宫格） ───────────────────────── */
+
+.qnav-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.qnav-summary {
+  margin-right: auto;
+  color: var(--text-muted);
+  font-size: var(--fs-footnote);
+}
+
+.qnav-grid {
+  display: grid;
+  /* 每格 ≥44×44；320px 下自动 6 列，永不横向滚动 */
+  grid-template-columns: repeat(auto-fill, minmax(var(--hit), 1fr));
+  gap: var(--sp-1);
+}
+
+.qnav-cell {
+  position: relative;
+  min-height: var(--hit);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-faint);
+  font-size: var(--fs-footnote);
+  font-weight: var(--fw-medium);
+  display: grid;
+  place-items: center;
+}
+
+/* 已答：蓝底 + 底部横条（不只靠颜色） */
+.qnav-cell.done {
+  background: var(--sel-bg);
+  color: var(--link);
+}
+
+.qnav-cell.done::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue-fill);
+}
+
+/* 当前题：2px 蓝边框 + 加粗 */
+.qnav-cell.cur {
+  border-color: var(--blue-fill);
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+
+/* 跳转后不要被 sticky 信息条盖住 */
+.quiz-item[id^='q-'] {
+  scroll-margin-top: calc(var(--header-h) + 4.5rem);
+}
+
+
 
 
 

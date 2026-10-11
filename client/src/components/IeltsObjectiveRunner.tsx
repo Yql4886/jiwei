@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import InlineBanner from '../components/InlineBanner';
+import QuestionNav, { useCurrentQuestion } from '../components/QuestionNav';
 import QuizQuestions from '../components/QuizQuestions';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
@@ -111,6 +112,11 @@ export default function IeltsObjectiveRunner({
 
   let numbering = 1;
 
+  const currentQuestionId = useCurrentQuestion(allIds);
+  const jumpToQuestion = useCallback((id: string) => {
+    document.getElementById(`q-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+
   return (
     <div className="page exam-page">
       <section className="exam-bar glass-card">
@@ -123,6 +129,14 @@ export default function IeltsObjectiveRunner({
           </span>
         </div>
       </section>
+
+      {/* 三态九宫格题号导航 + 跳到第一道未答 */}
+      <QuestionNav
+        ids={allIds}
+        answers={answers}
+        currentId={currentQuestionId}
+        onJump={jumpToQuestion}
+      />
 
       {note && <p className="muted">{note}</p>}
 
@@ -152,6 +166,7 @@ export default function IeltsObjectiveRunner({
               answers={answers}
               onSelect={select}
               startNumber={start}
+              idPrefix="q-"
             />
           </section>
         );
