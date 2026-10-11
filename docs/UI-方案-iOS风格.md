@@ -986,4 +986,72 @@ else                                      → 'transient'  // 暂时取不到：
 | `docs/ui-spec/preview.html` | 上一版离线视觉稿（配色需按本方案更新） |
 | `docs/prompts/积微-iOS风格界面设计提示词.md` | 上一轮交付的设计提示词（本方案即按它的约束产出） |
 
+---
+
+## 11. 实施进度
+
+> 基线：`git init` + 首次提交 `4e71783`（改造前，未改任何源码）；`server/data` 已备份到 `G:\jiwei-backups\server-data-20261011-160403`（1045 文件 / 38.4 MB），并加入 `.gitignore`。
+> 每批提交独立可回滚；验证方式：`npm --prefix client run typecheck` + `npm run build:client`。
+
+### 11.1 已完成：P0（提交 `2e13e9e`，20 文件 / +2162 −428）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §2 全部 token | `client/src/theme.css` | iOS 色板（light+dark）+ **旧名别名层**：`--accent→--blue-fill`、`--warm→--orange-text` 等，190 个既有类**不改名**即切到新色板，P2 再逐步改名 |
+| §3.1 顶部导航栏 | `App.tsx` `useScrolledHeader`、`layout.css` `.app-header.scrolled` | 滚动后毛玻璃 + 0.5px 分割线；`min-height: var(--header-h)` 取代硬编码 |
+| §3.2 TabBar | `glass.css` `.bottom-nav/.nav-item` | 改 `min-height` + rem + 每格 ≥44；`aria-disabled` 与角标样式就位 |
+| §3.3 Sheet 无障碍 | `glass.css` `.sheet*` | 结构样式就位（`role/aria-modal/Escape/焦点陷阱`待 P3 补在组件里） |
+| §5.1 硬规则 1（骨架屏） | `components/Skeleton.tsx` + `App.tsx` Suspense fallback | 骨架原子 line/rows/card/stats/ring/heat/page；首屏加载由骨架接管 |
+| §5.1 硬规则 2（硬时限） | `hooks/useSubmit.ts` | 终态 `ok/timeout/offline/server/invalid/canceled`，含已等待秒数 |
+| §5.1 硬规则 3（错误留痕） | `components/ErrorState.tsx`、`InlineBanner.tsx` | 图标 + 标题 + 原因 + 重试 + 数据去向说明 |
+| §5.1 硬规则 5（失败≠空/0） | `hooks/useHabits.tsx`、`StatsPage.tsx` | 习惯列表失败暴露 `error`；统计改 stale-while-revalidate，**失败不再渲染成 0** |
+| §5.2 文案总表（部分） | 今日页 / 统计页 / 跑步页 | 断网与 5xx 分类、数据去向说明 |
+| §5.6 离线策略 | `App.tsx` `OfflineBanner` | 全局离线横幅，写明哪些能用/不能用 |
+| §5.7 Toast | `hooks/useToast.tsx` + `App.tsx` `ToastRegion` | 四变体 + 队列 ≤3 + 手动关闭 + `aria-live`（danger 用 assertive） |
+| §4.1 今日页 | `TodayPage.tsx` | 打卡按钮与整行**分离**、`aria-pressed`、行内失败提示、空/错误态、`.num` |
+| §4.3.4 跑步保存 | `RunLivePage.tsx` | **先落本机再上传**、60s 硬时限、四种终态文案、保存中禁止离开、`结束` 二次确认 |
+| §4.2 计时恢复 | `TimerPage.tsx` + `ProgressRing.tsx` | 恢复帧禁用圆环过渡、`role="timer"` + `aria-label`、环内数字用容器查询（200% 不溢出） |
+| §4.6 统计柱状 | `BarChart.tsx` | 0 值画基线（原来 0 也画 4% 柱）、每柱 `aria-label` |
+| §7.4 防闪白 | `client/index.html` | 首帧前读 `localStorage['jiwei.theme']` 设 `data-theme` + `theme-color` |
+| §10-16 设置页去头像 | — | **未做**（P3） |
+
+### 11.2 待办（按批次）
+
+**P0 剩余**
+- [ ] `HabitsPage`：「保存」按钮补 `保存中…` + `aria-busy` + 15s 硬时限（现状是唯一没有进行中文案的提交入口）
+- [ ] `ExamTakePage` / `IeltsObjectiveRunner`：交卷换 `useSubmit`（60s 硬时限）+ 答案保留提示
+- [ ] 13 处「裸 `加载中…`」逐页换骨架（`RunPage`/`RunHistory`/`RunDetail`/`ExamList`/`ExamTake`/`AttemptResult`/`Ielts*`/`Dict`/`EnglishHome`）
+- [ ] `ErrorBoundary`：「回到今日页」改路由跳转 + 错误详情折叠
+
+**P1 无痛**
+- [ ] 权限三因组件（`!isSecureContext` → 设备不支持 → `PERMISSION_DENIED`），跑步 + 录音 + 设置自检三处复用
+- [ ] `IeltsReadingPage` / `IeltsListeningPage` 拆三态（现在 `if (!test)` 兼任 loading 与 error，加载失败永久停在「加载中…」）
+- [ ] 跑步草稿入口补到 `/run` 与 `/run/history`
+- [ ] 今日页补「今日跑步 / 今日学习」摘要卡（需要新的聚合数据）
+
+**P2 可读**
+- [ ] `layout.css` 全部 px → rem（含 9 类控件固定高度、190 处字号）
+- [ ] `.num` 补齐考试倒计时等 12 处
+- [ ] rem 断点替换 `@media (min-width: 520px)` 三处
+- [ ] `--header-h` 用 `ResizeObserver` 实测，替换 `.exam-bar` 的 48px / `.exam-actions` 的 84px
+
+**P3 一致 + 提升**
+- [ ] `PageBack` 统一返回（14 处 `.run-back` 收口，全仓 0 处 `navigate(-1)`）
+- [ ] 英语层级扁平化（雅思四 tab、词典三 tab、成绩页合并）
+- [ ] 题号九宫格（Sheet 四态编码）
+- [ ] 轨迹图三形态 + 抽稀着色（现在 1200 个 `<line>` / 每 2 秒重渲染）
+- [ ] 热力图 5 档 + `aria-label` + 列表视图
+- [ ] 设置页去头像 + 本机能力自检
+- [ ] `BottomSheet` 五件套（`role="dialog"` / `aria-modal` / Escape / 焦点陷阱 / 焦点回归）
+- [ ] 9 类控件热区补 44（`.chip`/`.check-circle`/`.stepper`/`.weekday-picker`/`.phase-tabs`/`.btn-small`/`.custom-minutes` 已在 CSS 层处理，需逐页回归）
+
+### 11.3 回归清单（当前状态已验证）
+
+- [x] `npm --prefix client run typecheck` 通过（0 error）
+- [x] `npm run build:client` 通过（7.5s）
+- [ ] 深色/浅色逐页走查（视觉回归，需人眼）
+- [ ] 断网四场景手工验证
+- [ ] 320px / 200% 字号手工验证
+
+
 
