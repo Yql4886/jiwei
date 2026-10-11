@@ -242,10 +242,10 @@ export default function IeltsSpeakingPage() {
             </ul>
             <div className="speaking-timers">
               <button className="btn btn-ghost btn-small" onClick={prepare.start}>
-                1 分钟准备（{formatClock(prepare.remaining)}）
+                1 分钟准备（<span className="num">{formatClock(prepare.remaining)}</span>）
               </button>
               <button className="btn btn-ghost btn-small" onClick={talk.start}>
-                陈述 {card.minutes} 分钟（{formatClock(talk.remaining)}）
+                陈述 {card.minutes} 分钟（<span className="num">{formatClock(talk.remaining)}</span>）
               </button>
             </div>
             <div className="segmented">
@@ -288,7 +288,7 @@ export default function IeltsSpeakingPage() {
       <section className="section">
         <div className="section-head">
           <h2>录音回放</h2>
-          <span className="muted">{recording ? `录音中 ${formatClock(recordSeconds)}` : ''}</span>
+          {audioUrl && <span className="muted">已录制 <span className="num">{formatClock(recordSeconds)}</span></span>}
         </div>
         <div className="glass-card speaking-recorder">
           {recording ? (

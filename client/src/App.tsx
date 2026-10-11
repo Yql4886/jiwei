@@ -128,6 +128,38 @@ function useScrolledHeader(): boolean {
   return scrolled;
 }
 
+/**
+ * 实测头部高度写入 --header-h。
+ * 为什么不能写死：字体放大到 200% 时头部会变高，考试页那条 sticky 信息条
+ * 如果还用固定偏移就会被压在头部下面（原实现假设头部正好 48px）。
+ */
+function useMeasuredHeader(): (el: HTMLElement | null) => void {
+  const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!headerEl) return;
+    const apply = () => {
+      const h = headerEl.getBoundingClientRect().height;
+      if (h > 0) {
+        document.documentElement.style.setProperty('--header-h', `${Math.round(h)}px`);
+      }
+    };
+    apply();
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(apply);
+      observer.observe(headerEl);
+    }
+    window.addEventListener('orientationchange', apply);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('orientationchange', apply);
+    };
+  }, [headerEl]);
+
+  return setHeaderEl;
+}
+
 /** 全局离线提示：说清哪些能用、哪些不能。提醒只是页面内提示，不是系统通知 */
 function OfflineBanner() {
   const [online, setOnline] = useState(() =>
@@ -223,19 +255,28 @@ function Shell() {
   const location = useLocation();
   const navigate = useNavigate();
   const scrolled = useScrolledHeader();
+  const setHeaderEl = useMeasuredHeader();
 
   if (loading) {
+    /* 首屏用骨架屏，不是空白页也不是裸文字（方案 §5.1 硬规则 1） */
     return (
-      <div className="app-loading">
-        <Sprout stage={1} size={72} />
-        <p>积微正在发芽…</p>
+      <div className="app-shell">
+        <header className="app-header" ref={setHeaderEl}>
+          <span className="brand">
+            <Sprout stage={2} size={34} />
+            <span>积微</span>
+          </span>
+        </header>
+        <main className="app-main">
+          <SkeletonPage cards={2} />
+        </main>
       </div>
     );
   }
 
   return (
     <div className="app-shell">
-      <header className={`app-header${scrolled ? ' scrolled' : ''}`}>
+      <header className={`app-header${scrolled ? ' scrolled' : ''}`} ref={setHeaderEl}>
         <Link to="/" className="brand">
           <Sprout stage={2} size={34} />
           <span>积微</span>

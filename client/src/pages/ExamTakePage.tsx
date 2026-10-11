@@ -184,7 +184,8 @@ export default function ExamTakePage() {
         </Link>
         <div className="exam-bar-info">
           <strong>{paper.title}</strong>
-          <span className={timer.remaining === 0 ? 'error-text' : 'muted'}>
+          {/* 倒计时每秒变一次，必须等宽数字，否则整行左右抖 */}
+          <span className={`num${timer.remaining === 0 ? ' error-text' : ' muted'}`}>
             剩余 {formatClock(timer.remaining)} · 已答 {answered}/{objectiveIds.length}
           </span>
         </div>

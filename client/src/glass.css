@@ -94,7 +94,7 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: var(--hit);
+  min-height:  var(--hit);
   transform: translateY(-50%);
 }
 
@@ -115,7 +115,7 @@
   align-items: center;
   justify-content: center;
   width: var(--hit);
-  height: var(--hit);
+  min-height:  var(--hit);
   flex: none;
   border-radius: 50%;
   color: var(--text-muted);
@@ -232,8 +232,8 @@
 .switch {
   position: relative;
   display: inline-flex;
-  width: 48px;
-  height: 28px;
+  width: 3rem;
+  min-height:  1.75rem;
   flex: none;
 }
 
@@ -256,10 +256,10 @@
 .switch span::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.25rem;
+  min-height:  1.25rem;
   border-radius: 50%;
   background: var(--surface-solid);
   box-shadow: var(--shadow-soft);
@@ -316,7 +316,7 @@
   align-items: center;
   justify-content: center;
   width: 1.75rem;
-  height: 1.75rem;
+  min-height:  1.75rem;
   flex: none;
   border-radius: 50%;
   border: 2px solid var(--gray-icon);
@@ -337,7 +337,7 @@
   display: grid;
   place-items: center;
   width: var(--hit);
-  height: var(--hit);
+  min-height:  var(--hit);
   flex: none;
   border-radius: 50%;
   background: none;
@@ -353,7 +353,7 @@
 .stepper button {
   position: relative;
   width: 2.375rem;
-  height: 2.375rem;
+  min-height:  2.375rem;
   border-radius: 50%;
   font-size: var(--fs-title-3);
   font-weight: var(--fw-bold);
@@ -365,12 +365,12 @@
 .stepper button::after {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -0.1875rem;
   border-radius: 50%;
 }
 
 .stepper strong {
-  min-width: 64px;
+  min-width: 4rem;
   text-align: center;
 }
 
@@ -402,7 +402,7 @@
 
 .sheet-handle {
   width: 2.25rem;
-  height: 0.3125rem;
+  min-height:  0.3125rem;
   margin: var(--sp-1) auto var(--sp-3);
   border-radius: 2px;
   background: var(--border-strong);
@@ -455,7 +455,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0.125rem;
   min-height: var(--hit);
   padding: var(--sp-1) 0;
   border-radius: var(--radius-btn);
@@ -478,10 +478,10 @@
 /* 角标：数字用 .num，红底白字 */
 .nav-badge {
   position: absolute;
-  top: 2px;
+  top: 0.125rem;
   right: 22%;
   min-width: 1.125rem;
-  height: 1.125rem;
+  min-height:  1.125rem;
   padding: 0 0.25rem;
   border-radius: var(--radius-chip);
   background: var(--red-fill);
@@ -518,7 +518,7 @@
 
 /* 左侧 3px 色条表达语义，不用整块彩色底 */
 .toast-bar {
-  width: 3px;
+  width: 0.1875rem;
   align-self: stretch;
   border-radius: 2px;
   background: var(--text-muted);
@@ -564,11 +564,11 @@
   transform: translateX(-50%);
   z-index: 70;
   width: calc(100% - 24px);
-  max-width: 456px;
+  max-width: 28.5rem;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 12px;
+  gap: 0.625rem;
+  padding: 0.6875rem 0.75rem;
   border-radius: var(--radius);
   background: var(--surface-solid);
   border: 1px solid var(--border);
@@ -589,11 +589,11 @@
 }
 
 .reminder-banner strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .reminder-banner span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
@@ -622,7 +622,7 @@
 /* 按钮/内联的小菊花（CSS 画，不引图片） */
 .spinner {
   width: 1rem;
-  height: 1rem;
+  min-height:  1rem;
   flex: none;
   border: 2px solid currentColor;
   border-right-color: transparent;

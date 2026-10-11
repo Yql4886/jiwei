@@ -316,7 +316,9 @@ export default function RunLivePage() {
       <section className="section">
         <div className="section-head">
           <h2>分段</h2>
-          <span className="muted">本公里 {Math.round(tracker.splitProgress * 100)}%</span>
+          <span className="muted">
+            本公里 <span className="num">{Math.round(tracker.splitProgress * 100)}</span>%
+          </span>
         </div>
         <div className="glass-card split-card">
           <div className="stage-progress split-current">

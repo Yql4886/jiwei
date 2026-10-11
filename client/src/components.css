@@ -3,7 +3,7 @@
    依据 docs/UI-方案-iOS风格.md §5、§6
    ============================================================ */
 
-/* 读屏专用文本 */
+/* 读屏专用文本。故意用 px：它不该随字体缩放（这不是排版尺寸，是"藏起来"） */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -61,7 +61,7 @@
 
 .sk-dot {
   width: 2.25rem;
-  height: 2.25rem;
+  min-height:  2.25rem;
   flex: none;
   border-radius: 50%;
 }
@@ -75,7 +75,7 @@
 }
 
 .sk-card {
-  height: 6rem;
+  min-height:  6rem;
   border-radius: var(--radius-card);
 }
 
@@ -103,7 +103,7 @@
 .sk-heat {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
+  gap: 0.1875rem;
 }
 
 .sk-heat-cell {
@@ -281,7 +281,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(var(--header-h) + env(safe-area-inset-top));
+  /* --header-h 由 ResizeObserver 实测（已含顶部安全区），字体放大后不会与头部重叠 */
+  top: var(--header-h);
   z-index: var(--z-banner);
   width: calc(100% - 1.5rem);
   max-width: 26rem;
@@ -317,7 +318,7 @@
 
 .bar-zero {
   width: 100%;
-  height: 2px;
+  min-height:  0.125rem;
   border-radius: 2px;
   background: var(--border-strong);
 }
@@ -425,7 +426,7 @@
 
 .rec-dot {
   width: 0.625rem;
-  height: 0.625rem;
+  min-height:  0.625rem;
   border-radius: 50%;
   background: var(--red-fill);
   animation: rec-pulse 1.6s ease-in-out infinite;

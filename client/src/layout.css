@@ -75,7 +75,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .section-head {
@@ -85,37 +85,37 @@
 }
 
 .section-head h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .section-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 13px;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .eyebrow {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-3);
-  margin-bottom: 2px;
+  margin-bottom: 0.125rem;
 }
 
 /* Today */
 .today-hero {
-  padding: 18px;
+  padding: 1.125rem;
 }
 
 .today-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .today-heading h1 {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .today-count {
@@ -126,20 +126,20 @@
 }
 
 .today-count strong {
-  font-size: 26px;
+  font-size: 1.625rem;
   color: var(--accent-strong);
 }
 
 .today-count span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .growth-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 14px;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
 }
 
 .growth-row > div:nth-child(2) {
@@ -148,24 +148,24 @@
 }
 
 .growth-text {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .growth-sub {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .focus-quick {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
   flex: none;
-  height: 38px;
-  padding: 0 13px;
+  min-height:  2.375rem;
+  padding: 0 0.8125rem;
   border-radius: 19px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--accent-strong);
   background: var(--accent-soft);
@@ -175,8 +175,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 26px 16px;
+  gap: 0.625rem;
+  padding: 1.625rem 1rem;
   text-align: center;
   color: var(--text-2);
 }
@@ -184,15 +184,15 @@
 .habit-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .habit-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   width: 100%;
-  padding: 13px 14px;
+  padding: 0.8125rem 0.875rem;
   text-align: left;
   transition: transform 0.12s ease, border-color 0.2s ease;
 }
@@ -206,7 +206,7 @@
 }
 
 .habit-icon {
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   flex: none;
 }
@@ -216,11 +216,11 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 .habit-name {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 650;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -231,27 +231,27 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  font-size: 12px;
+  gap: 0.25rem;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .habit-reminder {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 0.1875rem;
   color: var(--warm);
 }
 
 .streak-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 0.1875rem;
   flex: none;
-  height: 24px;
-  padding: 0 8px;
+  min-height:  1.5rem;
+  padding: 0 0.5rem;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--warm);
   background: var(--warm-soft);
@@ -259,26 +259,26 @@
 
 /* Timer */
 .timer-page {
-  gap: 16px;
+  gap: 1rem;
 }
 
 .timer-presets {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .custom-preset {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .custom-minutes {
-  width: 64px;
-  height: 34px;
-  padding: 0 8px;
+  width: 4rem;
+  min-height:  2.125rem;
+  padding: 0 0.5rem;
   text-align: center;
 }
 
@@ -286,23 +286,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 20px 16px 22px;
+  gap: 1.125rem;
+  padding: 1.25rem 1rem 1.375rem;
 }
 
 .phase-tabs {
   display: flex;
-  gap: 6px;
-  padding: 4px;
+  gap: 0.375rem;
+  padding: 0.25rem;
   border-radius: var(--radius);
   background: var(--surface-strong);
 }
 
 .phase-tabs button {
-  height: 32px;
-  padding: 0 14px;
+  min-height:  2rem;
+  padding: 0 0.875rem;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -314,28 +314,28 @@
 }
 
 .timer-time {
-  font-size: 52px;
+  font-size: 3.25rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .timer-phase-label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-2);
-  margin-top: 2px;
+  margin-top: 0.125rem;
 }
 
 .round-dots {
   display: flex;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
 }
 
 .round-dots span {
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  min-height:  0.5rem;
   border-radius: 50%;
   background: var(--surface-strong);
   border: 1px solid var(--border);
@@ -349,11 +349,11 @@
 .timer-controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 0.875rem;
 }
 
 .timer-bind {
-  padding: 14px;
+  padding: 0.875rem;
 }
 
 .timer-bind .field {
@@ -365,14 +365,14 @@
 .streak-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .habit-manage-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 13px;
+  gap: 0.625rem;
+  padding: 0.75rem 0.8125rem;
 }
 
 .habit-manage-main {
@@ -380,21 +380,21 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 .template-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .template-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 13px;
+  gap: 0.25rem;
+  padding: 0.8125rem;
   text-align: left;
   transition: transform 0.12s ease;
 }
@@ -404,16 +404,16 @@
 }
 
 .template-icon {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .template-name {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .template-desc {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -422,13 +422,13 @@
 }
 
 .habit-form {
-  padding-top: 2px;
+  padding-top: 0.125rem;
 }
 
 .icon-picker {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .icon-picker button {
@@ -436,7 +436,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 1.25rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
   border: 1px solid transparent;
@@ -449,14 +449,14 @@
 
 .weekday-picker {
   display: flex;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .weekday-picker button {
-  width: 38px;
-  height: 38px;
+  width: 2.375rem;
+  min-height:  2.375rem;
   border-radius: 50%;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-2);
   background: var(--surface-strong);
@@ -470,7 +470,7 @@
 .reminder-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .reminder-row .input {
@@ -480,64 +480,64 @@
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 0.625rem;
+  margin-top: 0.375rem;
 }
 
 /* Stats */
 .stats-cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .stat-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 14px;
+  gap: 0.1875rem;
+  padding: 0.875rem;
 }
 
 .stat-card span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .stat-card strong {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .month-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-2);
 }
 
 .heatmap-card {
-  padding: 14px;
+  padding: 0.875rem;
 }
 
 .heatmap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .heatmap-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .heatmap-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .heatmap-cell {
@@ -562,41 +562,41 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .heatmap-scale {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .heatmap-scale .heatmap-cell {
-  width: 12px;
+  width: 0.75rem;
   aspect-ratio: 1;
 }
 
 .ring-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .ring-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 16px 10px 13px;
+  gap: 0.375rem;
+  padding: 1rem 0.625rem 0.8125rem;
 }
 
 .ring-emoji {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .ring-name {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   max-width: 100%;
   overflow: hidden;
@@ -605,19 +605,20 @@
 }
 
 .ring-value {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .chart-card {
-  padding: 16px 14px 10px;
+  padding: 1rem 0.875rem 0.625rem;
 }
 
 .bar-chart {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  height: 150px;
+  gap: 0.5rem;
+  /* 图容器必须有确定高度：柱用百分比高度，父级 auto 会塌 */
+  height: 9.375rem;
 }
 
 .bar-col {
@@ -625,15 +626,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  height: 100%;
+  gap: 0.375rem;
+  min-height:  100%;
   min-width: 0;
 }
 
 .bar-track {
   flex: 1;
   width: 100%;
-  max-width: 34px;
+  max-width: 2.125rem;
   display: flex;
   align-items: flex-end;
   border-radius: 4px;
@@ -648,7 +649,7 @@
 }
 
 .bar-label {
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -659,8 +660,8 @@
 .streak-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
 }
 
 .streak-row strong {
@@ -672,13 +673,13 @@
 .profile-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 18px;
+  gap: 0.875rem;
+  padding: 1.125rem;
 }
 
 .profile-avatar {
-  width: 52px;
-  height: 52px;
+  width: 3.25rem;
+  min-height:  3.25rem;
   flex: none;
   display: flex;
   align-items: center;
@@ -689,36 +690,36 @@
 }
 
 .profile-card h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .profile-meta {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
+  gap: 0.3125rem;
+  font-size: 0.8125rem;
   color: var(--text-2);
 }
 
 .settings-card {
-  padding: 14px;
+  padding: 0.875rem;
 }
 
 .settings-segmented {
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
 }
 
 .settings-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
   color: var(--text-2);
 }
 
 /* Desktop / wider phones */
-@media (min-width: 520px) {
+@media (min-width: 32.5rem) {
   .app-header {
-    padding-top: 18px;
+    padding-top: 1.125rem;
   }
 
   .template-grid {
@@ -748,24 +749,24 @@
 .run-hero {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 0.875rem;
+  padding: 1.125rem;
 }
 
 .run-hero-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .run-hero-head h1 {
-  font-size: 32px;
+  font-size: 2rem;
   font-variant-numeric: tabular-nums;
 }
 
 .run-hero-head h1 small {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -774,67 +775,67 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
-  font-size: 12px;
+  gap: 0.25rem;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .run-hero-meta span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.3125rem;
 }
 
 .run-chart {
-  padding: 12px 10px 6px;
+  padding: 0.75rem 0.625rem 0.375rem;
 }
 
 .run-hero-hint {
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .plan-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px;
+  gap: 0.25rem;
+  padding: 0.875rem;
   color: var(--text);
 }
 
 .plan-card strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .plan-card span {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--text-2);
 }
 
 .plan-card em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .run-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .run-list-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
   color: var(--text);
 }
 
@@ -844,14 +845,14 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 /* 列表行里的可点区域（行内还要放删除按钮，不能整行是链接） */
 .run-list-link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   flex: 1;
   min-width: 0;
   color: var(--text);
@@ -859,8 +860,8 @@
 
 /* 应用内确认弹层文案（替代被嵌入式预览拦截的原生 confirm） */
 .confirm-message {
-  margin-bottom: 16px;
-  font-size: 14px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--text-2);
 }
@@ -878,28 +879,28 @@
 }
 
 .draft-box strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* 错误边界兜底页 */
 .error-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .error-card .sheet-actions {
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 
 .run-list-row small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-3);
 }
 
 .run-list-icon {
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  min-height:  2.25rem;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -910,7 +911,7 @@
 }
 
 .run-list-pace {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
@@ -919,28 +920,28 @@
 .run-start-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
+  gap: 0.75rem;
+  padding: 1.125rem;
 }
 
 .run-start-card h1 {
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 
 .stage-preview {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 260px;
+  gap: 0.5rem;
+  max-height: 16.25rem;
   overflow-y: auto;
-  padding: 2px 0;
+  padding: 0.125rem 0;
 }
 
 .stage-preview li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
 }
 
 .stage-preview em {
@@ -951,9 +952,9 @@
 
 .stage-tag {
   flex: none;
-  padding: 2px 8px;
+  padding: 0.125rem 0.5rem;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   background: var(--surface-strong);
   color: var(--text-2);
@@ -982,29 +983,29 @@
 .stage-banner {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 0.625rem;
+  padding: 0.875rem;
 }
 
 .stage-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .stage-head strong {
   flex: 1;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .stage-remain {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .stage-progress {
-  height: 6px;
+  min-height:  0.375rem;
   border-radius: 3px;
   background: var(--surface-strong);
   overflow: hidden;
@@ -1012,7 +1013,7 @@
 
 .stage-progress > i {
   display: block;
-  height: 100%;
+  min-height:  100%;
   background: var(--accent);
   transition: width 0.3s ease;
 }
@@ -1020,41 +1021,41 @@
 .run-metrics {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .sheet-metrics {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
 }
 
 .run-metric {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px;
+  gap: 0.125rem;
+  padding: 0.875rem;
 }
 
 .run-metric span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-3);
 }
 
 .run-metric strong {
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .run-metric small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .run-map-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  gap: 0.625rem;
+  padding: 0.75rem;
 }
 
 .route-map {
@@ -1065,7 +1066,7 @@
 .route-map svg {
   display: block;
   width: 100%;
-  height: auto;
+  min-height:  auto;
 }
 
 .route-map-bg {
@@ -1080,68 +1081,68 @@
   border-radius: 10px;
   background: var(--surface-strong);
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .route-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 11px;
+  gap: 0.875rem;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .route-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.3125rem;
 }
 
 .route-legend i {
   display: inline-block;
-  width: 10px;
-  height: 4px;
+  width: 0.625rem;
+  min-height:  0.25rem;
   border-radius: 2px;
 }
 
 .gps-line {
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .split-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 0.75rem;
+  padding: 0.875rem;
 }
 
 .split-current {
-  margin-bottom: 2px;
+  margin-bottom: 0.125rem;
 }
 
 .split-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 0.5625rem;
 }
 
 .split-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
+  gap: 0.625rem;
+  font-size: 0.75rem;
 }
 
 .split-name {
   flex: none;
-  width: 72px;
+  width: 4.5rem;
   color: var(--text-2);
 }
 
 .split-bar {
   flex: 1;
-  height: 8px;
+  min-height:  0.5rem;
   border-radius: 4px;
   background: var(--surface-strong);
   overflow: hidden;
@@ -1149,13 +1150,13 @@
 
 .split-bar > i {
   display: block;
-  height: 100%;
+  min-height:  100%;
   border-radius: 4px;
 }
 
 .split-row strong {
   flex: none;
-  min-width: 58px;
+  min-width: 3.625rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -1164,37 +1165,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .sheet-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .run-detail-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 16px;
+  gap: 0.375rem;
+  padding: 1rem;
 }
 
 .run-detail-head h1 {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .run-back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   width: fit-content;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-2);
 }
 
-@media (min-width: 520px) {
+@media (min-width: 32.5rem) {
   .plan-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1211,50 +1212,50 @@
 .english-hero {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
+  gap: 0.75rem;
+  padding: 1.125rem;
 }
 
 .english-hero h1 {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .english-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .english-stats div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
 }
 
 .english-stats strong {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 
 .english-stats span {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .english-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .english-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 15px;
+  gap: 0.375rem;
+  padding: 0.9375rem;
   color: var(--text);
 }
 
@@ -1263,11 +1264,11 @@
 }
 
 .english-card strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .english-card span {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
   color: var(--text-2);
 }
@@ -1275,15 +1276,15 @@
 .english-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 0.625rem;
+  padding: 0.875rem;
 }
 
 .english-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
 }
 
 .english-row span {
@@ -1292,7 +1293,7 @@
 
 .english-row em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
@@ -1300,13 +1301,13 @@
 .dict-search-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 0.75rem;
+  padding: 1rem;
 }
 
 .dict-search {
   display: flex;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .dict-search .input {
@@ -1316,54 +1317,54 @@
 .dict-suggest {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .dict-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .dict-entry {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px;
+  gap: 0.625rem;
+  padding: 1.125rem;
 }
 
 .dict-entry-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .dict-entry-head h1 {
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 
 .dict-entry-actions {
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .dict-phonetic {
-  margin-left: 8px;
-  font-size: 13px;
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
   color: var(--text-2);
 }
 
 .dict-pos {
-  margin-left: 8px;
-  font-size: 12px;
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent-strong);
 }
 
 .dict-source {
   align-self: flex-start;
-  padding: 2px 9px;
+  padding: 0.125rem 0.5625rem;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   background: var(--accent-soft);
   color: var(--accent-strong);
@@ -1375,37 +1376,37 @@
 }
 
 .dict-meaning-cn {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .dict-meaning-en {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--text-2);
 }
 
 .dict-example {
-  padding: 10px 12px;
+  padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
 }
 
 .dict-example p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .dict-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .dict-tags span {
-  padding: 2px 8px;
+  padding: 0.125rem 0.5rem;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   background: var(--surface-strong);
   color: var(--text-2);
 }
@@ -1413,67 +1414,67 @@
 .dict-history {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .dict-book {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .dict-book-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 0.5rem;
+  padding: 0.875rem;
 }
 
 .dict-book-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .dict-book-head strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .dict-book-actions {
   display: flex;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .dict-book-meaning {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-2);
 }
 
 .dict-mastery {
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .dict-import {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 0.75rem;
+  padding: 0.875rem;
 }
 
 .dict-import code {
-  padding: 1px 5px;
+  padding: 1px 0.3125rem;
   border-radius: 5px;
   background: var(--surface-strong);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .dict-import-text {
-  height: 160px;
-  padding: 10px 12px;
+  min-height:  10rem;
+  padding: 0.625rem 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -1481,125 +1482,125 @@
 .dict-import-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 /* 模考 */
 .exam-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .exam-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 0.375rem;
+  padding: 0.875rem;
   color: var(--text);
 }
 
 .exam-tag {
   align-self: flex-start;
-  padding: 2px 9px;
+  padding: 0.125rem 0.5625rem;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
 .exam-card strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .exam-meta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
+  gap: 0.3125rem;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .exam-card em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
   color: var(--text-3);
 }
 
 .exam-page {
-  gap: 16px;
+  gap: 1rem;
 }
 
 .exam-bar {
   position: sticky;
-  top: calc(48px + env(safe-area-inset-top));
+  top: var(--header-h);
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
 }
 
 .exam-bar-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
   min-width: 0;
 }
 
 .exam-bar-info strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .exam-bar-info span {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .exam-actions {
   position: sticky;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom));
   z-index: 25;
 }
 
 .exam-summary {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
 }
 
 .exam-summary div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
 }
 
 .exam-summary span {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
 }
 
 .exam-summary strong {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-variant-numeric: tabular-nums;
 }
 
 .quiz-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .quiz-item {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 0.625rem;
+  padding: 0.875rem;
 }
 
 .quiz-item.review.ok {
@@ -1616,27 +1617,27 @@
 
 .quiz-stem {
   display: flex;
-  gap: 8px;
-  font-size: 14px;
+  gap: 0.5rem;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
 .quiz-index {
   flex: none;
-  min-width: 22px;
-  height: 22px;
+  min-width: 1.375rem;
+  min-height:  1.375rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: var(--surface-strong);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: var(--text-2);
 }
 
 .quiz-type {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--text-3);
 }
@@ -1644,14 +1645,14 @@
 .quiz-options {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0.4375rem;
 }
 
 .quiz-option {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 12px;
+  gap: 0.5625rem;
+  padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   /* 边框常驻 2px（未选时透明），避免选中瞬间行高跳动；
      深色下浅色选中底与卡片差不足，2px 边框是必需的区分手段 */
@@ -1685,14 +1686,14 @@
 
 .quiz-option-key {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 1.375rem;
+  min-height:  1.375rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: var(--surface-strong);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: var(--text-2);
 }
@@ -1700,20 +1701,20 @@
 .quiz-tag {
   margin-left: auto;
   font-style: normal;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   color: var(--text-2);
 }
 
 .quiz-explanation {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
   color: var(--text-2);
 }
 
 .cloze-passage {
-  padding: 14px;
-  font-size: 14px;
+  padding: 0.875rem;
+  font-size: 0.875rem;
   line-height: 1.75;
 }
 
@@ -1721,14 +1722,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  height: 22px;
-  margin: 0 3px;
-  padding: 0 5px;
+  min-width: 1.5rem;
+  min-height:  1.375rem;
+  margin: 0 0.1875rem;
+  padding: 0 0.3125rem;
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   vertical-align: middle;
 }
@@ -1736,22 +1737,22 @@
 .reading-block {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .reading-passage {
-  padding: 14px;
+  padding: 0.875rem;
 }
 
 .reading-passage summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
 .reading-passage p {
-  margin-top: 10px;
-  font-size: 13.5px;
+  margin-top: 0.625rem;
+  font-size: 0.84375rem;
   line-height: 1.7;
   white-space: pre-wrap;
   color: var(--text-2);
@@ -1760,36 +1761,36 @@
 .essay-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: 0.625rem;
+  padding: 1rem;
 }
 
 .essay-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-3);
 }
 
 .essay-prompt {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 .essay-input {
-  height: 220px;
-  padding: 12px;
+  min-height:  13.75rem;
+  padding: 0.75rem;
   line-height: 1.6;
   resize: vertical;
 }
 
 .essay-body {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.7;
   white-space: pre-wrap;
 }
 
 .essay-body.reference {
-  padding: 12px;
+  padding: 0.75rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
   color: var(--text);
@@ -1798,9 +1799,9 @@
 .essay-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-left: 18px;
-  font-size: 13px;
+  gap: 0.375rem;
+  padding-left: 1.125rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--text-2);
   list-style: disc;
@@ -1810,42 +1811,42 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  gap: 0.75rem;
+  padding: 1rem;
 }
 
 .score-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 }
 
 .score-main strong {
-  font-size: 30px;
+  font-size: 1.875rem;
   font-variant-numeric: tabular-nums;
 }
 
 .score-main span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-2);
 }
 
 .table-wrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.375rem;
   overflow-x: auto;
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .data-table th,
 .data-table td {
-  padding: 7px 9px;
+  padding: 0.4375rem 0.5625rem;
   border: 1px solid var(--border);
   text-align: left;
   white-space: nowrap;
@@ -1859,22 +1860,22 @@
 .checklist {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 0.625rem;
+  padding: 0.875rem;
 }
 
 .checklist-row {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  font-size: 13px;
+  gap: 0.5625rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .checklist-row input {
-  margin-top: 3px;
-  width: 16px;
-  height: 16px;
+  margin-top: 0.1875rem;
+  width: 1rem;
+  min-height:  1rem;
   accent-color: var(--accent);
 }
 
@@ -1882,20 +1883,20 @@
 .speaking-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 15px;
+  gap: 0.625rem;
+  padding: 0.9375rem;
 }
 
 .speaking-card strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .question-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-left: 18px;
-  font-size: 13.5px;
+  gap: 0.375rem;
+  padding-left: 1.125rem;
+  font-size: 0.84375rem;
   line-height: 1.6;
   color: var(--text-2);
   list-style: disc;
@@ -1904,27 +1905,27 @@
 .speaking-timers {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .speaking-recorder {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: 0.75rem;
+  padding: 0.875rem;
 }
 
 .speaking-playback {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .speaking-playback audio {
   width: 100%;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 32.5rem) {
   .english-grid,
   .exam-grid {
     grid-template-columns: repeat(2, 1fr);

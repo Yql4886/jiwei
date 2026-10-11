@@ -119,7 +119,8 @@ export default function IeltsObjectiveRunner({
         </Link>
         <div className="exam-bar-info">
           <strong>{title}</strong>
-          <span className={timer.remaining === 0 ? 'error-text' : 'muted'}>
+          {/* 倒计时每秒变一次，必须等宽数字 */}
+          <span className={`num${timer.remaining === 0 ? ' error-text' : ' muted'}`}>
             剩余 {formatClock(timer.remaining)} · 已答 {answered}/{allIds.length}
           </span>
         </div>
