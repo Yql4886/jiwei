@@ -1019,15 +1019,18 @@ else                                      → 'transient'  // 暂时取不到：
 
 **P0 剩余**
 - [x] `HabitsPage`：「保存」按钮补 `保存中…` + `aria-busy` + 15s 硬时限（提交 `c5b62aa`）。同时补了字段级校验、模板加载态、删除级联条数
-- [ ] `ExamTakePage` / `IeltsObjectiveRunner`：交卷换 `useSubmit`（60s 硬时限）+ 答案保留提示（雅思写作/口语的记录已换，见 `c5b62aa`）
+- [x] `ExamTakePage` / `IeltsObjectiveRunner`：交卷换 `useSubmit`（60s 硬时限）+ 答案保留提示（提交 `7478b68`）
 - [x] 13 处「裸 `加载中…`」换骨架（`c5b62aa`）：4 页页面骨架 `SkeletonPage` + 5 处列表骨架 `SkeletonRows` + 4 个雅思页拆三态。构建产物已验证 0 个 bundle 含该文案
-- [ ] `ErrorBoundary`：「回到今日页」改路由跳转 + 错误详情折叠
+- [x] `ErrorBoundary`：`onGoHome` 路由跳转 + 错误详情折叠（`7478b68`）
+
+> **P0 批次已全部完成**（可信：任何提交都能落到终态且用户能读到）。剩余 7 处手写 pending（删除/导入）由 `api.ts` 的 15s 兜底超时保证不会无限挂起，但其失败文案仍是笼统的「请稍后再试」，归入 P1。
 
 **P1 无痛**
-- [ ] 权限三因组件（`!isSecureContext` → 设备不支持 → `PERMISSION_DENIED`），跑步 + 录音 + 设置自检三处复用
+- [x] 权限三因组件（`!isSecureContext` → 设备不支持 → `PERMISSION_DENIED`），跑步 + 录音 + 设置自检三处复用（提交 `5bc24f8`）
 - [x] `IeltsReadingPage` / `IeltsListeningPage` 拆三态（`c5b62aa`）：`if (!test)` 兼任 loading 与 error 的写法已改为 `loading / failed / ok` 三态 + 重试 + 返回雅思；写作与口语同步拆分
-- [ ] 跑步草稿入口补到 `/run` 与 `/run/history`
+- [x] 跑步草稿入口补到 `/run` 与 `/run/history`（`5bc24f8`，抽成 `RunDraftCard`）
 - [ ] 今日页补「今日跑步 / 今日学习」摘要卡（需要新的聚合数据）
+- [ ] 7 处删除/导入的失败文案分类化（断网 / 服务异常 / 超时）+ 重试留痕
 
 **P2 可读**
 - [ ] `layout.css` 全部 px → rem（含 9 类控件固定高度、190 处字号）
@@ -1041,7 +1044,7 @@ else                                      → 'transient'  // 暂时取不到：
 - [ ] 题号九宫格（Sheet 四态编码）
 - [ ] 轨迹图三形态 + 抽稀着色（现在 1200 个 `<line>` / 每 2 秒重渲染）
 - [ ] 热力图 5 档 + `aria-label` + 列表视图
-- [ ] 设置页去头像 + 本机能力自检
+- [x] 设置页去头像 + 本机能力自检（提交 `5bc24f8`）
 - [ ] `BottomSheet` 五件套（`role="dialog"` / `aria-modal` / Escape / 焦点陷阱 / 焦点回归）
 - [ ] 9 类控件热区补 44（`.chip`/`.check-circle`/`.stepper`/`.weekday-picker`/`.phase-tabs`/`.btn-small`/`.custom-minutes` 已在 CSS 层处理，需逐页回归）
 
@@ -1057,6 +1060,19 @@ else                                      → 'transient'  // 暂时取不到：
 | §5.1 硬规则 2（交卷类硬时限） | `IeltsWritingPage.tsx`、`IeltsSpeakingPage.tsx` | 记录（交卷类）改 `useSubmit(60s)` + 失败 `InlineBanner` 留痕 + 「重试记录」 |
 | §5.1 硬规则 1（骨架屏） | 9 个页面 | 13 处裸 `加载中…` 全部替换；构建产物中该文案出现 0 次 |
 | 无障碍 | `HabitsPage.tsx` | 开关可读名、步进器 `aria-label`、图标选择器 `aria-pressed`、装饰性 emoji `aria-hidden` |
+
+### 11.2.2 第三批已完成（提交 `7478b68` + `5bc24f8`，15 文件 / +787 −79）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §5.1 硬规则 2（P0 收尾） | `ExamTakePage.tsx`、`IeltsObjectiveRunner.tsx` | 交卷改 `useSubmit(60s)`：四种终态文案 + 每次都说「答案还在本机」+ `InlineBanner` 留痕 + 「重试交卷」 |
+| §5.10 渲染异常 | `ErrorBoundary.tsx`、`App.tsx` | `onGoHome` 走路由（不再整页刷新丢 SPA 状态）；错误详情收进 `<details>` 默认折叠；`role="alert"` |
+| §4.5 权限三因（P0 条款） | `lib/permission.ts`、`components/PermissionNotice.tsx` | 判定顺序：非安全上下文 → 设备不支持 → 用户拒绝 → 暂时性；三支的原因与下一步都不同；**非 HTTPS 不给「重试」当主按钮**，改给三种可行路径 |
+| §4.3.2 GPS 六态 | `useRunTracker.ts`、`RunLivePage.tsx` | `gps.kind` + `retryGps` + `dismissGpsNotice`；非 HTTPS 不再误报成「权限被拒绝」（`TC-RISK-010/034`） |
+| §4.4.5 口语录音 | `IeltsSpeakingPage.tsx` | 麦克风三分支 + `recorder.onerror` 立即离开「正在录音」假状态；补红点 + 时长 + 「录音只存在当前页面」 |
+| §4.3.1 草稿入口 | `components/RunDraftCard.tsx` | 抽成组件并挂到 `/run`、`/run/history`（原来只在实时页未开始分支） |
+| §4.7 设置页 | `SettingsPage.tsx` | 移除头像与用户名；新增「本机能力」自检（定位/麦克风/录音持久性/提醒边界）；auto 主题写明 6:00–18:00 且不跟随系统；主题切换加 pending |
+| §4.5 能力边界如实呈现 | `SettingsPage.tsx`、`IeltsSpeakingPage.tsx` | 设置页与录音区都写明「不是系统通知」「录音刷新即失效」 |
 
 ### 11.3 回归清单（当前状态已验证）
 
