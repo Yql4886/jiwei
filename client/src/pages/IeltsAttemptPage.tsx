@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import QuestionReview from '../components/QuestionReview';
 import { api } from '../api';
@@ -18,6 +18,14 @@ const KIND_LABELS: Record<string, string> = {
   'ielts-listening': '雅思听力',
   'ielts-writing': '雅思写作',
   'ielts-speaking': '雅思口语',
+};
+
+/* 与模考成绩页保持一致的操作：成绩页都能直接再练一次 */
+const KIND_ROUTES: Record<string, string> = {
+  'ielts-reading': '/english/ielts/reading',
+  'ielts-listening': '/english/ielts/listening',
+  'ielts-writing': '/english/ielts/writing',
+  'ielts-speaking': '/english/ielts/speaking',
 };
 
 export default function IeltsAttemptPage() {
@@ -82,32 +90,44 @@ export default function IeltsAttemptPage() {
         <PageBack fallbackTo="/english/ielts" label="雅思" />
         <h1>{KIND_LABELS[attempt.kind] ?? '雅思练习'}</h1>
         <p className="muted">
-          {formatDateTimeLabel(attempt.createdAt)} · 用时 {formatRunDuration(attempt.durationSeconds)}
+          {formatDateTimeLabel(attempt.createdAt)} · 用时{' '}
+          <span className="num">{formatRunDuration(attempt.durationSeconds)}</span>
         </p>
       </section>
 
+      {/* 与模考成绩页共用同一套 score-card 结构，两页视觉一致 */}
       <section className="score-card glass-card">
         <div className="score-main">
           {attempt.band !== null ? (
             <>
-              <strong>Band {attempt.band}</strong>
+              <strong className="num">Band {attempt.band}</strong>
               <span>
-                答对 {attempt.correctCount}/{attempt.totalQuestions}（原始分 {attempt.scorePercent}%）
+                答对 <span className="num">{attempt.correctCount}/{attempt.totalQuestions}</span>
+                （原始分 <span className="num">{attempt.scorePercent}%</span>）
               </span>
             </>
           ) : attempt.totalQuestions > 0 ? (
             <>
-              <strong>{attempt.scorePercent}%</strong>
+              <strong className="num">{attempt.scorePercent}%</strong>
               <span>
-                答对 {attempt.correctCount}/{attempt.totalQuestions}
+                答对 <span className="num">{attempt.correctCount}/{attempt.totalQuestions}</span>
               </span>
             </>
           ) : (
             <>
-              <strong>{formatClock(attempt.durationSeconds)}</strong>
+              <strong className="num">{formatClock(attempt.durationSeconds)}</strong>
               <span>本次为自评练习，无自动评分</span>
             </>
           )}
+        </div>
+        <div className="score-actions">
+          <Link
+            to={KIND_ROUTES[attempt.kind] ?? '/english/ielts'}
+            className="btn btn-secondary btn-small"
+          >
+            <RotateCcw size={15} aria-hidden="true" />
+            再练一次
+          </Link>
         </div>
       </section>
 
@@ -136,13 +156,13 @@ export default function IeltsAttemptPage() {
         </section>
       )}
 
-      <button className="btn btn-danger btn-block" onClick={() => setConfirmOpen(true)} disabled={deleting}>
-        <Trash2 size={18} />
+      <button className="btn btn-danger btn-block" onClick={() => setConfirmOpen(true)} disabled={deleting} aria-busy={deleting}>
+        <Trash2 size={18} aria-hidden="true" />
         {deleting ? '删除中…' : '删除这条记录'}
       </button>
 
       <Link to="/english/ielts" className="btn btn-ghost btn-block">
-        返回雅思模考
+        返回雅思
       </Link>
 
       <ConfirmDialog

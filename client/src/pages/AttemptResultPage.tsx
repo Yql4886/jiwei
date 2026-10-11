@@ -101,20 +101,21 @@ export default function AttemptResultPage() {
         <PageBack fallbackTo="/english/exam" label="模考" />
         <h1>{attempt.paperTitle}</h1>
         <p className="muted">
-          {formatDateTimeLabel(attempt.createdAt)} · 用时 {formatRunDuration(attempt.durationSeconds)}
+          {formatDateTimeLabel(attempt.createdAt)} · 用时{' '}
+          <span className="num">{formatRunDuration(attempt.durationSeconds)}</span>
         </p>
       </section>
 
       <section className="score-card glass-card">
         <div className="score-main">
-          <strong>{attempt.scorePercent}%</strong>
+          <strong className="num">{attempt.scorePercent}%</strong>
           <span>
-            客观题 {attempt.correctCount}/{attempt.totalQuestions} 正确
+            客观题 <span className="num">{attempt.correctCount}/{attempt.totalQuestions}</span> 正确
           </span>
         </div>
         <div className="score-actions">
           <Link to={`/english/exam/${attempt.paperId}`} className="btn btn-secondary btn-small">
-            <RotateCcw size={15} />
+            <RotateCcw size={15} aria-hidden="true" />
             再考一次
           </Link>
         </div>
