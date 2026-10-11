@@ -6,6 +6,7 @@ import { useToast } from '../hooks/useToast';
 import { formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import type { RunSummary, RunningStats } from '../types';
+import RunDraftCard from '../components/RunDraftCard';
 import { SkeletonRows } from '../components/Skeleton';
 
 export default function RunHistoryPage() {
@@ -49,6 +50,9 @@ export default function RunHistoryPage() {
           {formatRunDuration(stats?.totalDurationSeconds ?? 0)}
         </p>
       </section>
+
+      {/* 保存失败的轨迹在这里也能找到（原来只在实时页的未开始分支） */}
+      <RunDraftCard />
 
       {loading ? (
         <SkeletonRows count={3} />

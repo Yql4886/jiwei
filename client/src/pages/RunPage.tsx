@@ -8,6 +8,7 @@ import { formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import { RUN_PLANS, planTotalSeconds } from '../lib/runPlans';
 import type { RunSummary, RunningStats } from '../types';
+import RunDraftCard from '../components/RunDraftCard';
 import { SkeletonRows } from '../components/Skeleton';
 
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
@@ -108,6 +109,9 @@ export default function RunPage() {
       </section>
 
       <section className="section">
+        {/* 保存失败的轨迹必须在这里也能找到，否则用户回到首页就再也找不到它 */}
+        <RunDraftCard />
+
         <div className="section-head">
           <h2>最近记录</h2>
           {total > runs.length && (

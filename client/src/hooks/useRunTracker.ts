@@ -3,6 +3,11 @@ import type { GeoPoint, RunSplit } from '../types';
 import { estimateCalories, haversineMeters, isValidPoint, simplifyPath } from '../lib/geo';
 import { findPlan, planTotalSeconds, type RunPlan, type RunStage } from '../lib/runPlans';
 import { beep, vibrate } from '../lib/sound';
+import {
+  classifyPermission,
+  initialPermissionKind,
+  type PermissionKind,
+} from '../lib/permission';
 
 export type RunStatus = 'idle' | 'running' | 'paused' | 'finished';
 
@@ -21,7 +26,10 @@ export interface GpsState {
   supported: boolean;
   ready: boolean;
   accuracy: number | null;
+  /** 给终端用户的一行说明（保留：旧 UI 仍在读它） */
   error: string | null;
+  /** 归类后的原因，用于渲染三分支处置指引（方案 §4.5） */
+  kind: PermissionKind | null;
 }
 
 const MAX_POINTS = 20000;
@@ -64,6 +72,7 @@ export function useRunTracker(initialPlanId = 'free') {
     ready: false,
     accuracy: null,
     error: null,
+    kind: null,
   }));
 
   const plan = useMemo(() => findPlan(planId), [planId]);
@@ -132,7 +141,7 @@ export function useRunTracker(initialPlanId = 'free') {
   const registerPoint = useCallback(
     (point: GeoPoint) => {
       if (statusRef.current !== 'running') return;
-      setGps((prev) => ({ ...prev, ready: true, accuracy: point.accuracy ?? null }));
+      setGps((prev) => ({ ...prev, ready: true, accuracy: point.accuracy ?? null, kind: null }));
       if (point.accuracy !== null && point.accuracy !== undefined && point.accuracy > ACCURACY_LIMIT) {
         return;
       }
@@ -203,13 +212,21 @@ export function useRunTracker(initialPlanId = 'free') {
   );
 
   const onPositionError = useCallback((error: GeolocationPositionError) => {
+    /* 判定顺序：非安全上下文 → 设备不支持 → 用户拒绝 → 暂时性错误。
+       旧实现把非 HTTPS 误报成「权限被拒绝」，把环境限制说成用户误操作（TC-RISK-010/034）。 */
+    const kind = classifyPermission({
+      supported: true,
+      denied: error.code === error.PERMISSION_DENIED,
+    });
     const message =
-      error.code === error.PERMISSION_DENIED
-        ? '定位权限被拒绝：本次只记录时长与阶段'
-        : error.code === error.POSITION_UNAVAILABLE
-          ? '暂时获取不到位置，正在重试'
-          : '定位超时，正在重试';
-    setGps((prev) => ({ ...prev, error: message }));
+      kind === 'insecure'
+        ? '当前地址不是 HTTPS，浏览器直接禁用了定位'
+        : kind === 'denied'
+          ? '定位权限被拒绝：本次只记录时长与阶段'
+          : error.code === error.POSITION_UNAVAILABLE
+            ? '暂时获取不到位置，正在重试'
+            : '定位超时，正在重试';
+    setGps((prev) => ({ ...prev, kind, error: message }));
   }, []);
 
   const startWatch = useCallback(() => {
@@ -283,7 +300,9 @@ export function useRunTracker(initialPlanId = 'free') {
         ...prev,
         ready: false,
         accuracy: null,
-        error: prev.supported ? null : '当前浏览器不支持定位：本次只记录时长与阶段',
+        /* 还没申请就能判定的两类原因：非 HTTPS / 设备不支持 */
+        kind: initialPermissionKind(prev.supported),
+        error: null,
       }));
 
       startWatch();
@@ -291,6 +310,18 @@ export function useRunTracker(initialPlanId = 'free') {
     },
     [clearWatch, requestWakeLock, startWatch]
   );
+
+  /** 用户改完站点设置后重新申请定位 */
+  const retryGps = useCallback(() => {
+    setGps((prev) => ({ ...prev, kind: initialPermissionKind(prev.supported), error: null }));
+    clearWatch();
+    if (statusRef.current === 'running') startWatch();
+  }, [clearWatch, startWatch]);
+
+  /** 选择「只记时长，继续」：收起提示，记录不受影响 */
+  const dismissGpsNotice = useCallback(() => {
+    setGps((prev) => ({ ...prev, kind: null, error: null }));
+  }, []);
 
   const pause = useCallback(() => {
     if (statusRef.current !== 'running') return;
@@ -380,7 +411,7 @@ export function useRunTracker(initialPlanId = 'free') {
     setStageIndex(0);
     setStageElapsedSeconds(0);
     setFinished(null);
-    setGps((prev) => ({ ...prev, ready: false, accuracy: null, error: null }));
+    setGps((prev) => ({ ...prev, ready: false, accuracy: null, error: null, kind: null }));
   }, [clearWatch, releaseWakeLock]);
 
   useEffect(
@@ -423,6 +454,8 @@ export function useRunTracker(initialPlanId = 'free') {
       resume,
       stop,
       reset,
+      retryGps,
+      dismissGpsNotice,
     }),
     [
       plan,
@@ -445,6 +478,8 @@ export function useRunTracker(initialPlanId = 'free') {
       resume,
       stop,
       reset,
+      retryGps,
+      dismissGpsNotice,
     ]
   );
 }

@@ -4,6 +4,7 @@ import { Check, Pause, Play, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ConfirmDialog from '../components/ConfirmDialog';
 import InlineBanner from '../components/InlineBanner';
+import PermissionNotice from '../components/PermissionNotice';
 import RouteMap from '../components/RouteMap';
 import SplitList from '../components/SplitList';
 import { api } from '../api';
@@ -14,6 +15,7 @@ import { useToast } from '../hooks/useToast';
 import { formatClock, formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { INTENSITY_LABEL } from '../lib/runPlans';
 import { localDateString } from '../lib/date';
+import { initialPermissionKind } from '../lib/permission';
 import {
   clearRunDraft,
   formatDraftTime,
@@ -59,6 +61,10 @@ export default function RunLivePage() {
   const started = running || paused || tracker.status === 'finished';
   const result = tracker.finished;
   const nextStage = tracker.plan.stages[tracker.stageIndex + 1] ?? null;
+  /* 还没开始就能判定的两类原因：非 HTTPS / 设备不支持定位 */
+  const startPermissionKind = initialPermissionKind(
+    typeof navigator !== 'undefined' && 'geolocation' in navigator
+  );
 
   // 跑步进行中防止误关页面导致记录丢失
   useEffect(() => {
@@ -174,8 +180,8 @@ export default function RunLivePage() {
             </ul>
           )}
 
-          {!tracker.gps.supported && (
-            <p className="error-text">当前浏览器不支持定位，本次只能记录时长与阶段。</p>
+          {startPermissionKind && (
+            <PermissionNotice kind={startPermissionKind} subject="location" />
           )}
 
           {draft && (
@@ -287,13 +293,21 @@ export default function RunLivePage() {
       <section className="glass-card run-map-card">
         <RouteMap points={tracker.points} height={200} referencePace={tracker.avgPace} />
         <div className="gps-line">
-          {tracker.gps.error ? (
-            <span className="error-text">{tracker.gps.error}</span>
+          {tracker.gps.kind && tracker.gps.kind !== 'transient' ? (
+            /* 三分支：各自的原因与下一步都不同（方案 §4.5） */
+            <PermissionNotice
+              kind={tracker.gps.kind}
+              subject="location"
+              onRetry={tracker.retryGps}
+              onFallback={tracker.dismissGpsNotice}
+            />
+          ) : tracker.gps.kind === 'transient' ? (
+            <span className="muted">{tracker.gps.error ?? '正在重试定位…'}</span>
           ) : !tracker.gps.ready ? (
             <span className="muted">正在搜索卫星…</span>
           ) : (
             <span className="success-text">
-              定位已就绪 · 精度约 {Math.round(tracker.gps.accuracy ?? 0)} 米
+              定位已就绪 · 精度约 <span className="num">{Math.round(tracker.gps.accuracy ?? 0)}</span> 米
             </span>
           )}
         </div>

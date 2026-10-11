@@ -4,12 +4,14 @@ import { ArrowLeft, ClipboardCheck, Download, Mic, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ErrorState from '../components/ErrorState';
 import InlineBanner from '../components/InlineBanner';
+import PermissionNotice from '../components/PermissionNotice';
 import { SkeletonPage } from '../components/Skeleton';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { useCountdown } from '../hooks/useExamTimer';
 import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
+import { classifyPermission, type PermissionKind } from '../lib/permission';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import type { AttemptFull, IeltsSpeakingPublic } from '../types';
@@ -31,6 +33,9 @@ export default function IeltsSpeakingPage() {
   const [habitId, setHabitId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  /* 麦克风权限/能力问题：三分支文案不同（方案 §4.5） */
+  const [micKind, setMicKind] = useState<PermissionKind | null>(null);
+  const [micError, setMicError] = useState<string | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -89,7 +94,8 @@ export default function IeltsSpeakingPage() {
 
   async function startRecording() {
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      showToast('当前浏览器不支持录音');
+      /* 三分支之一：设备不支持 */
+      setMicKind(classifyPermission({ supported: false }));
       return;
     }
     try {
@@ -107,12 +113,28 @@ export default function IeltsSpeakingPage() {
         });
         stream.getTracks().forEach((track) => track.stop());
       };
+      /* 录音中途失败（被其他应用占用 / 设备拔出）必须离开「正在录音」假状态：
+         否则会出现「时长还在走但没有音频」这种最坏的无法判断结果 */
+      recorder.onerror = () => {
+        setMicKind('transient');
+        setMicError(
+          recordSeconds > 0
+            ? `录音中断：麦克风被其他应用占用（已录 ${recordSeconds} 秒，仍可回放）`
+            : '录音中断：麦克风被其他应用占用'
+        );
+        setRecording(false);
+        recorderRef.current = null;
+      };
       recorder.start();
       recorderRef.current = recorder;
+      setMicKind(null);
+      setMicError(null);
       setRecordSeconds(0);
       setRecording(true);
-    } catch {
-      showToast('无法录音：请检查麦克风权限（需要 https 或 localhost）');
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : '';
+      const denied = name === 'NotAllowedError' || name === 'SecurityError';
+      setMicKind(classifyPermission({ supported: true, denied }));
     }
   }
 
@@ -271,20 +293,47 @@ export default function IeltsSpeakingPage() {
         <div className="glass-card speaking-recorder">
           {recording ? (
             <button className="btn btn-danger btn-block" onClick={stopRecording}>
-              <Square size={18} fill="currentColor" />
+              <Square size={18} fill="currentColor" aria-hidden="true" />
               停止录音
             </button>
           ) : (
             <button className="btn btn-primary btn-block" onClick={() => void startRecording()}>
-              <Mic size={18} />
+              <Mic size={18} aria-hidden="true" />
               开始录音
             </button>
+          )}
+          {/* 录音状态必须显式：红点 + 时长（不是只让按钮变个色） */}
+          {recording && (
+            <p className="recording-status" role="status" aria-live="polite">
+              <span className="rec-dot" aria-hidden="true" />
+              正在录音 <span className="num">{formatClock(recordSeconds)}</span>
+            </p>
+          )}
+          {/* 录音只在本页内存：必须明说，否则用户会以为被保存了 */}
+          <p className="field-hint">
+            录音只存在当前页面，刷新或离开就没了——想留下请用下面的「下载」按钮，或自行录屏。
+          </p>
+          {micError && (
+            <InlineBanner variant="warn" title="录音中断">
+              {micError}
+            </InlineBanner>
+          )}
+          {micKind && !recording && (
+            <PermissionNotice
+              kind={micKind}
+              subject="microphone"
+              onRetry={() => void startRecording()}
+              onFallback={() => {
+                setMicKind(null);
+                setMicError(null);
+              }}
+            />
           )}
           {audioUrl && (
             <div className="speaking-playback">
               <audio controls src={audioUrl} />
               <a className="btn btn-ghost btn-small" href={audioUrl} download="ielts-speaking.webm">
-                <Download size={15} />
+                <Download size={15} aria-hidden="true" />
                 下载
               </a>
             </div>
