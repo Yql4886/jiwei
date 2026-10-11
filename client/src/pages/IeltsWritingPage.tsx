@@ -15,6 +15,7 @@ import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, IeltsWritingPublic } from '../types';
 import PageBack from '../components/PageBack';
+import IeltsTabs from '../components/IeltsTabs';
 
 export default function IeltsWritingPage() {
   const navigate = useNavigate();
@@ -131,6 +132,7 @@ export default function IeltsWritingPage() {
 
   return (
     <div className="page">
+      <IeltsTabs current="writing" />
       <section className="exam-bar glass-card">
         <PageBack fallbackTo="/english/ielts" label="雅思" />
         <div className="exam-bar-info">

@@ -5,6 +5,7 @@ import ErrorState from '../components/ErrorState';
 import { SkeletonPage } from '../components/Skeleton';
 import { api } from '../api';
 import type { IeltsReadingPublic } from '../types';
+import IeltsTabs from '../components/IeltsTabs';
 
 export default function IeltsReadingPage() {
   const navigate = useNavigate();
@@ -47,19 +48,22 @@ export default function IeltsReadingPage() {
   }
 
   return (
-    <IeltsObjectiveRunner
-      storageKey="jiwei_ielts_reading"
-      durationMinutes={test.durationMinutes}
-      title={test.title}
-      note={test.note}
-      backTo="/english/ielts"
-      submitPath="/ielts/reading/submit"
-      sections={test.passages.map((passage) => ({
-        id: passage.id,
-        title: passage.title,
-        text: passage.text,
-        questions: passage.questions,
-      }))}
-    />
+    <div className="page">
+      <IeltsTabs current="reading" />
+      <IeltsObjectiveRunner
+        storageKey="jiwei_ielts_reading"
+        durationMinutes={test.durationMinutes}
+        title={test.title}
+        note={test.note}
+        backTo="/english/ielts"
+        submitPath="/ielts/reading/submit"
+        sections={test.passages.map((passage) => ({
+          id: passage.id,
+          title: passage.title,
+          text: passage.text,
+          questions: passage.questions,
+        }))}
+      />
+    </div>
   );
 }

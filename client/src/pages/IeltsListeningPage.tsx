@@ -5,6 +5,7 @@ import ErrorState from '../components/ErrorState';
 import { SkeletonPage } from '../components/Skeleton';
 import { api } from '../api';
 import type { IeltsListeningPublic } from '../types';
+import IeltsTabs from '../components/IeltsTabs';
 
 export default function IeltsListeningPage() {
   const navigate = useNavigate();
@@ -48,19 +49,22 @@ export default function IeltsListeningPage() {
   }
 
   return (
-    <IeltsObjectiveRunner
-      storageKey="jiwei_ielts_listening"
-      durationMinutes={test.durationMinutes}
-      title={test.title}
-      note={test.note}
-      backTo="/english/ielts"
-      submitPath="/ielts/listening/submit"
-      sections={test.sections.map((section) => ({
-        id: section.id,
-        title: section.title,
-        transcript: section.transcript,
-        questions: section.questions,
-      }))}
-    />
+    <div className="page">
+      <IeltsTabs current="listening" />
+      <IeltsObjectiveRunner
+        storageKey="jiwei_ielts_listening"
+        durationMinutes={test.durationMinutes}
+        title={test.title}
+        note={test.note}
+        backTo="/english/ielts"
+        submitPath="/ielts/listening/submit"
+        sections={test.sections.map((section) => ({
+          id: section.id,
+          title: section.title,
+          transcript: section.transcript,
+          questions: section.questions,
+        }))}
+      />
+    </div>
   );
 }

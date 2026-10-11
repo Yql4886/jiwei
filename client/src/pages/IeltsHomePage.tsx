@@ -8,6 +8,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, IeltsOverview } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
 import PageBack from '../components/PageBack';
+import IeltsTabs from '../components/IeltsTabs';
 import { describeFailure } from '../lib/errors';
 
 const KIND_LABELS: Record<string, string> = {
@@ -76,6 +77,9 @@ export default function IeltsHomePage() {
         <SkeletonRows count={3} />
       ) : overview ? (
         <>
+          {/* 四科平级切换：每一科页面顶部都有同一条 tab，换科目不必回首页 */}
+          <IeltsTabs />
+
           <section className="section">
             <div className="english-grid">
               <Link to="/english/ielts/reading" className="english-card glass-card">

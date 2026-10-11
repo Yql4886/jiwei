@@ -16,6 +16,7 @@ import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import type { AttemptFull, IeltsSpeakingPublic } from '../types';
 import PageBack from '../components/PageBack';
+import IeltsTabs from '../components/IeltsTabs';
 
 type PartKey = 'part1' | 'part2' | 'part3';
 
@@ -183,6 +184,7 @@ export default function IeltsSpeakingPage() {
 
   return (
     <div className="page">
+      <IeltsTabs current="speaking" />
       <section className="exam-bar glass-card">
         <PageBack fallbackTo="/english/ielts" label="雅思" />
         <div className="exam-bar-info">
