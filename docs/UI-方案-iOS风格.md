@@ -1030,7 +1030,7 @@ else                                      → 'transient'  // 暂时取不到：
 - [x] `IeltsReadingPage` / `IeltsListeningPage` 拆三态（`c5b62aa`）：`if (!test)` 兼任 loading 与 error 的写法已改为 `loading / failed / ok` 三态 + 重试 + 返回雅思；写作与口语同步拆分
 - [x] 跑步草稿入口补到 `/run` 与 `/run/history`（`5bc24f8`，抽成 `RunDraftCard`）
 - [ ] 今日页补「今日跑步 / 今日学习」摘要卡（需要新的聚合数据）
-- [ ] 7 处删除/导入的失败文案分类化（断网 / 服务异常 / 超时）+ 重试留痕
+- [x] 删除/导入/查询的失败文案分类化（提交 `6a8804a`）：新增 `lib/errors.ts` 的 `describeFailure`，落地 9 处；笼统「请稍后再试」残留 0 处
 
 **P2 可读**
 - [x] `layout.css` 全部 px → rem（提交 `80a9262`）：341 行（字号 105 / 间距 199 / 尺寸 18）；文本容器 `height` → `min-height` 共 41 处
@@ -1041,11 +1041,11 @@ else                                      → 'transient'  // 暂时取不到：
 - [x] 旧色板彻底清空（`adf0ac9`）：`useTheme` 的 `theme-color` 仍在写 `#f7f8f6/#12151a`（真 bug），已改为 `#f2f2f7/#1c1c1e`；构建产物中 8 个旧色值全部为 0 次
 
 **P3 一致 + 提升**
-- [ ] `PageBack` 统一返回（14 处 `.run-back` 收口，全仓 0 处 `navigate(-1)`）
+- [x] `PageBack` 统一返回（提交 `756a7e8`）：11 处 `.run-back` 收口为 `components/PageBack.tsx`；有历史 `navigate(-1)`、深链直入回落父路由，与浏览器返回手势一致
 - [ ] 英语层级扁平化（雅思四 tab、词典三 tab、成绩页合并）
 - [ ] 题号九宫格（Sheet 四态编码）
 - [x] 轨迹图抽稀 + 四重编码（提交 `adf0ac9`）：色相 + 明度 + 线型 + 线宽；抽稀上限 1200 → 600 段；颜色改读 CSS 变量。**仍待办**：实时页单色 polyline（避免每 2 秒重着色）与三种数据形态的差异化渲染
-- [ ] 热力图 5 档 + `aria-label` + 列表视图
+- [x] 热力图 5 档 + `aria-label` + 列表视图（提交 `756a7e8`）：`role="grid"` + 每格 `aria-label` + 方向键移动 + 列表视图等价文本；空档加内描边与最低强度档区分
 - [x] 设置页去头像 + 本机能力自检（提交 `5bc24f8`）
 - [x] `BottomSheet` 五件套（提交 `2484547`）：`role="dialog"` + `aria-modal` + `aria-labelledby` + Escape + Tab 焦点陷阱 + 焦点回归；另加 `dismissOnOverlay`，6 处调用点在保存中/交卷中禁止点遮罩关闭
 - [ ] 9 类控件热区补 44（`.chip`/`.check-circle`/`.stepper`/`.weekday-picker`/`.phase-tabs`/`.btn-small`/`.custom-minutes` 已在 CSS 层处理，需逐页回归）
@@ -1088,6 +1088,15 @@ else                                      → 'transient'  // 暂时取不到：
 | §5.1 硬规则 1 | `App.tsx` | 首屏 loading 由 Sprout + 裸文字改为 `SkeletonPage` |
 | §4.3.3 轨迹四重编码 | `lib/geo.ts`、`RouteMap.tsx`、`RunDetailPage.tsx` | 色相 + 明度 + 线型 + 线宽；抽稀 1200 → 600 段；颜色改读 CSS 变量（深色模式因此才生效） |
 | §10-15/16 硬编码色清零 | `useTheme.tsx` 等 | **修掉一个真 bug**：`theme-color` 仍在写旧色板；构建产物核查 8 个旧色值全部 0 次 |
+
+### 11.2.4 第五批已完成（提交 `756a7e8` + `6a8804a`，21 文件 / +338 −103）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §4.6 / §6.12 热力图 5 档 | `Heatmap.tsx`、`layout.css` | 3 档 → 5 档（`--heat-0..4`）；空档加内描边（与最低强度档亮度只差 1.13×）；月首占位格改透明 |
+| §8.1 热力图可访问性 | `Heatmap.tsx` | `role="grid"` + 每格 `role="gridcell"` + `aria-label="10月5日，打卡 2 次，专注 45 分钟"`；方向键逐格移动（roving tabindex）+ 焦点环；**列表视图**作为等价文本 |
+| §2.3 统一返回 | `components/PageBack.tsx` + 11 个页面/组件 | 有历史 `navigate(-1)`（与浏览器返回手势一致），深链直入（`location.key === 'default'`）才回落父路由；`.run-back` 补按钮重置与 44pt 热区 |
+| §5.2 失败文案分类 | `lib/errors.ts` + 9 处调用 | `describeFailure` 区分超时 / 断网 / 5xx / 4xx，并叠加 `navigator.onLine`；全仓笼统「请稍后再试」清零 |
 
 ### 11.3 回归清单（当前状态已验证）
 
