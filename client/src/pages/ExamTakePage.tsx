@@ -319,7 +319,7 @@ export default function ExamTakePage() {
         </button>
       </div>
 
-      <BottomSheet open={sheetOpen} title="确认交卷" onClose={() => setSheetOpen(false)}>
+      <BottomSheet open={sheetOpen} title="确认交卷" onClose={() => setSheetOpen(false)} dismissOnOverlay={!submitting}>
         <div className="exam-summary">
           <div>
             <span>已答</span>

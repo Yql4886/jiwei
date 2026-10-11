@@ -356,7 +356,7 @@ export default function RunLivePage() {
         )}
       </div>
 
-      <BottomSheet open={sheetOpen} title="完成本次跑步" onClose={() => setSheetOpen(false)}>
+      <BottomSheet open={sheetOpen} title="完成本次跑步" onClose={() => setSheetOpen(false)} dismissOnOverlay={!saving}>
         {result && (
           <>
             <div className="run-metrics sheet-metrics">

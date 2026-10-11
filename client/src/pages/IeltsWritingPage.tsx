@@ -249,7 +249,7 @@ export default function IeltsWritingPage() {
         </button>
       </div>
 
-      <BottomSheet open={sheetOpen} title="记录写作练习" onClose={() => setSheetOpen(false)}>
+      <BottomSheet open={sheetOpen} title="记录写作练习" onClose={() => setSheetOpen(false)} dismissOnOverlay={!submitting}>
         <div className="exam-summary">
           <div>
             <span>字数</span>

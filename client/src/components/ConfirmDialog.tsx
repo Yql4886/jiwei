@@ -29,7 +29,8 @@ export default function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <BottomSheet open={open} title={title} onClose={onCancel}>
+    /* busy 时禁止点遮罩关闭：删除进行中被误关会留下不确定状态 */
+    <BottomSheet open={open} title={title} onClose={onCancel} dismissOnOverlay={!busy}>
       <p className="confirm-message">{message}</p>
       <div className="sheet-actions">
         <button className="btn btn-ghost btn-block" onClick={onCancel} disabled={busy}>

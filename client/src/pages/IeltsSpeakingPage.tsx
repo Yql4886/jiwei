@@ -369,7 +369,7 @@ export default function IeltsSpeakingPage() {
         </button>
       </div>
 
-      <BottomSheet open={sheetOpen} title="记录口语练习" onClose={() => setSheetOpen(false)}>
+      <BottomSheet open={sheetOpen} title="记录口语练习" onClose={() => setSheetOpen(false)} dismissOnOverlay={!submitting}>
         <div className="exam-summary">
           <div>
             <span>录音时长</span>

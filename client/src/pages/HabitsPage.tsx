@@ -323,7 +323,7 @@ export default function HabitsPage() {
       <BottomSheet
         open={sheetOpen}
         title={form.id ? '编辑习惯' : '新建习惯'}
-        onClose={() => setSheetOpen(false)}
+        onClose={() => setSheetOpen(false)} dismissOnOverlay={!saving}
       >
         <form onSubmit={save} className="habit-form" noValidate>
           {saveSubmit.error && !saving && (
