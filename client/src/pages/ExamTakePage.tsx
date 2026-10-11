@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
+import InlineBanner from '../components/InlineBanner';
 import QuizQuestions from '../components/QuizQuestions';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { useExamTimer, useStoredState } from '../hooks/useExamTimer';
+import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
@@ -41,7 +43,6 @@ export default function ExamTakePage() {
   const [paper, setPaper] = useState<ExamPaperPublic | null>(null);
   const [loading, setLoading] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [habitId, setHabitId] = useState<number | null>(null);
   const [translationText, setTranslationText] = useState('');
   const [writingText, setWritingText] = useState('');
@@ -105,33 +106,57 @@ export default function ExamTakePage() {
   const answered = objectiveIds.filter((id) => typeof answers[id] === 'number').length;
   const unanswered = objectiveIds.length - answered;
 
-  async function submit() {
-    if (!paper) return;
-    setSubmitting(true);
-    try {
+  /* 交卷是提交类操作：必须有硬时限（60 秒）。
+     答案已由 useStoredState 写在本机，所以任何终态都不会丢答案。 */
+  const submitAttempt = useSubmit<ExamSubmitResult>(
+    (signal) => {
+      if (!paper) throw new Error('试卷还没加载');
       const writing = [
         translationText.trim() ? `【翻译】\n${translationText.trim()}` : '',
         writingText.trim() ? `【写作】\n${writingText.trim()}` : '',
       ]
         .filter(Boolean)
         .join('\n\n');
+      return api.post<ExamSubmitResult>(
+        `/exams/${paper.id}/submit`,
+        {
+          answers,
+          writing,
+          durationSeconds: timer.elapsed,
+          habitId,
+          checkinDate: habitId ? localDateString() : undefined,
+        },
+        { timeoutMs: 60_000, signal }
+      );
+    },
+    { deadlineMs: 60_000 }
+  );
+  const submitting = submitAttempt.isPending;
 
-      const data = await api.post<ExamSubmitResult>(`/exams/${paper.id}/submit`, {
-        answers,
-        writing,
-        durationSeconds: timer.elapsed,
-        habitId,
-        checkinDate: habitId ? localDateString() : undefined,
-      });
+  async function submit() {
+    if (!paper) return;
+    const outcome = await submitAttempt.run();
+    if (outcome.ok && outcome.data) {
       if (habitId) void refresh();
       resetAnswers();
       resetDrafts();
-      showToast(`已交卷：${data.attempt.correctCount}/${data.attempt.totalQuestions} 正确`);
-      navigate(`/english/attempt/${data.attempt.id}`, { replace: true });
-    } catch {
-      showToast('交卷失败，请稍后再试');
-      setSubmitting(false);
+      showToast(
+        `已交卷：${outcome.data.attempt.correctCount}/${outcome.data.attempt.totalQuestions} 正确`,
+        { variant: 'success' }
+      );
+      navigate(`/english/attempt/${outcome.data.attempt.id}`, { replace: true });
+      return;
     }
+    if (outcome.state === 'canceled') return;
+    const message =
+      outcome.state === 'timeout'
+        ? `交卷超时：服务器没在 ${submitAttempt.deadlineSeconds} 秒内确认。你的答案还在本机，可以直接重试。`
+        : outcome.state === 'offline'
+          ? '交卷失败：没有网络。你的答案还在本机，联网后重试即可。'
+          : outcome.state === 'invalid'
+            ? `交卷被拒绝：${outcome.message ?? '请检查答题内容'}`
+            : '交卷失败：服务器内部错误，请稍后重试。你的答案还在本机。';
+    showToast(message, { variant: 'danger' });
   }
 
   if (loading) return <SkeletonPage cards={1} />;
@@ -325,16 +350,27 @@ export default function ExamTakePage() {
             ))}
           </select>
         </label>
+        {submitAttempt.error && !submitting && (
+          <InlineBanner variant="warn" title="这次没有交卷成功">
+            {submitAttempt.error} 你的答案还在本机，可以直接重试。
+          </InlineBanner>
+        )}
         <div className="sheet-actions">
-          <button className="btn btn-ghost btn-block" onClick={() => setSheetOpen(false)}>
+          <button
+            className="btn btn-ghost btn-block"
+            onClick={() => setSheetOpen(false)}
+            disabled={submitting}
+          >
             继续答题
           </button>
           <button
             className="btn btn-primary btn-block"
             onClick={() => void submit()}
             disabled={submitting}
+            aria-busy={submitting}
           >
-            {submitting ? '交卷中…' : '确认交卷'}
+            {submitting && <span className="spinner" aria-hidden="true" />}
+            {submitting ? '交卷中…' : submitAttempt.error ? '重试交卷' : '确认交卷'}
           </button>
         </div>
       </BottomSheet>

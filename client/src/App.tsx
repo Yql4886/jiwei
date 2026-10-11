@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Settings, X } from 'lucide-react';
 import BottomNav from './components/BottomNav';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -221,6 +221,7 @@ function Shell() {
   const { loading } = useHabits();
   const { toasts, dismissToast } = useToast();
   const location = useLocation();
+  const navigate = useNavigate();
   const scrolled = useScrolledHeader();
 
   if (loading) {
@@ -245,7 +246,11 @@ function Shell() {
       </header>
       <main className="app-main">
         {/* key 绑定路由：页面崩了以后只要切到别的页签就自动恢复，不用刷新整站 */}
-        <ErrorBoundary key={location.pathname} title="这个页面没能正常显示">
+        <ErrorBoundary
+          key={location.pathname}
+          title="这个页面没能正常显示"
+          onGoHome={() => navigate('/')}
+        >
           <Suspense fallback={<SkeletonPage cards={1} />}>
             <Routes>
               <Route path="/" element={<TodayPage />} />

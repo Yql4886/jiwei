@@ -322,3 +322,28 @@
   background: var(--border-strong);
 }
 
+/* ── 错误边界的「技术细节」折叠块 ──────────────────────── */
+
+.error-details {
+  border-top: 0.5px solid var(--border);
+  padding-top: var(--sp-2);
+}
+
+.error-details summary {
+  cursor: pointer;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-footnote);
+  color: var(--text-muted);
+}
+
+.error-details[open] summary {
+  margin-bottom: var(--sp-2);
+}
+
+.error-details .error-text {
+  overflow-wrap: anywhere;
+}
+
+

@@ -2,10 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
+import InlineBanner from '../components/InlineBanner';
 import QuizQuestions from '../components/QuizQuestions';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { useExamTimer, useStoredState } from '../hooks/useExamTimer';
+import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
@@ -46,7 +48,6 @@ export default function IeltsObjectiveRunner({
   const { showToast } = useToast();
   const [answers, setAnswers] = useStoredState<Record<string, number>>(storageKey, {});
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [habitId, setHabitId] = useState<number | null>(null);
   const timer = useExamTimer(durationMinutes);
 
@@ -61,30 +62,50 @@ export default function IeltsObjectiveRunner({
   );
   const answered = allIds.filter((id) => typeof answers[id] === 'number').length;
 
-  async function submit() {
-    setSubmitting(true);
-    try {
-      const data = await api.post<{ attempt: AttemptFull; checkin: { id: number } | null; band: number | null }>(
+  /* 交卷硬时限 60 秒；答案由 useStoredState 存在本机，任何终态都不会丢 */
+  const submitAttempt = useSubmit<{
+    attempt: AttemptFull;
+    checkin: { id: number } | null;
+    band: number | null;
+  }>(
+    (signal) =>
+      api.post<{ attempt: AttemptFull; checkin: { id: number } | null; band: number | null }>(
         submitPath,
         {
           answers,
           durationSeconds: timer.elapsed,
           habitId,
           checkinDate: habitId ? localDateString() : undefined,
-        }
-      );
+        },
+        { timeoutMs: 60_000, signal }
+      ),
+    { deadlineMs: 60_000 }
+  );
+  const submitting = submitAttempt.isPending;
+
+  async function submit() {
+    const outcome = await submitAttempt.run();
+    if (outcome.ok && outcome.data) {
+      const data = outcome.data;
       if (habitId) void refresh();
       setAnswers({});
       showToast(
         data.band === null
           ? `已交卷：${data.attempt.correctCount}/${data.attempt.totalQuestions}`
-          : `已交卷：${data.attempt.correctCount}/${data.attempt.totalQuestions} · Band ${data.band}`
+          : `已交卷：${data.attempt.correctCount}/${data.attempt.totalQuestions} · Band ${data.band}`,
+        { variant: 'success' }
       );
       navigate(`/english/ielts/attempt/${data.attempt.id}`, { replace: true });
-    } catch {
-      showToast('交卷失败，请稍后再试');
-      setSubmitting(false);
+      return;
     }
+    if (outcome.state === 'canceled') return;
+    const message =
+      outcome.state === 'timeout'
+        ? `交卷超时：服务器没在 ${submitAttempt.deadlineSeconds} 秒内确认。你的答案还在本机，可以直接重试。`
+        : outcome.state === 'offline'
+          ? '交卷失败：没有网络。你的答案还在本机，联网后重试即可。'
+          : '交卷失败：服务器内部错误，请稍后重试。你的答案还在本机。';
+    showToast(message, { variant: 'danger' });
   }
 
   let numbering = 1;
@@ -176,12 +197,27 @@ export default function IeltsObjectiveRunner({
             ))}
           </select>
         </label>
+        {submitAttempt.error && !submitting && (
+          <InlineBanner variant="warn" title="这次没有交卷成功">
+            {submitAttempt.error} 你的答案还在本机，可以直接重试。
+          </InlineBanner>
+        )}
         <div className="sheet-actions">
-          <button className="btn btn-ghost btn-block" onClick={() => setSheetOpen(false)}>
+          <button
+            className="btn btn-ghost btn-block"
+            onClick={() => setSheetOpen(false)}
+            disabled={submitting}
+          >
             继续答题
           </button>
-          <button className="btn btn-primary btn-block" onClick={() => void submit()} disabled={submitting}>
-            {submitting ? '交卷中…' : '确认交卷'}
+          <button
+            className="btn btn-primary btn-block"
+            onClick={() => void submit()}
+            disabled={submitting}
+            aria-busy={submitting}
+          >
+            {submitting && <span className="spinner" aria-hidden="true" />}
+            {submitting ? '交卷中…' : submitAttempt.error ? '重试交卷' : '确认交卷'}
           </button>
         </div>
       </BottomSheet>
