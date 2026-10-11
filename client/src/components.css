@@ -481,6 +481,49 @@
   );
 }
 
+/* ── 热力图：视图切换与列表视图 ─────────────────────────── */
+
+.heatmap-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.heatmap-table {
+  font-size: var(--fs-footnote);
+}
+
+.heatmap-table th,
+.heatmap-table td {
+  padding: var(--sp-1) var(--sp-2);
+  white-space: nowrap;
+}
+
+.heatmap-table td:first-child {
+  color: var(--text-muted);
+}
+
+/* ── 统一返回按钮（PageBack）───────────────────────────────
+   .run-back 原来是给 <Link> 用的，现在换成 <button>，
+   需要补回按钮重置与 44pt 热区。 */
+.run-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--hit);
+  padding: 0 var(--sp-2) 0 0;
+  background: none;
+  border: none;
+  color: var(--link);
+  font-size: var(--fs-subheadline);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.run-back:active {
+  opacity: 0.6;
+}
+
+
 
 
 

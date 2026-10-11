@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookmarkPlus, Search, Trash2, Upload, Volume2, X } from 'lucide-react';
+import { BookmarkPlus, Search, Trash2, Upload, Volume2, X } from 'lucide-react';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import type {
@@ -10,6 +10,7 @@ import type {
   DictStats,
   DictWord,
 } from '../types';
+import PageBack from '../components/PageBack';
 
 const MASTERY_LABELS = ['新词', '眼熟', '会用', '掌握'];
 
@@ -161,10 +162,7 @@ export default function DictPage() {
   return (
     <div className="page">
       <section className="glass-card dict-search-card">
-        <Link to="/english" className="run-back">
-          <ArrowLeft size={16} />
-          英语
-        </Link>
+        <PageBack fallbackTo="/english" label="英语" />
         <div className="dict-search">
           <input
             className="input"

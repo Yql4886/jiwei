@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ClipboardCheck, Eye } from 'lucide-react';
+import { ClipboardCheck, Eye } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ErrorState from '../components/ErrorState';
 import InlineBanner from '../components/InlineBanner';
@@ -14,6 +14,7 @@ import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, IeltsWritingPublic } from '../types';
+import PageBack from '../components/PageBack';
 
 export default function IeltsWritingPage() {
   const navigate = useNavigate();
@@ -131,10 +132,7 @@ export default function IeltsWritingPage() {
   return (
     <div className="page">
       <section className="exam-bar glass-card">
-        <Link to="/english/ielts" className="run-back">
-          <ArrowLeft size={16} />
-          雅思
-        </Link>
+        <PageBack fallbackTo="/english/ielts" label="雅思" />
         <div className="exam-bar-info">
           <strong>{test.title}</strong>
           <span className="muted">

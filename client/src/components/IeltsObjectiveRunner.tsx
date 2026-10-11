@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import InlineBanner from '../components/InlineBanner';
 import QuizQuestions from '../components/QuizQuestions';
@@ -12,6 +12,7 @@ import { useToast } from '../hooks/useToast';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import type { AttemptFull, QuizQuestion } from '../types';
+import PageBack from './PageBack';
 
 export interface RunnerSection {
   id: string;
@@ -113,10 +114,7 @@ export default function IeltsObjectiveRunner({
   return (
     <div className="page exam-page">
       <section className="exam-bar glass-card">
-        <Link to={backTo} className="run-back">
-          <ArrowLeft size={16} />
-          雅思
-        </Link>
+        <PageBack fallbackTo={backTo} label="雅思" />
         <div className="exam-bar-info">
           <strong>{title}</strong>
           {/* 倒计时每秒变一次，必须等宽数字 */}

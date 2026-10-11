@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Headphones, Mic, PenLine, Trash2 } from 'lucide-react';
+import { BookOpen, Headphones, Mic, PenLine, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, IeltsOverview } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '阅读',
@@ -63,10 +64,7 @@ export default function IeltsHomePage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/english" className="run-back">
-          <ArrowLeft size={16} />
-          英语
-        </Link>
+        <PageBack fallbackTo="/english" label="英语" />
         <h1>雅思模考</h1>
         <p className="muted">
           题库为原创精简版：阅读与听力自动判分并换算 band，写作与口语给计时、范文与自评清单。

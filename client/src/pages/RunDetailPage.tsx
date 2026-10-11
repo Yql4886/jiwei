@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RouteMap from '../components/RouteMap';
 import SplitList from '../components/SplitList';
@@ -11,6 +11,7 @@ import { findPlan } from '../lib/runPlans';
 import { formatDateTimeLabel } from '../lib/date';
 import type { RunDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 export default function RunDetailPage() {
   const { id } = useParams();
@@ -71,10 +72,7 @@ export default function RunDetailPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/run" className="run-back">
-          <ArrowLeft size={16} />
-          跑步
-        </Link>
+        <PageBack fallbackTo="/run" label="跑步" />
         <h1>{plan.id === 'free' ? '自由跑' : plan.name}</h1>
         <p className="muted">
           {formatDateTimeLabel(run.startedAt)} 开始 · 用时 {formatRunDuration(run.durationSeconds)}

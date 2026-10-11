@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import QuestionReview from '../components/QuestionReview';
 import { api } from '../api';
@@ -10,6 +10,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, ExamReview, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 /** 交卷时把翻译与写作合并存进 writing 字段，回看时再拆开 */
 function splitWriting(raw: string): { translation: string; writing: string } {
@@ -96,10 +97,7 @@ export default function AttemptResultPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/english/exam" className="run-back">
-          <ArrowLeft size={16} />
-          模考
-        </Link>
+        <PageBack fallbackTo="/english/exam" label="模考" />
         <h1>{attempt.paperTitle}</h1>
         <p className="muted">
           {formatDateTimeLabel(attempt.createdAt)} · 用时 {formatRunDuration(attempt.durationSeconds)}

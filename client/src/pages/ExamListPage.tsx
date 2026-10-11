@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ClipboardList, Clock, Trash2 } from 'lucide-react';
+import { ClipboardList, Clock, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
@@ -8,6 +8,7 @@ import { formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, ExamListItem } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 const TYPE_LABELS: Record<string, string> = {
   cet4: '四级',
@@ -64,10 +65,7 @@ export default function ExamListPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/english" className="run-back">
-          <ArrowLeft size={16} />
-          英语
-        </Link>
+        <PageBack fallbackTo="/english" label="英语" />
         <h1>英语模考</h1>
         <p className="muted">四套卷子均为原创题：词汇语法、完形、阅读自动判分，翻译与写作给范文与自查清单。</p>
       </section>

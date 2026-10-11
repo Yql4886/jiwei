@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import InlineBanner from '../components/InlineBanner';
 import QuizQuestions from '../components/QuizQuestions';
@@ -14,6 +14,7 @@ import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { ExamPaperPublic, ExamSubmitResult, QuizQuestion } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 function ClozePassage({ passage }: { passage: string }) {
   const parts = passage.split(/(\{\{\d+\}\})/g);
@@ -178,10 +179,7 @@ export default function ExamTakePage() {
   return (
     <div className="page exam-page">
       <section className="exam-bar glass-card">
-        <Link to="/english/exam" className="run-back">
-          <ArrowLeft size={16} />
-          模考
-        </Link>
+        <PageBack fallbackTo="/english/exam" label="模考" />
         <div className="exam-bar-info">
           <strong>{paper.title}</strong>
           {/* 倒计时每秒变一次，必须等宽数字，否则整行左右抖 */}

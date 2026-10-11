@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import QuestionReview from '../components/QuestionReview';
 import { api } from '../api';
@@ -10,6 +10,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '雅思阅读',
@@ -77,10 +78,7 @@ export default function IeltsAttemptPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/english/ielts" className="run-back">
-          <ArrowLeft size={16} />
-          雅思
-        </Link>
+        <PageBack fallbackTo="/english/ielts" label="雅思" />
         <h1>{KIND_LABELS[attempt.kind] ?? '雅思练习'}</h1>
         <p className="muted">
           {formatDateTimeLabel(attempt.createdAt)} · 用时 {formatRunDuration(attempt.durationSeconds)}

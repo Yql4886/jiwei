@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ClipboardCheck, Download, Mic, Square } from 'lucide-react';
+import { ClipboardCheck, Download, Mic, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ErrorState from '../components/ErrorState';
 import InlineBanner from '../components/InlineBanner';
@@ -15,6 +15,7 @@ import { classifyPermission, type PermissionKind } from '../lib/permission';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import type { AttemptFull, IeltsSpeakingPublic } from '../types';
+import PageBack from '../components/PageBack';
 
 type PartKey = 'part1' | 'part2' | 'part3';
 
@@ -183,10 +184,7 @@ export default function IeltsSpeakingPage() {
   return (
     <div className="page">
       <section className="exam-bar glass-card">
-        <Link to="/english/ielts" className="run-back">
-          <ArrowLeft size={16} />
-          雅思
-        </Link>
+        <PageBack fallbackTo="/english/ielts" label="雅思" />
         <div className="exam-bar-info">
           <strong>{test.title}</strong>
           <span className="muted">录音只存在浏览器里，不会上传</span>

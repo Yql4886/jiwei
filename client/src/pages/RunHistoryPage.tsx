@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Flame } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { formatKm, formatPace, formatRunDuration } from '../lib/geo';
@@ -8,6 +8,7 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { RunSummary, RunningStats } from '../types';
 import RunDraftCard from '../components/RunDraftCard';
 import { SkeletonRows } from '../components/Skeleton';
+import PageBack from '../components/PageBack';
 
 export default function RunHistoryPage() {
   const { showToast } = useToast();
@@ -40,10 +41,7 @@ export default function RunHistoryPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <Link to="/run" className="run-back">
-          <ArrowLeft size={16} />
-          跑步
-        </Link>
+        <PageBack fallbackTo="/run" label="跑步" />
         <h1>全部记录</h1>
         <p className="muted">
           共 {stats?.totalRuns ?? 0} 次 · 累计 {formatKm(stats?.totalDistanceMeters ?? 0)} 公里 ·{' '}
