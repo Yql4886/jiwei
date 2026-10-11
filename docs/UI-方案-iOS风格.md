@@ -1033,16 +1033,18 @@ else                                      → 'transient'  // 暂时取不到：
 - [ ] 7 处删除/导入的失败文案分类化（断网 / 服务异常 / 超时）+ 重试留痕
 
 **P2 可读**
-- [ ] `layout.css` 全部 px → rem（含 9 类控件固定高度、190 处字号）
-- [ ] `.num` 补齐考试倒计时等 12 处
-- [ ] rem 断点替换 `@media (min-width: 520px)` 三处
-- [ ] `--header-h` 用 `ResizeObserver` 实测，替换 `.exam-bar` 的 48px / `.exam-actions` 的 84px
+- [x] `layout.css` 全部 px → rem（提交 `80a9262`）：341 行（字号 105 / 间距 199 / 尺寸 18）；文本容器 `height` → `min-height` 共 41 处
+- [x] `.num` 补齐（`80a9262`）：考试倒计时与已答 N/M、雅思口语双倒计时、已录制时长、跑步本公里百分比
+- [x] rem 断点替换 `@media (min-width: 520px)` 三处 → `32.5rem`（`80a9262`）
+- [x] `--header-h` 用 `ResizeObserver` 实测，替换 `.exam-bar` 的 48px / `.exam-actions` 的 84px（`80a9262`）
+- [x] 首屏 loading 从 Sprout + 裸文字改为骨架屏（`80a9262`）
+- [x] 旧色板彻底清空（`adf0ac9`）：`useTheme` 的 `theme-color` 仍在写 `#f7f8f6/#12151a`（真 bug），已改为 `#f2f2f7/#1c1c1e`；构建产物中 8 个旧色值全部为 0 次
 
 **P3 一致 + 提升**
 - [ ] `PageBack` 统一返回（14 处 `.run-back` 收口，全仓 0 处 `navigate(-1)`）
 - [ ] 英语层级扁平化（雅思四 tab、词典三 tab、成绩页合并）
 - [ ] 题号九宫格（Sheet 四态编码）
-- [ ] 轨迹图三形态 + 抽稀着色（现在 1200 个 `<line>` / 每 2 秒重渲染）
+- [x] 轨迹图抽稀 + 四重编码（提交 `adf0ac9`）：色相 + 明度 + 线型 + 线宽；抽稀上限 1200 → 600 段；颜色改读 CSS 变量。**仍待办**：实时页单色 polyline（避免每 2 秒重着色）与三种数据形态的差异化渲染
 - [ ] 热力图 5 档 + `aria-label` + 列表视图
 - [x] 设置页去头像 + 本机能力自检（提交 `5bc24f8`）
 - [ ] `BottomSheet` 五件套（`role="dialog"` / `aria-modal` / Escape / 焦点陷阱 / 焦点回归）
@@ -1073,6 +1075,19 @@ else                                      → 'transient'  // 暂时取不到：
 | §4.3.1 草稿入口 | `components/RunDraftCard.tsx` | 抽成组件并挂到 `/run`、`/run/history`（原来只在实时页未开始分支） |
 | §4.7 设置页 | `SettingsPage.tsx` | 移除头像与用户名；新增「本机能力」自检（定位/麦克风/录音持久性/提醒边界）；auto 主题写明 6:00–18:00 且不跟随系统；主题切换加 pending |
 | §4.5 能力边界如实呈现 | `SettingsPage.tsx`、`IeltsSpeakingPage.tsx` | 设置页与录音区都写明「不是系统通知」「录音刷新即失效」 |
+
+### 11.2.3 第四批已完成（提交 `80a9262` + `adf0ac9`，13 文件 / +551 −415）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §1.2 全部尺寸用 rem | `layout.css` / `glass.css` / `components.css` | 341 行 px → rem（字号 105 / 间距 199 / 尺寸 18），默认字号下视觉等值 |
+| §1.2 容器不写死高度 | 同上 | 41 处 `height` → `min-height`；`.bar-chart` 例外（百分比子元素需要确定高度） |
+| §1.2 px 断点 → rem 断点 | `layout.css` | `min-width: 520px` × 3 → `32.5rem`：字体放大后视口在 rem 尺度变窄，自动少列 |
+| §6.3 安全区不写死 | `App.tsx`、`layout.css` | `useMeasuredHeader` 用 `ResizeObserver` 写入 `--header-h`；`.exam-bar` 与 `.app-banner` 改用它，`.exam-actions` 改用 `--nav-gap` |
+| §1.2 等宽数字 | 4 个页面/组件 | 考试倒计时、雅思口语双倒计时、已录制时长、跑步本公里百分比 |
+| §5.1 硬规则 1 | `App.tsx` | 首屏 loading 由 Sprout + 裸文字改为 `SkeletonPage` |
+| §4.3.3 轨迹四重编码 | `lib/geo.ts`、`RouteMap.tsx`、`RunDetailPage.tsx` | 色相 + 明度 + 线型 + 线宽；抽稀 1200 → 600 段；颜色改读 CSS 变量（深色模式因此才生效） |
+| §10-15/16 硬编码色清零 | `useTheme.tsx` 等 | **修掉一个真 bug**：`theme-color` 仍在写旧色板；构建产物核查 8 个旧色值全部 0 次 |
 
 ### 11.3 回归清单（当前状态已验证）
 
