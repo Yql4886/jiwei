@@ -185,8 +185,12 @@ function OfflineBanner() {
   return (
     <div className="app-banner">
       <InlineBanner variant="offline" onDismiss={() => setDismissed(true)}>
+        {/* 这段文案必须如实：目前**只有跑步轨迹**有本机暂存（runDraft），
+            打卡 / 专注记录 / 交卷都直接打服务端，离线时不会记上。
+            原来写「打卡可以继续：会先记在本机」是不实承诺。 */}
         <strong>当前处于离线状态。</strong>
-        打卡可以继续：会先记在本机，恢复网络后自动上传。跑步轨迹、模考交卷需要联网，离线时无法保存。
+        跑步轨迹会先暂存在本机，恢复网络后可以重试保存。打卡、专注记录与交卷都需要联网，
+        现在操作不会记上，等恢复网络再试。
       </InlineBanner>
     </div>
   );
