@@ -111,20 +111,49 @@ export function formatRunDuration(seconds: number): string {
   return `${total} 秒`;
 }
 
-const PACE_COLORS = {
-  fast: '#2f9e6f',
-  steady: '#4c9bd6',
-  slow: '#d9853a',
-  unknown: '#8a93a0',
-} as const;
+/**
+ * 配速分档与着色。
+ *
+ * 方案 §4.3.3：三档必须「色相 + 明度 + 线型 + 线宽」四重编码。
+ * 原因是实测三档的灰度相对亮度几乎相等（0.111 / 0.125 / 0.145），
+ * 而且红绿在红绿色盲下会趋同——只靠颜色无法分辨。
+ *
+ * 颜色一律返回 CSS 变量引用，这样深色模式自动生效
+ * （原来这里是硬编码 hex，深色下不会变）。
+ */
+export type PaceTier = 'fast' | 'steady' | 'slow' | 'unknown';
 
-/** 相对平均配速上色：快 = 绿，接近平均 = 蓝，慢 = 橙 */
+const PACE_COLOR_VAR: Record<PaceTier, string> = {
+  fast: 'var(--pace-fast)',
+  steady: 'var(--pace-steady)',
+  slow: 'var(--pace-slow)',
+  unknown: 'var(--pace-none)',
+};
+
+export function paceTier(pace: number | null | undefined, reference: number | null): PaceTier {
+  if (!pace || pace <= 0) return 'unknown';
+  if (!reference || reference <= 0) return 'steady';
+  if (pace <= reference * 0.95) return 'fast';
+  if (pace >= reference * 1.08) return 'slow';
+  return 'steady';
+}
+
 export function paceColor(pace: number | null, reference: number | null): string {
-  if (!pace || pace <= 0) return PACE_COLORS.unknown;
-  if (!reference || reference <= 0) return PACE_COLORS.steady;
-  if (pace <= reference * 0.95) return PACE_COLORS.fast;
-  if (pace >= reference * 1.08) return PACE_COLORS.slow;
-  return PACE_COLORS.steady;
+  return PACE_COLOR_VAR[paceTier(pace, reference)];
+}
+
+/** 线型：慢档与无数据用虚线（第二重编码） */
+export function paceDash(tier: PaceTier): string | undefined {
+  if (tier === 'slow') return 'var(--pace-slow-dash)';
+  if (tier === 'unknown') return '4 6';
+  return undefined;
+}
+
+/** 线宽：快档更粗（第三重编码） */
+export function paceWidth(tier: PaceTier): number {
+  if (tier === 'fast') return 3;
+  if (tier === 'slow') return 2.5;
+  return 2;
 }
 
 /** 按距离粗估消耗（千卡）：约 60 kcal/公里，仅作参考 */

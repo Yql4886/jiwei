@@ -125,18 +125,19 @@ export default function RunDetailPage() {
         <div className="glass-card run-map-card">
           <RouteMap points={run.points} height={220} referencePace={run.avgPaceSeconds} />
           {run.points.length >= 2 && (
+            /* 图例必须带线型样例：三档的明度几乎相同，只靠颜色分辨不了 */
             <div className="route-legend">
               <span>
-                <i style={{ background: '#2f9e6f' }} />
+                <i className="legend-line legend-fast" />
                 快于平均
               </span>
               <span>
-                <i style={{ background: '#4c9bd6' }} />
+                <i className="legend-line legend-steady" />
                 接近平均
               </span>
               <span>
-                <i style={{ background: '#d9853a' }} />
-                慢于平均
+                <i className="legend-line legend-slow" />
+                慢于平均（虚线）
               </span>
             </div>
           )}

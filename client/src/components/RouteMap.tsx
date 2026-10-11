@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { GeoPoint } from '../types';
-import { haversineMeters, paceColor } from '../lib/geo';
+import { haversineMeters, paceColor, paceDash, paceTier, paceWidth } from '../lib/geo';
 
 interface RouteMapProps {
   points: GeoPoint[];
@@ -10,7 +10,9 @@ interface RouteMapProps {
 }
 
 const VIEW_WIDTH = 300;
-const MAX_COLORED_SEGMENTS = 1200;
+/* 抽稀后的着色段上限：原来 1200 段会生成 1200 个 <line>，
+   且每 2 秒随 setPoints 整体重渲染（方案 §10-11） */
+const MAX_COLORED_SEGMENTS = 600;
 
 /** 纯 SVG 轨迹：不用地图底图，按经纬度投影后自适应缩放 */
 export default function RouteMap({
@@ -48,7 +50,16 @@ export default function RouteMap({
       y: projected[index].y * scale + offsetY,
     });
 
-    const segments: { key: number; x1: number; y1: number; x2: number; y2: number; color: string }[] = [];
+    const segments: {
+      key: number;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      color: string;
+      dash?: string;
+      width: number;
+    }[] = [];
     const withPace = colorByPace && points.length <= MAX_COLORED_SEGMENTS;
 
     if (withPace) {
@@ -58,6 +69,7 @@ export default function RouteMap({
         const seconds = (new Date(points[i].t).getTime() - new Date(points[i - 1].t).getTime()) / 1000;
         const meters = haversineMeters(points[i - 1], points[i]);
         const pace = seconds > 0 && meters > 1 ? seconds / (meters / 1000) : null;
+        const tier = paceTier(pace, referencePace);
         segments.push({
           key: i,
           x1: from.x,
@@ -65,6 +77,8 @@ export default function RouteMap({
           x2: to.x,
           y2: to.y,
           color: paceColor(pace, referencePace),
+          dash: paceDash(tier),
+          width: paceWidth(tier),
         });
       }
     }
@@ -92,6 +106,7 @@ export default function RouteMap({
       <svg viewBox={`0 0 ${VIEW_WIDTH} ${height}`} role="img" aria-label="跑步轨迹">
         <rect x="0" y="0" width={VIEW_WIDTH} height={height} rx="10" className="route-map-bg" />
         {view.segments.length > 0 ? (
+          /* 用 style 而不是 presentation 属性：CSS 变量在属性里不可靠（深色下不会变） */
           view.segments.map((segment) => (
             <line
               key={segment.key}
@@ -99,23 +114,37 @@ export default function RouteMap({
               y1={segment.y1}
               x2={segment.x2}
               y2={segment.y2}
-              stroke={segment.color}
-              strokeWidth={2.4}
               strokeLinecap="round"
+              style={{
+                stroke: segment.color,
+                strokeWidth: segment.width,
+                strokeDasharray: segment.dash,
+              }}
             />
           ))
         ) : (
           <polyline
             points={view.polyline}
             fill="none"
-            stroke="#4c9bd6"
-            strokeWidth={2.4}
             strokeLinecap="round"
             strokeLinejoin="round"
+            style={{ stroke: 'var(--pace-steady)', strokeWidth: 2.4 }}
           />
         )}
-        <circle cx={view.start.x} cy={view.start.y} r={4.5} fill="#2f9e6f" stroke="#ffffff" strokeWidth={1.6} />
-        <circle cx={view.end.x} cy={view.end.y} r={4.5} fill="#d9853a" stroke="#ffffff" strokeWidth={1.6} />
+        <circle
+          cx={view.start.x}
+          cy={view.start.y}
+          r={4.5}
+          strokeWidth={1.6}
+          style={{ fill: 'var(--track-start)', stroke: 'var(--surface)' }}
+        />
+        <circle
+          cx={view.end.x}
+          cy={view.end.y}
+          r={4.5}
+          strokeWidth={1.6}
+          style={{ fill: 'var(--track-end)', stroke: 'var(--surface)' }}
+        />
       </svg>
     </div>
   );

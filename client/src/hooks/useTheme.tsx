@@ -46,7 +46,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = effectiveTheme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', effectiveTheme === 'light' ? '#f7f8f6' : '#12151a');
+    if (meta) meta.setAttribute('content', effectiveTheme === 'light' ? '#f2f2f7' : '#1c1c1e');
   }, [effectiveTheme]);
 
   const setThemeMode = useCallback(

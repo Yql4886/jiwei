@@ -413,7 +413,6 @@
 }
 
 /* ── 口语录音状态（红点 + 时长） ───────────────────────── */
-
 .recording-status {
   display: flex;
   align-items: center;
@@ -451,6 +450,37 @@
   padding: 0 0.25rem;
   border-radius: 4px;
 }
+
+/* ── 轨迹图例：必须带线型样例 ──────────────────────────────
+   三档配速的灰度亮度几乎相同（0.111 / 0.125 / 0.145），
+   只给色块的话色盲用户无法把图例和轨迹对上。 */
+.route-legend .legend-line {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.1875rem;
+  border-radius: 2px;
+  background: var(--pace-steady);
+}
+
+.route-legend .legend-fast {
+  background: var(--pace-fast);
+  height: 0.1875rem;
+}
+
+.route-legend .legend-steady {
+  background: var(--pace-steady);
+  height: 0.125rem;
+}
+
+.route-legend .legend-slow {
+  height: 0.15625rem;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pace-slow) 0 5px,
+    transparent 5px 8px
+  );
+}
+
 
 
 
