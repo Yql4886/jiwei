@@ -96,16 +96,36 @@ export default function RouteMap({
   if (!view) {
     return (
       <div className="route-map route-map-empty" style={{ height }}>
-        <span>{points.length === 0 ? '等待定位…' : '轨迹点还太少'}</span>
+        <span>{points.length === 0 ? '还没有轨迹点' : '轨迹点还太少'}</span>
       </div>
     );
   }
 
+  /* 只有 2 个点时不能画成一条实线冒充轨迹：用虚线连接 + 明确告知还差多少 */
+  const tooFewPoints = points.length < 3;
+
   return (
     <div className="route-map">
-      <svg viewBox={`0 0 ${VIEW_WIDTH} ${height}`} role="img" aria-label="跑步轨迹">
+      <svg
+        viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
+        role="img"
+        aria-label={
+          tooFewPoints
+            ? `轨迹点不足（${points.length} 个），仅显示起终点示意`
+            : `跑步轨迹，共 ${points.length} 个点`
+        }
+      >
         <rect x="0" y="0" width={VIEW_WIDTH} height={height} rx="10" className="route-map-bg" />
-        {view.segments.length > 0 ? (
+        {tooFewPoints ? (
+          <line
+            x1={view.start.x}
+            y1={view.start.y}
+            x2={view.end.x}
+            y2={view.end.y}
+            strokeLinecap="round"
+            style={{ stroke: 'var(--pace-none)', strokeWidth: 2, strokeDasharray: '4 6' }}
+          />
+        ) : view.segments.length > 0 ? (
           /* 用 style 而不是 presentation 属性：CSS 变量在属性里不可靠（深色下不会变） */
           view.segments.map((segment) => (
             <line
@@ -146,6 +166,11 @@ export default function RouteMap({
           style={{ fill: 'var(--track-end)', stroke: 'var(--surface)' }}
         />
       </svg>
+      {tooFewPoints && (
+        <p className="route-map-hint">
+          已记录 <span className="num">{points.length}</span> 个点，再走大约 10 米就能画出轨迹
+        </p>
+      )}
     </div>
   );
 }

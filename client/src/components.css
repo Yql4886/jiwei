@@ -575,6 +575,15 @@
   color: var(--text-muted);
 }
 
+/* ── 轨迹「点太少」时的说明（不画实线冒充轨迹） ─────────── */
+
+.route-map-hint {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-footnote);
+  color: var(--text-muted);
+}
+
+
 .qnav-grid {
   display: grid;
   /* 每格 ≥44×44；320px 下自动 6 列，永不横向滚动 */
