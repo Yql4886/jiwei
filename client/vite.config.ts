@@ -19,7 +19,18 @@ export default defineConfig({
     watch: {
       // 编辑器/工具做原子写入时会先在同目录建临时文件，
       // Vite 的 watcher 去 watch 这些临时文件会抛 EBUSY 并让 dev server 整个退出
-      ignored: ['**/.*tmpdir/**', '**/*.tmp', '**/*.tmpdir/**'],
+      ignored: [
+        '**/.*tmpdir/**',
+        '**/*.tmp',
+        '**/*.tmpdir/**',
+        // Capacitor 的 Android 工程就在 client/ 下：Gradle 每次构建都会往
+        // android/app/build/** 与 android/build/** 写成千上万个文件，
+        // 而 `cap sync` 还会把 dist 拷进 android/app/src/main/assets/public/**。
+        // 不排除的话每编一次 APK，dev server 就整页 reload 好几次（已实测到）。
+        '**/android/**',
+        // 构建产物同理：改 dist 不该触发 dev server 重载
+        '**/dist/**',
+      ],
     },
   },
   build: {
