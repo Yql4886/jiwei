@@ -1047,7 +1047,7 @@ else                                      → 'transient'  // 暂时取不到：
 - [x] 轨迹图抽稀 + 四重编码（提交 `adf0ac9`）：色相 + 明度 + 线型 + 线宽；抽稀上限 1200 → 600 段；颜色改读 CSS 变量。**仍待办**：实时页单色 polyline（避免每 2 秒重着色）与三种数据形态的差异化渲染
 - [ ] 热力图 5 档 + `aria-label` + 列表视图
 - [x] 设置页去头像 + 本机能力自检（提交 `5bc24f8`）
-- [ ] `BottomSheet` 五件套（`role="dialog"` / `aria-modal` / Escape / 焦点陷阱 / 焦点回归）
+- [x] `BottomSheet` 五件套（提交 `2484547`）：`role="dialog"` + `aria-modal` + `aria-labelledby` + Escape + Tab 焦点陷阱 + 焦点回归；另加 `dismissOnOverlay`，6 处调用点在保存中/交卷中禁止点遮罩关闭
 - [ ] 9 类控件热区补 44（`.chip`/`.check-circle`/`.stepper`/`.weekday-picker`/`.phase-tabs`/`.btn-small`/`.custom-minutes` 已在 CSS 层处理，需逐页回归）
 
 ### 11.2.1 第二批已完成（提交 `c5b62aa`，14 文件 / +553 −188）
