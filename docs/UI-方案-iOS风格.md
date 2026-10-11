@@ -1039,7 +1039,16 @@ iOS 的 WKWebView 不允许混合内容。所以走方案 A 的话，**iOS 上�
 > 如果只是"在家用手机当第二屏"，A 可以接受，但必须先把 HTTPS 与鉴权两件事解决。
 > **在此之前，本节的 ⏳ 项都不写代码。**
 
-> ✅ **2026-10-11 已拍板：走 B（后端进 App，数据落在手机上）。**落地设计见 **§13**。
+> ✅ **2026-10-11 已拍板：走 B —— 且明确选 B2（App 内嵌 Node 运行时，保留现有 Express 服务端）。**
+> 落地设计与已完成项见 **§13**。
+
+**⚠️ 一处自我纠正（关于上面那段混合内容）**：`http://127.0.0.1` 与 `http://localhost`
+按 Secure Contexts 规范属于 **potentially trustworthy origin**，因此从安全上下文请求它们**不算混合内容**，
+不会被拦。所以——
+- 方案 A（连 PC 的**局域网 IP**，如 `http://192.168.x.x`）**有**这个障碍，那段结论成立；
+- **B2 没有**这个障碍：服务端在 App 内的 `http://127.0.0.1:<port>`，WebView 直接调即可，不需要为它上 HTTPS。
+
+这修正了 B2 的风险评估：B2 真正要解决的**不是**混合内容，而是**跨域**（见 §13.2）。
 
 ### 12.1.1 并行进展（我观察到的工作区状态，未提交）
 
@@ -1140,67 +1149,109 @@ iOS 的 WKWebView 不允许混合内容。所以走方案 A 的话，**iOS 上�
 - [ ] 卸载重装后的数据预期（`localStorage` 草稿丢失、"数据在本机数据库"这句话在方案 A 下是否还成立）
 - [ ] 方案 A 额外验：跨网段/弱网下的失败文案是否说清"连不上 PC"而不是"服务器内部错误"
 
-## 13. B 方案（后端进 App）的落地设计
+## 13. B2 方案（App 内嵌 Node 运行时）的落地设计
 
-### 13.1 地基已核实（不是推测）
+> 决策：**B2** —— App 里跑一个 Node 运行时，把现有 Express 服务端原样搬进去，监听 `127.0.0.1:<port>`；
+> WebView 里的页面由 App 壳提供（origin `https://localhost`），通过 `http://127.0.0.1:<port>/api/*` 访问。
+> **好处是关键路径上不动任何业务代码**：54 个端点、SQL、zod、题库、44 个单测全部保留。
 
-| 事实 | 证据 |
-|---|---|
-| PGlite **能在浏览器里跑**，可持久化到 IndexedDB | `@electric-sql/pglite@0.4.5` 包内带 `pglite.wasm`(8.7 MB) + `initdb.wasm`(170 KB)；类型声明写有 `FsType = 'nodefs' \| 'idbfs' \| 'memoryfs' \| 'opfs-ahp'`，并注明 *"Prefix with `idb://` to use indexeddb filesystem in the browser"* |
-| 服务端的 **Node 耦合面只有 3 个文件** | `app.ts`（`node:path`/`node:url`/`node:fs`，只用于静态托管）、`config.ts`（`process.env`）、`db.ts`（`fs` + `PgDb` 分支的 `pg`）。其余 25 个文件都是纯 SQL / zod / 静态内容 |
-| 业务代码与 Node 无关 | `routes/*`（约 54 个端点）、`content/*`（约 215 KB 静态题库）、`services/stats.ts`、`scoring.ts`、`checkin.ts`、`attempts.ts` 全部只用 `Db` 接口 |
-| 数据库层**已经抽象过** | `db.ts` 定义 `interface Db { query, transaction, close, isEmbedded }`，已有 `PgDb`（外部 PG）与 `PGliteDb`（内置）两个实现 |
-| 客户端已经有注入口 | `client/src/api.ts` 现在是 `createApi(transport)`（见 §12.1.1），换实现不动 20 个页面 |
+### 13.1 B2 的运行时结构
 
-**结论：B 可行**，数据落点从「PC 上的 `server/data` 目录」变成「App 内的 IndexedDB（或 OPFS）」。
+```
+┌─ App（Android / iOS）────────────────────────────────────────┐
+│  WebView  ← 页面 origin: https://localhost (Android)         │
+│    │        （由 App 壳从打包进包里的 client/dist 提供）      │
+│    │  fetch http://127.0.0.1:<port>/api/*   ← 跨域！          │
+│    ▼                                                         │
+│  内嵌 Node 运行时（nodejs-mobile 之类）                       │
+│    └─ 现有 Express（server/dist/index.js，零改动）            │
+│         ├─ DATA_DIR → App 私有可写目录（不是仓库里的 server/data）│
+│         └─ @electric-sql/pglite 的 nodefs 后端                │
+└──────────────────────────────────────────────────────────────┘
+```
 
-### 13.2 必须二选一的子路径
+### 13.2 已在本次就地完成的两项（都是 B2 的硬阻塞项）
 
-| | **B1 · 前端直连 PGlite** | **B2 · App 内嵌 Node 运行时** |
+| # | 问题 | 为什么必须解决 | 落地 |
+|---|---|---|---|
+| 1 | **跨域**：页面 origin `https://localhost` ≠ 服务端 `http://127.0.0.1:<port>`，WebView 会**丢弃整个响应** | 没有 CORS 头，B2 一条请求都通不了 | `server/src/middleware.ts` 新增 `cors(origins)`；`config.ts` 新增 `corsOrigins`（`APP_SHELL=1` 放行 `https://localhost` / `capacitor://localhost` / `ionic://localhost` / `http://localhost`，`CORS_ORIGINS=a,b` 可显式追加）；`app.ts` 仅在白名单非空时挂载 → **浏览器/单端口形态一字未变** |
+| 2 | **API 基址写死**：客户端用相对路径 `/api`，在 App 里会打到 App 壳自己的静态资源 | B2 下页面与服务端不同源 | `client/src/api.ts` 的 `httpTransport` 改为读 `VITE_API_BASE`，默认仍是 `/api`；App 构建时设 `VITE_API_BASE=http://127.0.0.1:<port>/api` |
+
+**已验证（非推测）**：
+
+```
+双端 tsc --noEmit                     通过
+npm test                              49 passed（原 44 + 新增 5 个 CORS 用例）
+另起实例 APP_SHELL=1 PORT=3100（独立 DATA_DIR，不碰 server/data）：
+  Origin: https://localhost        → 200 + Access-Control-Allow-Origin: https://localhost + Vary: Origin
+  Origin: capacitor://localhost    → 200 + 回显（iOS 壳）
+  Origin: https://evil.example     → 200 但**无**允许头
+  OPTIONS 预检                     → 204 + Allow-Methods + Allow-Headers
+  跨域 POST /api/habits            → 201（证明不是只过预检）
+开发实例（未设 APP_SHELL）          → 无 CORS 头，行为与改造前一致
+```
+
+### 13.3 B2 还需要做的（原生侧，本机无法验证）
+
+| # | 事项 | 说明 / 风险 |
 |---|---|---|
-| 做法 | 把 Express 路由改写成前端 service 层；`api.ts` 注入一个**进程内 dispatcher**；PGlite 用 `idb://jiwei` | 用 nodejs-mobile 之类的插件在 App 里跑 Node + 现有 Express；客户端 base 指向 `http://localhost:PORT/api` |
-| 保留什么 | `Db` 接口、SQL、zod、content、**20 个页面全部不动** | **整套服务端与 44 个单测完全不动** |
-| 要改什么 | 约 54 个处理函数从 `(req,res)` 改成 `(db,input)`；`content/*` 进前端 bundle；测试改指向 service 层 | 几乎不改业务代码；要写原生插件、管进程生命周期、把 `DATA_DIR` 指到 App 沙盒 |
-| 能否**在本机验证** | ✅ 能：PGlite 在 Node 下也能跑，service 层与 dispatcher 都能写自动化测试 | ❌ 不能：依赖社区原生运行时，必须真机 |
-| 包体 | 只有 `pglite.wasm`（8.7 MB，压缩后更小）+ 题库 | 多一个 Node/V8 运行时 |
-| 风险 | 迁移工作量大，但每步可验证 | 依赖件维护状态；iOS 无 JIT；启动要等本地服务就绪（需新增"正在启动"状态） |
+| 1 | Capacitor 壳 + 内嵌 Node 插件 | 需要真机与 Android SDK；`scripts/install-android-toolchain.ps1`（并行进行中）是前置 |
+| 2 | **启动时序**：Node 先起来，WebView 才能调 API | 必须设计一个「正在准备本地服务」的启动态（见 §13.4-1）；不能白屏，也不能让首屏请求全部失败 |
+| 3 | `DATA_DIR` 指向 App 私有目录 | 服务端已支持该环境变量；原生侧要用 App 的 `getDataDirectory()` 之类给值。**绝不能是仓库里的 `server/data`** |
+| 4 | 进程生命周期 | App 切后台/被杀时 Node 的处置；PGlite 需要 `close()` 才能安全落盘（服务端已有 `db.close()`） |
+| 5 | 端口选择 | 固定端口可能与其它 App 冲突；建议**随机空闲端口**由原生侧注入 WebView（同时缓解 §13.5 的安全问题） |
+| 6 | 权限清单 | §12.3 的 iOS/Android 键；注意 Android 13+ `POST_NOTIFICATIONS`、14+ `FOREGROUND_SERVICE_LOCATION` |
+| 7 | 包体 | 内嵌 Node 运行时 + 8.7 MB 的 `pglite.wasm` + 题库；要预先接受这个量级 |
+| 8 | **待验证的关键假设** | nodejs-mobile 之类运行时里，PGlite 的 `nodefs`/WASM 能否正常工作 —— **这一点我在这台机器上无法验证，必须在真机上先做最小验证**（跑通 `createMemoryDb` → 建表 → 读写一条） |
 
-> **推荐 B1**。理由：① 它是我在这台机器上**能写完并验证**的路；② 它让"离线可用"成为**构造性事实**而不是"能容忍"；③ 它一次性消掉 mixed content / HTTPS / 无鉴权三个问题——App 内根本没有网络调用。B2 的唯一优势是"不动现有服务端"，但它把一个不可验证的依赖放进了关键路径。
+### 13.4 B2 对设计（UI/状态）的影响
 
-### 13.3 B 让哪些设计**变简单**（是删代码的方向）
+1. **新增启动态**：App 冷启动时本地服务未就绪 → 需要一个明确的一次性状态（「正在准备本地数据…」+ 失败可重试/可查看日志），**不能复用现有的骨架屏**（那表示"在等网络"，语义不同）。
+2. **离线横幅基本消失**：服务端在 App 内，不再有"断网"这一说；只剩**词典联网兜底**需要网络 → 收敛为该区块的局部提示。
+3. **错误文案收敛**：「连不上服务器 / 请求超时 / 5xx」在 App 内几乎不可能出现 → 这些分支留给浏览器模式；但要**新增**一类：「本地服务没能启动」（§13.3-2）。
+4. **权限三分支**：App 内 `isSecureContext` 恒真 → 「非安全上下文」永不命中；改为「拒绝 / **永久拒绝**（去系统设置）/ 设备不支持」。
+5. **设置页文案**：「数据存在本机数据库 `server/data`」→「存在 App 私有存储」。
+6. **备份/导出仍是必需**：无账号、无云、单机；卸载或系统回收数据即失。**这一条不因 B2 而豁免**（B1 也一样）。
+7. **提醒可升级为本地通知**（§12.2）。
+8. **接口鉴权**：见 §13.5。
 
-| 现有设计 | B 之下 |
-|---|---|
-| 全局离线横幅 + "哪些能用/不能用" | **基本消失**：App 内服务端就是自己。唯一真正需要网络的是**词典联网兜底** → 收敛成词典区块的局部提示 |
-| `ErrorState` 的 `timeout` / `offline` 分支、5xx 文案 | App 内几乎不可能出现（同进程调用）→ 这些分支留给浏览器模式 |
-| 权限三分支的「非安全上下文」 | App 内 origin 仍是 `https://localhost` → **永不命中**；改为「拒绝 / 永久拒绝 / 设备不支持」 |
-| 跑步「本机暂存草稿」 | 从"失败兜底"变成"数据本来就在本机"；草稿的意义变成**导入导出**的中间态 |
-| 设置页「数据存在本机数据库 `server/data`」 | 改为「存在 App 私有存储」；**并且必须新增导出/备份**（见 13.4） |
+### 13.5 一个必须记下的安全注记
 
-### 13.4 B **新增的必需功能**（现在一个都没有）
+B2 把无鉴权的 API 绑在 `127.0.0.1`。**同一台手机上、有网络权限的其它 App 也能访问 `127.0.0.1:<port>`**，
+而这个 API 没有鉴权（`withUser` 固定注入本机用户），理论上可读改全部数据。
+单机自用风险不高，但值得处理，最省事的两个做法：
+①**端口随机化**（原生侧启动时取空闲端口并注入 WebView）；②启动时生成**一次性 token**，经原生桥注入页面，服务端校验一个请求头。
+这两条都不需要改业务代码，只动 `index.ts`/`middleware.ts` 与原生侧。
 
-1. **导出 / 备份 + 导入恢复** —— 无账号、无云、单机；卸载即失、App 存储被系统回收也失。这是唯一的保命手段，**属必需而非可选**。
-2. **首次启动建库与迁移**：`db.ts` 里有 `001_init … 005_english` 五段迁移，原来在服务端启动时跑；App 内要**在首屏可用前**跑完，并给一个一次性的「正在准备数据（首次约需几秒）」状态 —— 8.7 MB 的 WASM 要加载 + 建库，慢是必然的，不能白屏。
-3. **迁移失败/库损坏的可恢复路径**：不能白屏；至少给「重试 / 导出原始数据 / 重置并重建」三条路。
+### 13.6 我现在**不做**的事（避免与你的并行工作冲突）
+
+- 不动 `scripts/install-android-toolchain.ps1`（你正在写）
+- 不引入 Capacitor / 内嵌 Node 的任何依赖或脚手架（需要真机与 SDK，且选型细节应由你定）
+- 不按 B1 重写数据层（B1 的 §13 旧内容已被本节取代）
+
+### 13.7 地基事实与仍然必需的几项
+
+**PGlite（已核实）**：`@electric-sql/pglite@0.4.5` 包内带 `pglite.wasm`(8.7 MB) + `initdb.wasm`(170 KB)；
+类型声明写有 `FsType = 'nodefs' | 'idbfs' | 'memoryfs' | 'opfs-ahp'`。
+**B2 走的是 `nodefs`**（Node 运行时里用文件系统，指向 `DATA_DIR`）；`idb://` 那条是 B1 的路子。
+两者都说明这个包在两种后端上都是成熟的。
+
+**服务端 Node 耦合面（已核实）**：只有 `app.ts`（静态托管 `node:path/url/fs`）、`config.ts`（`process.env`）、
+`db.ts`（`fs` + `PgDb` 分支的 `pg`）三个文件；其余 25 个文件（约 54 个端点、约 215 KB 题库、
+`services/stats.ts`、`scoring.ts`、`checkin.ts`、`attempts.ts`）只依赖 `Db` 接口。
+`db.ts` 已抽象 `interface Db { query, transaction, close, isEmbedded }`，
+且 `DATA_DIR` 已是环境变量 → **B2 不需要改数据层**，只需把 `DATA_DIR` 指到 App 私有目录。
+
+**B2 一样必需的几项**（与选 B1 或 B2 无关）：
+
+1. **导出 / 备份 + 导入恢复**：无账号、无云、单机；卸载即失、系统也可能回收 App 存储。属**必需而非可选**。
+2. **首次启动建库与迁移**：`db.ts` 里 `001_init … 005_english` 五段迁移原本在服务端启动时跑；App 内要在首屏可用**之前**跑完。
+3. **迁移失败 / 库损坏的可恢复路径**：不能白屏；至少给「重试 / 导出原始数据 / 重置并重建」三条路。
 4. **存储占用与清理**：PGlite + 录音 + 草稿都会涨；设置页要有占用显示与清理入口。
-5. **`content/*` 的分包**：题库源码约 215 KB（`words` 69 KB、`exams` 68 KB、`ieltsReading` 54 KB）。现在首包 `index` 是 36 KB / gzip 12.7 KB，全量塞进数据层会显著变大 → 建议按路由 `import()` 懒加载题库。
+5. **仍待拍板**：导出格式（全量 JSON 可读、便于长期保存；还是直接打包 PGlite 数据目录，完整但版本耦合）。
 
-### 13.5 分阶段实施（每步都可单独验证）
-
-| 阶段 | 内容 | 验证方式 |
-|---|---|---|
-| **S1** | 服务端内部解耦：把路由处理函数从 Express 的 `(req,res)` 抽成 `handleXxx(db, input)`，Express 只做适配 | `npm run typecheck` + **44 个单测保持全绿**（这一步不动 App 也能做，是 B1 的必经之路） |
-| **S2** | 客户端引入 PGlite + **双模式**：`api.ts` 注入 dispatcher，先只接「习惯」一个模块，其余仍走 `httpTransport` | 浏览器里跑：打卡/增删改习惯走本机库，其余走原服务端 |
-| **S3** | 逐模块迁移：统计 / 专注 / 跑步 / 模考 / 雅思 / 词典，每迁一个跑一次端到端 | 每个模块一次手工回归 + typecheck |
-| **S4** | `content/*` 移入客户端并按路由懒加载 | 构建产物：首包 gzip 不显著增大 |
-| **S5** | 移除 Express 依赖与 `pg` 分支；`server/` 退化为"仅开发期可选后端" | 全量测试改指向 service 层 |
-| **S6** | 打包（Capacitor）+ 原生配置（§12.3） | 真机：权限、后台、键盘、冷启动 |
-
-### 13.6 需要你拍板的三件事
-
-1. **B1 还是 B2**（我推荐 B1；`api.ts` 现有的注入点也印证了 B1 方向）。
-2. **导出格式**：全量 JSON（可读、便于长期保存）还是直接打包 PGlite 数据目录（完整、但不可读且版本耦合）。
-3. **题库是否接受懒加载**（S4）：不懒加载则首包会明显变大，但加载逻辑更简单。
+> 原 §13 里「B1 / B2 二选一」「B 让哪些设计变简单」「S1–S6 分阶段实施」「题库分包」都属 B1 路线，
+> 随 B2 决策作废；其中「B 让哪些设计变简单」的结论已并入 **§13.4**。
 
 ## 附录：文件产物
 

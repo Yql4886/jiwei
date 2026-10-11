@@ -4,7 +4,8 @@ import express from 'express';
 import fs from 'node:fs';
 import type { Db } from './db.js';
 import type { UserRecord } from './user.js';
-import { errorHandler, withUser } from './middleware.js';
+import { config } from './config.js';
+import { cors, errorHandler, withUser } from './middleware.js';
 import { checkinsRouter, habitsRouter } from './routes/habits.js';
 import { focusRouter } from './routes/focus.js';
 import { runsRouter } from './routes/runs.js';
@@ -20,9 +21,22 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(currentDir, '../../client/dist');
 const assetsDir = `${path.sep}assets${path.sep}`;
 
-export function createApp(db: Db, user: UserRecord) {
+export interface AppOptions {
+  /** 允许跨域的来源；不传则取 config.corsOrigins（默认空，等于不挂 CORS） */
+  corsOrigins?: string[];
+}
+
+export function createApp(db: Db, user: UserRecord, options: AppOptions = {}) {
   const app = express();
   app.set('trust proxy', true);
+
+  /* 打包形态（App 壳 + 内嵌 Node 服务端）下页面与服务端不同源，必须先放行跨域。
+     默认 corsOrigins 为空 → 不挂这个中间件 → 浏览器/单端口行为与改造前一致。 */
+  const corsOrigins = options.corsOrigins ?? config.corsOrigins;
+  if (corsOrigins.length > 0) {
+    app.use(cors(corsOrigins));
+  }
+
   // 词表导入单次可达 4MB（dict 导入 schema）：只给这一条路由放宽 body 上限，
   // 其余接口保持 256kb，避免把 DoS 面一起放大。body-parser 解析过一次后不会再解析。
   app.use('/api/dict/import', express.json({ limit: '6mb' }));

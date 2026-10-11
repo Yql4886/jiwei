@@ -30,6 +30,39 @@ export function asyncHandler(
   };
 }
 
+/**
+ * 跨域放行（只给白名单来源）。
+ *
+ * 为什么打包形态必须有它：App 壳里页面的 origin 是 `https://localhost`（Android）
+ * 或 `capacitor://localhost`（iOS），而服务端在 `http://127.0.0.1:<port>`——
+ * 两者不同源，没有这几个响应头，WebView 会直接丢弃响应。
+ *
+ * 默认不挂载（`corsOrigins` 为空），所以浏览器与单端口生产形态的行为一字不变。
+ */
+export function cors(origins: string[]) {
+  const allowed = new Set(origins);
+  return (req: Request, res: Response, next: NextFunction) => {
+    const origin = req.headers.origin;
+    const permitted = Boolean(origin) && allowed.has(origin as string);
+
+    if (permitted) {
+      res.setHeader('Access-Control-Allow-Origin', origin as string);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Max-Age', '600');
+    }
+
+    // 真预检（带 Access-Control-Request-Method）直接结束；其余 OPTIONS 交给下游
+    if (req.method === 'OPTIONS' && req.headers['access-control-request-method']) {
+      res.status(204).end();
+      return;
+    }
+
+    next();
+  };
+}
+
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
     res.status(400).json({ error: err.issues[0]?.message ?? '参数不正确' });
