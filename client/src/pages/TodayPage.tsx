@@ -4,9 +4,13 @@ import { Bell, Check, Flame, Plus, Timer } from 'lucide-react';
 import Sprout from '../components/Sprout';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import InlineBanner from '../components/InlineBanner';
+import { SkeletonStats } from '../components/Skeleton';
 import { useHabits } from '../hooks/useHabits';
+import { useTodaySummary } from '../hooks/useTodaySummary';
 import { useToast } from '../hooks/useToast';
 import { formatDateLabel, greeting, localDateString, weekdayNames } from '../lib/date';
+import { formatKm } from '../lib/geo';
 import type { Habit } from '../types';
 
 function frequencyLabel(habit: { frequencyType: string; weekdays: number[] }): string {
@@ -22,6 +26,14 @@ export default function TodayPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const today = localDateString();
+
+  /* 今日汇总（专注 / 跑步 / 英语）：惰性加载，失败不影响打卡 */
+  const {
+    summary,
+    loading: summaryLoading,
+    failed: summaryFailed,
+    retry: retrySummary,
+  } = useTodaySummary();
 
   /* 逐行打卡的进行中状态：打卡是局部操作，不该锁住整页 */
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -95,6 +107,48 @@ export default function TodayPage() {
             开始专注
           </Link>
         </div>
+      </section>
+
+      {/* 今天做了什么：专注 / 跑步 / 英语三格，各自可点进对应模块 */}
+      <section className="today-progress" aria-label="今天的进度" aria-live="polite">
+        {summaryLoading ? (
+          <SkeletonStats count={3} />
+        ) : summaryFailed ? (
+          <InlineBanner
+            variant="warn"
+            title="今天的汇总没能加载"
+            actions={
+              <button type="button" className="btn btn-ghost btn-small" onClick={retrySummary}>
+                重试
+              </button>
+            }
+          >
+            {/* 汇总失败与新记录无关，必须说清楚，避免用户以为记录丢了 */}
+            打卡与已记录的内容不受影响，只是这几个数字没读到。
+          </InlineBanner>
+        ) : (
+          <>
+            <Link to="/timer" className="progress-cell glass-card">
+              <span className="progress-label">今日专注</span>
+              <strong className="num">{summary.focusMinutes}</strong>
+              <span className="progress-unit">分钟</span>
+            </Link>
+            <Link to="/run" className="progress-cell glass-card">
+              <span className="progress-label">今日跑步</span>
+              <strong className="num">{formatKm(summary.runDistanceMeters)}</strong>
+              <span className="progress-unit">
+                公里 · <span className="num">{summary.runCount}</span> 次
+              </span>
+            </Link>
+            <Link to="/english" className="progress-cell glass-card">
+              <span className="progress-label">今日学习</span>
+              <strong className="num">{summary.studyQuestions}</strong>
+              <span className="progress-unit">
+                题 · <span className="num">{summary.studyCount}</span> 套
+              </span>
+            </Link>
+          </>
+        )}
       </section>
 
       <section className="section">
