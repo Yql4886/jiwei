@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ConfirmDialog from '../components/ConfirmDialog';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
+import InlineBanner from '../components/InlineBanner';
+import { SkeletonRows } from '../components/Skeleton';
 import { useHabits } from '../hooks/useHabits';
+import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { api } from '../api';
 import type { Habit, Template } from '../types';
@@ -34,22 +39,64 @@ const EMPTY_FORM: HabitFormState = {
   reminderEnabled: false,
 };
 
+/** 只含零宽字符/空白也算"看起来是空的"（测试方案 TC-HAB-030） */
+const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
+
+type FieldName = 'name' | 'weekdays' | 'reminder';
+
 export default function HabitsPage() {
-  const { habits, upsert, remove, addFromTemplate } = useHabits();
+  const { habits, error: habitsError, refresh, upsert, remove, addFromTemplate } = useHabits();
   const { showToast } = useToast();
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [templatesLoading, setTemplatesLoading] = useState(true);
+  const [templatesError, setTemplatesError] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [form, setForm] = useState<HabitFormState>(EMPTY_FORM);
-  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Habit | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
+
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+
+  /* 保存带硬时限：到点必须离开「保存中」，落到一个终态（方案 §5.1 硬规则 2） */
+  const saveSubmit = useSubmit<void>(
+    () =>
+      upsert({
+        id: form.id,
+        name: replaceDurationMinutes(form.name, form.durationMinutes).trim(),
+        icon: form.icon,
+        frequencyType: form.frequencyType,
+        weeklyTarget: form.weeklyTarget,
+        weekdays: form.weekdays,
+        reminderTime: form.reminderEnabled ? form.reminderTime : null,
+        reminderEnabled: form.reminderEnabled,
+      }),
+    { deadlineMs: 15_000 }
+  );
+  const saving = saveSubmit.isPending;
+
+  const loadTemplates = useCallback(async () => {
+    setTemplatesLoading(true);
+    try {
+      const data = await api.get<{ templates: Template[] }>('/templates');
+      setTemplates(data.templates);
+      setTemplatesError(false);
+    } catch {
+      setTemplatesError(true);
+    } finally {
+      setTemplatesLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    void api.get<{ templates: Template[] }>('/templates').then((data) => setTemplates(data.templates));
-  }, []);
+    void loadTemplates();
+  }, [loadTemplates]);
 
   function openCreate() {
     setForm({ ...EMPTY_FORM });
+    setFormError(null);
+    saveSubmit.reset();
     setSheetOpen(true);
   }
 
@@ -65,33 +112,59 @@ export default function HabitsPage() {
       reminderTime: habit.reminderTime ?? '20:00',
       reminderEnabled: habit.reminderEnabled,
     });
+    setFormError(null);
+    saveSubmit.reset();
     setSheetOpen(true);
+  }
+
+  /** 字段级校验：定位到字段 + 说明规则 + 实际值，不弹全局「保存失败」 */
+  function validate(): boolean {
+    const name = form.name.trim();
+    if (!name) {
+      setFormError({ field: 'name', message: '名称不能为空' });
+      return false;
+    }
+    if (!name.replace(ZERO_WIDTH, '').trim()) {
+      setFormError({ field: 'name', message: '名称里看不到有效文字，请换一个' });
+      return false;
+    }
+    if (name.length > 40) {
+      setFormError({ field: 'name', message: `名称最多 40 个字符，现在 ${name.length} 个` });
+      return false;
+    }
+    if (form.frequencyType === 'weekdays' && form.weekdays.length === 0) {
+      setFormError({ field: 'weekdays', message: '请至少选择一个星期' });
+      return false;
+    }
+    if (form.reminderEnabled && !form.reminderTime) {
+      setFormError({ field: 'reminder', message: '开启提醒后需要选择提醒时间' });
+      return false;
+    }
+    setFormError(null);
+    return true;
   }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    const name = replaceDurationMinutes(form.name, form.durationMinutes);
-    if (!name.trim()) return;
-    setSaving(true);
-    try {
-      await upsert({
-        id: form.id,
-        name: name.trim(),
-        icon: form.icon,
-        frequencyType: form.frequencyType,
-        weeklyTarget: form.weeklyTarget,
-        weekdays: form.weekdays,
-        reminderTime: form.reminderEnabled ? form.reminderTime : null,
-        reminderEnabled: form.reminderEnabled,
-      });
+    if (!validate()) return;
+
+    const outcome = await saveSubmit.run();
+    if (outcome.ok) {
       setSheetOpen(false);
-      showToast(form.id ? '习惯已更新' : '习惯已创建');
-    } catch {
-      showToast('保存失败，请稍后再试');
-    } finally {
-      setSaving(false);
+      showToast(form.id ? '习惯已更新' : '习惯已创建', { variant: 'success' });
+      return;
     }
+    if (outcome.state === 'canceled') return;
+
+    const message =
+      outcome.state === 'timeout'
+        ? `保存超时：服务器没在 ${saveSubmit.deadlineSeconds} 秒内确认，请重试。`
+        : outcome.state === 'offline'
+          ? '保存失败：没有网络。填写的内容还在，联网后重试即可。'
+          : outcome.state === 'invalid'
+            ? `保存被拒绝：${outcome.message ?? '请检查填写内容'}`
+            : '保存失败：服务器内部错误，请稍后重试。';
+    showToast(message, { variant: 'danger' });
   }
 
   /** 删除走应用内确认弹层：原生 window.confirm 在嵌入式预览里会被静默拦截 */
@@ -105,21 +178,31 @@ export default function HabitsPage() {
     setDeleting(true);
     try {
       await remove(pendingDelete.id);
-      showToast(`已删除「${pendingDelete.name}」`);
+      showToast(`已删除「${pendingDelete.name}」`, { variant: 'success' });
       setPendingDelete(null);
     } catch {
-      showToast('删除失败，请稍后再试');
+      // 失败时保留弹层，用户可以直接重试
+      showToast(
+        offline ? '删除失败：没有网络，这条还在。' : '删除失败：服务器没有响应，请重试。',
+        { variant: 'danger' }
+      );
     } finally {
       setDeleting(false);
     }
   }
 
   async function useTemplate(template: Template) {
+    if (pendingTemplateId !== null) return;
+    setPendingTemplateId(template.id);
     try {
       await addFromTemplate(template.id);
-      showToast(`已添加「${template.name}」`);
+      showToast(`已添加「${template.name}」`, { variant: 'success' });
     } catch {
-      showToast('添加失败');
+      showToast(offline ? '添加失败：没有网络。' : '添加失败：服务器没有响应。', {
+        variant: 'danger',
+      });
+    } finally {
+      setPendingTemplateId(null);
     }
   }
 
@@ -131,23 +214,40 @@ export default function HabitsPage() {
     }));
   }
 
+  const listFailed = Boolean(habitsError) && habits.length === 0;
+
   return (
     <div className="page">
       <section className="section">
         <div className="section-head">
           <h2>我的习惯</h2>
           <button className="btn btn-primary btn-small" onClick={openCreate}>
-            <Plus size={16} />
+            <Plus size={16} aria-hidden="true" />
             新建
           </button>
         </div>
-        {habits.length === 0 ? (
-          <p className="muted">还没有习惯，新建一个或从模板添加。</p>
+
+        {listFailed ? (
+          <ErrorState
+            kind={offline ? 'offline' : 'server'}
+            title="习惯列表没能加载"
+            message={offline ? '当前没有网络，无法读取习惯列表。' : '读取习惯列表时出错，可以重试。'}
+            hint="你的数据存在本机数据库里，这次失败不会丢。"
+            onRetry={() => void refresh()}
+          />
+        ) : habits.length === 0 ? (
+          <EmptyState
+            title="还没有习惯"
+            description="习惯是这里的最小单位：设好频率后每天打卡，就会长成统计页的热力图。也可以从下面的模板一键创建。"
+            primary={{ label: '新建习惯', onClick: openCreate }}
+          />
         ) : (
           <div className="habit-manage-list">
             {habits.map((habit) => (
               <div key={habit.id} className="habit-manage-row glass-card">
-                <span className="habit-icon">{habit.icon}</span>
+                <span className="habit-icon" aria-hidden="true">
+                  {habit.icon}
+                </span>
                 <div className="habit-manage-main">
                   <span className="habit-name">{habit.name}</span>
                   <span className="habit-meta">
@@ -155,14 +255,29 @@ export default function HabitsPage() {
                     {habit.frequencyType === 'weekly' && `每周 ${habit.weeklyTarget} 次`}
                     {habit.frequencyType === 'weekdays' &&
                       habit.weekdays.map((d) => `周${weekdayNames()[d]}`).join(' ')}
-                    {habit.reminderEnabled && habit.reminderTime ? ` · ${habit.reminderTime} 提醒` : ''}
+                    {habit.reminderEnabled && habit.reminderTime ? (
+                      <>
+                        {' · '}
+                        <span className="num">{habit.reminderTime}</span> 提醒
+                      </>
+                    ) : (
+                      ''
+                    )}
                   </span>
                 </div>
-                <button className="icon-button" onClick={() => openEdit(habit)} aria-label="编辑">
-                  <Pencil size={17} />
+                <button
+                  className="icon-button"
+                  onClick={() => openEdit(habit)}
+                  aria-label={`编辑：${habit.name}`}
+                >
+                  <Pencil size={17} aria-hidden="true" />
                 </button>
-                <button className="icon-button danger" onClick={() => requestDelete(habit)} aria-label="删除">
-                  <Trash2 size={17} />
+                <button
+                  className="icon-button danger"
+                  onClick={() => requestDelete(habit)}
+                  aria-label={`删除：${habit.name}`}
+                >
+                  <Trash2 size={17} aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -174,43 +289,83 @@ export default function HabitsPage() {
         <div className="section-head">
           <h2>习惯模板</h2>
         </div>
-        <div className="template-grid">
-          {templates.map((template) => (
-            <button key={template.id} className="template-card glass-card" onClick={() => void useTemplate(template)}>
-              <span className="template-icon">{template.icon}</span>
-              <span className="template-name">{template.name}</span>
-              <span className="template-desc">{template.description}</span>
-            </button>
-          ))}
-        </div>
+
+        {templatesLoading ? (
+          <SkeletonRows count={3} />
+        ) : templatesError ? (
+          <ErrorState
+            kind={offline ? 'offline' : 'server'}
+            title="模板没能加载"
+            message={offline ? '当前没有网络，读不到模板。' : '读取模板时出错，可以重试。'}
+            onRetry={() => void loadTemplates()}
+          />
+        ) : (
+          <div className="template-grid">
+            {templates.map((template) => (
+              <button
+                key={template.id}
+                className="template-card glass-card"
+                onClick={() => void useTemplate(template)}
+                disabled={pendingTemplateId !== null}
+                aria-busy={pendingTemplateId === template.id}
+              >
+                <span className="template-icon" aria-hidden="true">
+                  {pendingTemplateId === template.id ? <span className="spinner" /> : template.icon}
+                </span>
+                <span className="template-name">{template.name}</span>
+                <span className="template-desc">{template.description}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
-      <BottomSheet open={sheetOpen} title={form.id ? '编辑习惯' : '新建习惯'} onClose={() => setSheetOpen(false)}>
-        <form onSubmit={save} className="habit-form">
-          <label className="field">
+      <BottomSheet
+        open={sheetOpen}
+        title={form.id ? '编辑习惯' : '新建习惯'}
+        onClose={() => setSheetOpen(false)}
+      >
+        <form onSubmit={save} className="habit-form" noValidate>
+          {saveSubmit.error && !saving && (
+            <InlineBanner variant="warn" title="这次没有保存成功">
+              {saveSubmit.error} 填写的内容还在，可以直接重试。
+            </InlineBanner>
+          )}
+
+          <label className="field" htmlFor="habit-name">
             <span>名称</span>
             <input
+              id="habit-name"
               className="input"
               value={form.name}
               onChange={(e) => {
                 const nextName = e.target.value;
                 setForm({ ...form, name: nextName, durationMinutes: extractDurationMinutes(nextName) });
+                if (formError?.field === 'name') setFormError(null);
               }}
               placeholder="例如：喝水 8 杯"
               maxLength={40}
-              required
+              aria-invalid={formError?.field === 'name'}
+              aria-describedby={formError?.field === 'name' ? 'habit-name-error' : undefined}
             />
+            {formError?.field === 'name' && (
+              <span className="field-error" id="habit-name-error" role="alert">
+                {formError.message}
+              </span>
+            )}
           </label>
 
           <div className="field">
-            <span>图标</span>
-            <div className="icon-picker">
+            <span id="icon-label">图标</span>
+            <div className="icon-picker" role="group" aria-labelledby="icon-label">
               {ICONS.map((icon) => (
                 <button
                   type="button"
                   key={icon}
                   className={form.icon === icon ? 'active' : ''}
                   onClick={() => setForm({ ...form, icon })}
+                  aria-pressed={form.icon === icon}
+                  aria-label={`选择图标：${icon}`}
                 >
                   {icon}
                 </button>
@@ -219,11 +374,12 @@ export default function HabitsPage() {
           </div>
 
           <div className="field">
-            <span>频率</span>
-            <div className="segmented">
+            <span id="freq-label">频率</span>
+            <div className="segmented" role="group" aria-labelledby="freq-label">
               <button
                 type="button"
                 className={form.frequencyType === 'daily' ? 'active' : ''}
+                aria-pressed={form.frequencyType === 'daily'}
                 onClick={() => setForm({ ...form, frequencyType: 'daily' })}
               >
                 每天
@@ -231,6 +387,7 @@ export default function HabitsPage() {
               <button
                 type="button"
                 className={form.frequencyType === 'weekly' ? 'active' : ''}
+                aria-pressed={form.frequencyType === 'weekly'}
                 onClick={() => setForm({ ...form, frequencyType: 'weekly' })}
               >
                 每周 N 次
@@ -238,6 +395,7 @@ export default function HabitsPage() {
               <button
                 type="button"
                 className={form.frequencyType === 'weekdays' ? 'active' : ''}
+                aria-pressed={form.frequencyType === 'weekdays'}
                 onClick={() => setForm({ ...form, frequencyType: 'weekdays' })}
               >
                 指定星期
@@ -251,14 +409,20 @@ export default function HabitsPage() {
               <div className="stepper">
                 <button
                   type="button"
-                  onClick={() => setForm({ ...form, weeklyTarget: Math.max(1, form.weeklyTarget - 1) })}
+                  aria-label="减少每周目标"
+                  onClick={() =>
+                    setForm({ ...form, weeklyTarget: Math.max(1, form.weeklyTarget - 1) })
+                  }
                 >
                   −
                 </button>
-                <strong>{form.weeklyTarget} 次</strong>
+                <strong className="num">{form.weeklyTarget} 次</strong>
                 <button
                   type="button"
-                  onClick={() => setForm({ ...form, weeklyTarget: Math.min(7, form.weeklyTarget + 1) })}
+                  aria-label="增加每周目标"
+                  onClick={() =>
+                    setForm({ ...form, weeklyTarget: Math.min(7, form.weeklyTarget + 1) })
+                  }
                 >
                   +
                 </button>
@@ -268,26 +432,34 @@ export default function HabitsPage() {
 
           {form.frequencyType === 'weekdays' && (
             <div className="field">
-              <span>计划日</span>
-              <div className="weekday-picker">
+              <span id="weekday-label">计划日</span>
+              <div className="weekday-picker" role="group" aria-labelledby="weekday-label">
                 {weekdayNames().map((w, i) => (
                   <button
                     type="button"
                     key={w}
                     className={form.weekdays.includes(i) ? 'active' : ''}
-                    onClick={() =>
+                    aria-pressed={form.weekdays.includes(i)}
+                    aria-label={`周${w}`}
+                    onClick={() => {
                       setForm({
                         ...form,
                         weekdays: form.weekdays.includes(i)
                           ? form.weekdays.filter((d) => d !== i)
                           : [...form.weekdays, i].sort(),
-                      })
-                    }
+                      });
+                      if (formError?.field === 'weekdays') setFormError(null);
+                    }}
                   >
                     {w}
                   </button>
                 ))}
               </div>
+              {formError?.field === 'weekdays' && (
+                <span className="field-error" role="alert">
+                  {formError.message}
+                </span>
+              )}
             </div>
           )}
 
@@ -296,19 +468,21 @@ export default function HabitsPage() {
             <div className="stepper">
               <button
                 type="button"
+                aria-label="减少专注时长"
                 onClick={() =>
                   setDuration(
-                    form.durationMinutes === null
-                      ? 1
-                      : Math.max(1, form.durationMinutes - 1)
+                    form.durationMinutes === null ? 1 : Math.max(1, form.durationMinutes - 1)
                   )
                 }
               >
-                -
+                −
               </button>
-              <strong>{form.durationMinutes ? `${form.durationMinutes} 分钟` : '未设置'}</strong>
+              <strong className="num">
+                {form.durationMinutes ? `${form.durationMinutes} 分钟` : '未设置'}
+              </strong>
               <button
                 type="button"
+                aria-label="增加专注时长"
                 onClick={() =>
                   setDuration(
                     form.durationMinutes === null
@@ -329,18 +503,32 @@ export default function HabitsPage() {
                 className="input"
                 type="time"
                 value={form.reminderTime}
-                onChange={(e) => setForm({ ...form, reminderTime: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, reminderTime: e.target.value });
+                  if (formError?.field === 'reminder') setFormError(null);
+                }}
                 disabled={!form.reminderEnabled}
+                aria-label="提醒时间"
               />
               <label className="switch">
                 <input
                   type="checkbox"
                   checked={form.reminderEnabled}
+                  aria-label="开启每日提醒"
                   onChange={(e) => setForm({ ...form, reminderEnabled: e.target.checked })}
                 />
                 <span />
               </label>
             </div>
+            {formError?.field === 'reminder' && (
+              <span className="field-error" role="alert">
+                {formError.message}
+              </span>
+            )}
+            {/* 能力边界必须写在界面上：它不是系统通知 */}
+            <span className="field-hint">
+              提醒只在积微页面打开时以横幅出现——关掉页面或切到别的应用就收不到，这不是系统通知。
+            </span>
           </div>
 
           <div className="form-actions">
@@ -354,12 +542,18 @@ export default function HabitsPage() {
                   requestDelete(target);
                 }}
               >
-                <Trash2 size={16} />
+                <Trash2 size={16} aria-hidden="true" />
                 删除
               </button>
             )}
-            <button type="submit" className="btn btn-primary" disabled={saving || !form.name.trim()}>
-              保存
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={saving}
+              aria-busy={saving}
+            >
+              {saving && <span className="spinner" aria-hidden="true" />}
+              {saving ? '保存中…' : '保存'}
             </button>
           </div>
         </form>
@@ -370,7 +564,9 @@ export default function HabitsPage() {
         title="删除习惯"
         message={
           pendingDelete
-            ? `确定删除「${pendingDelete.name}」吗？它的打卡记录会一并删除，无法撤销。`
+            ? `将同时删除「${pendingDelete.name}」的全部 ${pendingDelete.stats.totalCheckins} 条打卡记录` +
+              (pendingDelete.stats.streak > 0 ? `，以及 ${pendingDelete.stats.streak} 天的连续记录` : '') +
+              '。此操作不可撤销。'
             : ''
         }
         busy={deleting}

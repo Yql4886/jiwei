@@ -1,29 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import IeltsObjectiveRunner from '../components/IeltsObjectiveRunner';
+import ErrorState from '../components/ErrorState';
+import { SkeletonPage } from '../components/Skeleton';
 import { api } from '../api';
-import { useToast } from '../hooks/useToast';
 import type { IeltsReadingPublic } from '../types';
 
 export default function IeltsReadingPage() {
-  const { showToast } = useToast();
+  const navigate = useNavigate();
   const [test, setTest] = useState<IeltsReadingPublic | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api.get<{ test: IeltsReadingPublic }>('/ielts/reading');
+      setTest(data.test);
+      setFailed(false);
+    } catch {
+      /* 原来这里用一个 if (!test) 同时兼任 loading 与 error：
+         加载失败时页面会永久停在「加载中…」，用户永远等不到结果（方案 §5.1 硬规则 4） */
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let alive = true;
-    void api
-      .get<{ test: IeltsReadingPublic }>('/ielts/reading')
-      .then((data) => {
-        if (alive) setTest(data.test);
-      })
-      .catch(() => {
-        if (alive) showToast('阅读题库加载失败');
-      });
-    return () => {
-      alive = false;
-    };
-  }, [showToast]);
+    void load();
+  }, [load]);
 
-  if (!test) return <p className="muted">加载中…</p>;
+  if (loading && !test) return <SkeletonPage cards={1} />;
+
+  if (!test || failed) {
+    const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+    return (
+      <ErrorState
+        kind={offline ? 'offline' : 'server'}
+        title="阅读题库没能加载"
+        message={offline ? '当前没有网络，读不到阅读题库。' : '读取阅读题库时出错，可以重试。'}
+        onRetry={() => void load()}
+        secondary={{ label: '返回雅思', onClick: () => navigate('/english/ielts') }}
+      />
+    );
+  }
 
   return (
     <IeltsObjectiveRunner

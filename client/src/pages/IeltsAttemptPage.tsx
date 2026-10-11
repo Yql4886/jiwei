@@ -9,6 +9,7 @@ import { formatClock, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, QuestionDetail } from '../types';
+import { SkeletonPage } from '../components/Skeleton';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '雅思阅读',
@@ -59,7 +60,7 @@ export default function IeltsAttemptPage() {
     };
   }, [id, showToast]);
 
-  if (loading) return <p className="muted">加载中…</p>;
+  if (loading) return <SkeletonPage cards={1} />;
   if (!attempt) {
     return (
       <div className="page">

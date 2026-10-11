@@ -11,6 +11,7 @@ import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { ExamPaperPublic, ExamSubmitResult, QuizQuestion } from '../types';
+import { SkeletonPage } from '../components/Skeleton';
 
 function ClozePassage({ passage }: { passage: string }) {
   const parts = passage.split(/(\{\{\d+\}\})/g);
@@ -133,7 +134,7 @@ export default function ExamTakePage() {
     }
   }
 
-  if (loading) return <p className="muted">加载中…</p>;
+  if (loading) return <SkeletonPage cards={1} />;
   if (!paper) {
     return (
       <div className="page">

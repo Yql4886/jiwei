@@ -6,6 +6,7 @@ import { useToast } from '../hooks/useToast';
 import { formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import type { RunSummary, RunningStats } from '../types';
+import { SkeletonRows } from '../components/Skeleton';
 
 export default function RunHistoryPage() {
   const { showToast } = useToast();
@@ -50,7 +51,7 @@ export default function RunHistoryPage() {
       </section>
 
       {loading ? (
-        <p className="muted">加载中…</p>
+        <SkeletonRows count={3} />
       ) : runs.length === 0 ? (
         <div className="empty-state glass-card">
           <p>还没有跑步记录</p>

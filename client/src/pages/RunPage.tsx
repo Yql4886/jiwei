@@ -8,6 +8,7 @@ import { formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import { RUN_PLANS, planTotalSeconds } from '../lib/runPlans';
 import type { RunSummary, RunningStats } from '../types';
+import { SkeletonRows } from '../components/Skeleton';
 
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -117,7 +118,7 @@ export default function RunPage() {
           )}
         </div>
         {loading ? (
-          <p className="muted">加载中…</p>
+          <SkeletonRows count={3} />
         ) : runs.length === 0 ? (
           <div className="empty-state glass-card">
             <p>还没有跑步记录，点上面的按钮开始第一次吧</p>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { GraduationCap, Library, PenLine, Sparkles } from 'lucide-react';
 import { api } from '../api';
 import type { DictStats, IeltsOverview } from '../types';
+import { SkeletonRows } from '../components/Skeleton';
 
 export default function EnglishHomePage() {
   const [stats, setStats] = useState<DictStats | null>(null);
@@ -106,7 +107,7 @@ export default function EnglishHomePage() {
               </div>
             </>
           ) : (
-            <p className="muted">加载中…</p>
+            <SkeletonRows count={3} />
           )}
         </div>
       </section>

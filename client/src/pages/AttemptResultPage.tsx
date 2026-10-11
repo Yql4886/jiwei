@@ -9,6 +9,7 @@ import { formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, ExamReview, QuestionDetail } from '../types';
+import { SkeletonPage } from '../components/Skeleton';
 
 /** 交卷时把翻译与写作合并存进 writing 字段，回看时再拆开 */
 function splitWriting(raw: string): { translation: string; writing: string } {
@@ -76,7 +77,7 @@ export default function AttemptResultPage() {
     };
   }, [id, showToast]);
 
-  if (loading) return <p className="muted">加载中…</p>;
+  if (loading) return <SkeletonPage cards={1} />;
   if (!attempt) {
     return (
       <div className="page">

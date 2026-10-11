@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ClipboardCheck, Download, Mic, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
+import ErrorState from '../components/ErrorState';
+import InlineBanner from '../components/InlineBanner';
+import { SkeletonPage } from '../components/Skeleton';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { useCountdown } from '../hooks/useExamTimer';
+import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
@@ -25,27 +29,50 @@ export default function IeltsSpeakingPage() {
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
   const [habitId, setHabitId] = useState<number | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const prepare = useCountdown(60);
   const talk = useCountdown((test?.part2[cardIndex]?.minutes ?? 2) * 60);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api.get<{ test: IeltsSpeakingPublic }>('/ielts/speaking');
+      setTest(data.test);
+      setFailed(false);
+    } catch {
+      /* 三态拆分：原来 if (!test) 兼任 loading 与 error，失败会永久停在「加载中…」 */
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    let alive = true;
-    void api
-      .get<{ test: IeltsSpeakingPublic }>('/ielts/speaking')
-      .then((data) => {
-        if (alive) setTest(data.test);
-      })
-      .catch(() => {
-        if (alive) showToast('口语题库加载失败');
-      });
-    return () => {
-      alive = false;
-    };
-  }, [showToast]);
+    void load();
+  }, [load]);
+
+  /* 记录（交卷类）要硬时限：60 秒到点必须落到终态 */
+  const recordSubmit = useSubmit<{ attempt: AttemptFull; checkin: { id: number } | null }>(
+    (signal) => {
+      if (!test) throw new Error('题库还没加载');
+      return api.post<{ attempt: AttemptFull; checkin: { id: number } | null }>(
+        '/ielts/speaking/attempt',
+        {
+          cueCardId: test.part2[cardIndex]?.id ?? '',
+          durationSeconds: recordSeconds,
+          habitId,
+          checkinDate: habitId ? localDateString() : undefined,
+        },
+        { timeoutMs: 60_000, signal }
+      );
+    },
+    { deadlineMs: 60_000 }
+  );
+  const submitting = recordSubmit.isPending;
 
   useEffect(() => {
     if (!recording) return;
@@ -97,27 +124,37 @@ export default function IeltsSpeakingPage() {
 
   async function submit() {
     if (!test) return;
-    setSubmitting(true);
-    try {
-      const data = await api.post<{ attempt: AttemptFull; checkin: { id: number } | null }>(
-        '/ielts/speaking/attempt',
-        {
-          cueCardId: test.part2[cardIndex]?.id ?? '',
-          durationSeconds: recordSeconds,
-          habitId,
-          checkinDate: habitId ? localDateString() : undefined,
-        }
-      );
+    const outcome = await recordSubmit.run();
+    if (outcome.ok && outcome.data) {
       if (habitId) void refresh();
-      showToast('口语练习已记录');
-      navigate(`/english/ielts/attempt/${data.attempt.id}`, { replace: true });
-    } catch {
-      showToast('记录失败，请稍后再试');
-      setSubmitting(false);
+      showToast('口语练习已记录', { variant: 'success' });
+      navigate(`/english/ielts/attempt/${outcome.data.attempt.id}`, { replace: true });
+      return;
     }
+    if (outcome.state === 'canceled') return;
+    const message =
+      outcome.state === 'timeout'
+        ? `记录超时：服务器没在 ${recordSubmit.deadlineSeconds} 秒内确认，请重试。`
+        : outcome.state === 'offline'
+          ? '记录失败：没有网络。录音只在本页内存里，重试前请不要刷新页面。'
+          : '记录失败：服务器内部错误，请稍后重试。';
+    showToast(message, { variant: 'danger' });
   }
 
-  if (!test) return <p className="muted">加载中…</p>;
+  if (loading && !test) return <SkeletonPage cards={1} />;
+
+  if (!test || failed) {
+    const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+    return (
+      <ErrorState
+        kind={offline ? 'offline' : 'server'}
+        title="口语题库没能加载"
+        message={offline ? '当前没有网络，读不到口语题库。' : '读取口语题库时出错，可以重试。'}
+        onRetry={() => void load()}
+        secondary={{ label: '返回雅思', onClick: () => navigate('/english/ielts') }}
+      />
+    );
+  }
 
   const card = test.part2[cardIndex];
 
@@ -315,12 +352,27 @@ export default function IeltsSpeakingPage() {
             ))}
           </select>
         </label>
+        {recordSubmit.error && !submitting && (
+          <InlineBanner variant="warn" title="这次没有记录成功">
+            {recordSubmit.error} 录音只在本页内存里，重试前请不要刷新页面。
+          </InlineBanner>
+        )}
         <div className="sheet-actions">
-          <button className="btn btn-ghost btn-block" onClick={() => setSheetOpen(false)}>
+          <button
+            className="btn btn-ghost btn-block"
+            onClick={() => setSheetOpen(false)}
+            disabled={submitting}
+          >
             继续练习
           </button>
-          <button className="btn btn-primary btn-block" onClick={() => void submit()} disabled={submitting}>
-            {submitting ? '记录中…' : '确认记录'}
+          <button
+            className="btn btn-primary btn-block"
+            onClick={() => void submit()}
+            disabled={submitting}
+            aria-busy={submitting}
+          >
+            {submitting && <span className="spinner" aria-hidden="true" />}
+            {submitting ? '记录中…' : recordSubmit.error ? '重试记录' : '确认记录'}
           </button>
         </div>
       </BottomSheet>

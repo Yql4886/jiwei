@@ -6,6 +6,7 @@ import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, IeltsOverview } from '../types';
+import { SkeletonRows } from '../components/Skeleton';
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '阅读',
@@ -73,7 +74,7 @@ export default function IeltsHomePage() {
       </section>
 
       {loading ? (
-        <p className="muted">加载中…</p>
+        <SkeletonRows count={3} />
       ) : overview ? (
         <>
           <section className="section">

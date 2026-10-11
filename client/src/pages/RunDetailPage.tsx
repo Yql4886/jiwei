@@ -10,6 +10,7 @@ import { formatClock, formatKm, formatPace, formatRunDuration } from '../lib/geo
 import { findPlan } from '../lib/runPlans';
 import { formatDateTimeLabel } from '../lib/date';
 import type { RunDetail } from '../types';
+import { SkeletonPage } from '../components/Skeleton';
 
 export default function RunDetailPage() {
   const { id } = useParams();
@@ -51,7 +52,7 @@ export default function RunDetailPage() {
     }
   }
 
-  if (loading) return <p className="muted">加载中…</p>;
+  if (loading) return <SkeletonPage cards={1} />;
   if (!run) {
     return (
       <div className="page">

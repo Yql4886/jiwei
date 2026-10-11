@@ -7,6 +7,7 @@ import { useToast } from '../hooks/useToast';
 import { formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, ExamListItem } from '../types';
+import { SkeletonRows } from '../components/Skeleton';
 
 const TYPE_LABELS: Record<string, string> = {
   cet4: '四级',
@@ -76,7 +77,7 @@ export default function ExamListPage() {
           <h2>选择试卷</h2>
         </div>
         {loading ? (
-          <p className="muted">加载中…</p>
+          <SkeletonRows count={3} />
         ) : (
           <div className="exam-grid">
             {papers.map((paper) => (
