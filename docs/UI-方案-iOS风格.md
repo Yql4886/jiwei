@@ -1042,9 +1042,10 @@ else                                      → 'transient'  // 暂时取不到：
 
 **P3 一致 + 提升**
 - [x] `PageBack` 统一返回（提交 `756a7e8`）：11 处 `.run-back` 收口为 `components/PageBack.tsx`；有历史 `navigate(-1)`、深链直入回落父路由，与浏览器返回手势一致
-- [ ] 英语层级扁平化（雅思四 tab、词典三 tab、成绩页合并）
-- [ ] 题号九宫格（Sheet 四态编码）
-- [x] 轨迹图抽稀 + 四重编码（提交 `adf0ac9`）：色相 + 明度 + 线型 + 线宽；抽稀上限 1200 → 600 段；颜色改读 CSS 变量。**仍待办**：实时页单色 polyline（避免每 2 秒重着色）与三种数据形态的差异化渲染
+- [x] 英语层级扁平化（提交 `3cad3db`）：新增 `components/IeltsTabs.tsx`，四科平级切换，换科目不必回首页（从英语到任意一科 ≤2 跳）。**采用了不动路由的做法**（路由保持平级，深链与历史不失效）；词典三 tab 与成绩页合并仍待办
+- [x] 题号九宫格（提交 `529e94c`）：`components/QuestionNav.tsx`，三态四重编码（蓝底 + 底部横条 = 已答；灰底 = 未答；2px 蓝框 + 加粗 = 当前题），每格 ≥44×44，320px 下 6 列；`useCurrentQuestion` 用 IntersectionObserver 跟踪当前题；选项补 `role="radio"` + `aria-checked`
+- [x] 轨迹图抽稀 + 四重编码（提交 `adf0ac9`）：色相 + 明度 + 线型 + 线宽；抽稀上限 1200 → 600 段；颜色改读 CSS 变量
+- [x] 实时页单色轨迹（提交 `529e94c`）：`colorByPace={false}`，实时页只有 1 个 polyline 节点，着色留给静态详情页
 - [x] 热力图 5 档 + `aria-label` + 列表视图（提交 `756a7e8`）：`role="grid"` + 每格 `aria-label` + 方向键移动 + 列表视图等价文本；空档加内描边与最低强度档区分
 - [x] 设置页去头像 + 本机能力自检（提交 `5bc24f8`）
 - [x] `BottomSheet` 五件套（提交 `2484547`）：`role="dialog"` + `aria-modal` + `aria-labelledby` + Escape + Tab 焦点陷阱 + 焦点回归；另加 `dismissOnOverlay`，6 处调用点在保存中/交卷中禁止点遮罩关闭
@@ -1097,6 +1098,18 @@ else                                      → 'transient'  // 暂时取不到：
 | §8.1 热力图可访问性 | `Heatmap.tsx` | `role="grid"` + 每格 `role="gridcell"` + `aria-label="10月5日，打卡 2 次，专注 45 分钟"`；方向键逐格移动（roving tabindex）+ 焦点环；**列表视图**作为等价文本 |
 | §2.3 统一返回 | `components/PageBack.tsx` + 11 个页面/组件 | 有历史 `navigate(-1)`（与浏览器返回手势一致），深链直入（`location.key === 'default'`）才回落父路由；`.run-back` 补按钮重置与 44pt 热区 |
 | §5.2 失败文案分类 | `lib/errors.ts` + 9 处调用 | `describeFailure` 区分超时 / 断网 / 5xx / 4xx，并叠加 `navigator.onLine`；全仓笼统「请稍后再试」清零 |
+
+### 11.2.5 第六批已完成（提交 `529e94c` + `3cad3db`，12 文件 / +338 −44）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §4.4.3 题号导航 | `components/QuestionNav.tsx` | 三态四重编码（底色 + 底条 + 边框 + 字重）；每格 ≥44×44；320px 下 6 列；顶部「已答 N/M + 未答 M」+「跳到第一道未答」 |
+| §4.4.3 当前题跟踪 | `QuestionNav.tsx` 的 `useCurrentQuestion` | `IntersectionObserver` 取最靠上的一道；跳转 `scrollIntoView` + `scroll-margin-top` 避开 sticky 信息条 |
+| §8.1 答题选项语义 | `QuizQuestions.tsx` | `role="radiogroup"` + 每项 `role="radio"` + `aria-checked` + `aria-label="选项 B：…"`（原来读屏只得到一串「按钮」） |
+| §10-11 实时页性能 | `RunLivePage.tsx` | 轨迹改 `colorByPace={false}`：实时页每 2 秒重渲染，着色会生成最多 600 个 `<line>`，改单色后只有 1 个 polyline |
+| §2.4 英语层级扁平化 | `components/IeltsTabs.tsx` + 5 个雅思页 | 四科平级 tab（`role="tablist"`），换科目不必回首页；**不动路由**，深链与历史不失效 |
+
+**遗留说明**：雅思四科页面都带考试计时器，切 tab 会与原来的返回按钮一样离开页面并重置计时——这是既有行为（`TC-EXM-017`），本次没有改变语义；彻底解法是把计时器提到父级容器，属结构性改动。
 
 ### 11.3 回归清单（当前状态已验证）
 
