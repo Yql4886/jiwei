@@ -1,0 +1,119 @@
+name: CI
+
+# 触发：每个 PR、每次 push 到 main（每日定时为可选，见文末注释）
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # schedule:
+  #   - cron: '0 22 * * *'   # 每天 06:00（北京时间）跑一遍
+
+# 同一分支的新 push 取消旧 run，避免排队
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: 门禁（构建 → 单测 → 冒烟）
+    # 需要 PowerShell 执行 scripts/smoke.ps1；ubuntu-latest 与 windows-latest 都预装 pwsh，
+    # 所以下面统一用 shell: pwsh，切换 runner 只改这一行：
+    #   ubuntu-latest  → 便宜、快（默认）
+    #   windows-latest → 与开发机同为 Windows，最贴近真实环境
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # 仓库 engines 要求 node >=20；本机开发环境为 Node 26.9（见 README「环境差异」）
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      # 1) 安装依赖
+      # 根目录没有 package-lock.json，且根 package.json 不含任何依赖，
+      # 因此只在 server / client 执行 npm ci（根目录 npm ci 会直接失败）
+      - name: 1) 安装依赖
+        shell: pwsh
+        run: |
+          npm ci --prefix server
+          npm ci --prefix client
+
+      # 2) 双端构建：顺序固定为 server 先、client 后
+      #    防坑：只重建一端会让冒烟跑在旧产物上，出现假绿/假红
+      - name: 2) 双端构建（先 server 后 client）
+        shell: pwsh
+        run: |
+          npm --prefix server run build
+          npm --prefix client run build
+
+      # 2b) 附加项（不属于规定的 6 步，但能让类型错误尽早失败）
+      - name: 2b) 双端类型检查
+        shell: pwsh
+        run: npm run typecheck
+
+      # 3) 服务端单测（含 hardening.test.ts），期望 44 例全过
+      - name: 3) 服务端单测
+        shell: pwsh
+        run: npm --prefix server test
+
+      # 4) 启动生产服务并等待健康检查（最长 30 秒）
+      - name: 4) 启动生产服务并等待健康检查
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .ci | Out-Null
+          $p = Start-Process -FilePath node -ArgumentList 'server/dist/index.js' -PassThru `
+            -RedirectStandardOutput .ci/server.log -RedirectStandardError .ci/server.err
+          $p.Id | Set-Content .ci/server.pid
+          $healthy = $false
+          foreach ($i in 1..30) {
+            try {
+              $r = Invoke-WebRequest 'http://127.0.0.1:3000/api/healthz' -UseBasicParsing -TimeoutSec 2
+              if ($r.StatusCode -eq 200) { $healthy = $true; Write-Host "健康检查通过：$($r.Content)"; break }
+            } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $healthy) {
+            Write-Host '健康检查超时（30 秒）'
+            Get-Content .ci/server.log -ErrorAction SilentlyContinue
+            Get-Content .ci/server.err -ErrorAction SilentlyContinue
+            exit 1
+          }
+
+      # 5) 生产模式冒烟（退出码 = 失败项数；14/14 才等于 0）
+      #    Windows runner 上也可写成：powershell -ExecutionPolicy Bypass -File scripts/smoke.ps1 -BaseUrl http://127.0.0.1:3000
+      - name: 5) 生产模式冒烟
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/smoke.ps1 -BaseUrl http://127.0.0.1:3000
+
+      # 6) 收尾：无论成败都停服务并留下日志
+      - name: 6) 收尾（始终执行）
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path .ci/server.pid) {
+            $serverId = Get-Content .ci/server.pid
+            Stop-Process -Id $serverId -Force -ErrorAction SilentlyContinue
+            Write-Host "已停止生产服务（PID $serverId）"
+          }
+          Write-Host '--- .ci/server.log ---'
+          Get-Content .ci/server.log -ErrorAction SilentlyContinue
+          Write-Host '--- .ci/server.err ---'
+          Get-Content .ci/server.err -ErrorAction SilentlyContinue
+
+      - name: 上传冒烟日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: .ci/
+          if-no-files-found: ignore
+
+# 可选：每日定时。注意——仓库当前**没有** Playwright 配置
+# （无 playwright.config.*、无 @playwright/test 依赖），所以定时任务只能重复本 job。
+# 若要按方案 F 节跑「WebKit + 移动 viewport 组合」，需要先接入 Playwright，
+# 这一步的依赖与配置**待确认**后再加，不在此处编造。

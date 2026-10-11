@@ -1,0 +1,158 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { api } from '../api';
+import type { Habit, Checkin } from '../types';
+import { localDateString } from '../lib/date';
+
+interface HabitsContextValue {
+  habits: Habit[];
+  loading: boolean;
+  refresh: () => Promise<void>;
+  checkIn: (habit: Habit) => Promise<void>;
+  uncheck: (habit: Habit) => Promise<void>;
+  upsert: (habit: Partial<Habit> & { name: string }) => Promise<void>;
+  remove: (id: number) => Promise<void>;
+  addFromTemplate: (templateId: number) => Promise<void>;
+}
+
+const HabitsContext = createContext<HabitsContextValue | null>(null);
+
+export function HabitsProvider({ children }: { children: ReactNode }) {
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [checkins, setCheckins] = useState<Map<number, Checkin>>(new Map());
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await api.get<{ habits: Habit[] }>('/habits');
+      setHabits(data.habits);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // 不再等登录态，挂载即拉取，首屏少一次串行往返
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const checkIn = useCallback(async (habit: Habit) => {
+    const data = await api.post<{ checkin: Checkin }>(`/habits/${habit.id}/checkins`, {
+      date: localDateString(),
+      source: 'manual',
+    });
+    setCheckins((prev) => new Map(prev).set(habit.id, data.checkin));
+    setHabits((prev) =>
+      prev.map((h) =>
+        h.id === habit.id
+          ? {
+              ...h,
+              stats: {
+                ...h.stats,
+                todayDone: true,
+                streak: h.stats.streak + 1,
+                weekCount: h.stats.weekCount + 1,
+                totalCheckins: h.stats.totalCheckins + 1,
+              },
+            }
+          : h
+      )
+    );
+  }, []);
+
+  const uncheck = useCallback(async (habit: Habit) => {
+    const checkin = checkins.get(habit.id);
+    if (!checkin) return;
+    await api.del(`/checkins/${checkin.id}`);
+    setCheckins((prev) => {
+      const next = new Map(prev);
+      next.delete(habit.id);
+      return next;
+    });
+    setHabits((prev) =>
+      prev.map((h) =>
+        h.id === habit.id
+          ? {
+              ...h,
+              stats: {
+                ...h.stats,
+                todayDone: false,
+                streak: Math.max(0, h.stats.streak - 1),
+                weekCount: Math.max(0, h.stats.weekCount - 1),
+                totalCheckins: Math.max(0, h.stats.totalCheckins - 1),
+              },
+            }
+          : h
+      )
+    );
+  }, [checkins]);
+
+  const upsert = useCallback(async (input: Partial<Habit> & { name: string }) => {
+    const payload = {
+      name: input.name,
+      icon: input.icon ?? '🌱',
+      frequencyType: input.frequencyType ?? 'daily',
+      weeklyTarget: input.weeklyTarget ?? 1,
+      weekdays: input.weekdays ?? [],
+      reminderTime: input.reminderTime ?? null,
+      reminderEnabled: input.reminderEnabled ?? false,
+    };
+    if (input.id) {
+      const data = await api.put<{ habit: Habit }>(`/habits/${input.id}`, payload);
+      setHabits((prev) => prev.map((h) => (h.id === data.habit.id ? { ...data.habit, stats: h.stats } : h)));
+    } else {
+      const data = await api.post<{ habit: Habit }>('/habits', payload);
+      const habit = {
+        ...data.habit,
+        stats: {
+          todayDone: false,
+          streak: 0,
+          weekCount: 0,
+          weekTarget: data.habit.frequencyType === 'daily' ? 1 : data.habit.weeklyTarget,
+          totalCheckins: 0,
+        },
+      };
+      setHabits((prev) => [...prev, habit]);
+    }
+  }, []);
+
+  const remove = useCallback(async (id: number) => {
+    await api.del(`/habits/${id}`);
+    setHabits((prev) => prev.filter((h) => h.id !== id));
+  }, []);
+
+  const addFromTemplate = useCallback(async (templateId: number) => {
+    const data = await api.post<{ habit: Habit }>('/habits/from-template', { templateId });
+    const habit = {
+      ...data.habit,
+      stats: {
+        todayDone: false,
+        streak: 0,
+        weekCount: 0,
+        weekTarget: data.habit.frequencyType === 'daily' ? 1 : data.habit.weeklyTarget,
+        totalCheckins: 0,
+      },
+    };
+    setHabits((prev) => [...prev, habit]);
+  }, []);
+
+  const value = useMemo(
+    () => ({ habits, loading, refresh, checkIn, uncheck, upsert, remove, addFromTemplate }),
+    [habits, loading, refresh, checkIn, uncheck, upsert, remove, addFromTemplate]
+  );
+
+  return <HabitsContext.Provider value={value}>{children}</HabitsContext.Provider>;
+}
+
+export function useHabits(): HabitsContextValue {
+  const ctx = useContext(HabitsContext);
+  if (!ctx) throw new Error('useHabits 必须在 HabitsProvider 内使用');
+  return ctx;
+}

@@ -1,0 +1,343 @@
+/* ============================================================================
+   积微 (jiwei) — iOS 风格设计 token
+   ----------------------------------------------------------------------------
+   对应文档：docs/UI-方案-iOS风格.md §2
+   所有对比度均为脚本实测（WCAG 2.1 相对亮度公式），() 内为实测值。
+
+   关键前提
+   1) 这是 Web，不是原生。视觉像 iOS，实现全是 CSS。
+   2) 所有尺寸用 rem（含间距/圆角/高度），1rem = 16px，html 保持 font-size:100%。
+      用 px 会让浏览器「字体大小 / 文字缩放」失效 —— 200% 下截断的根因。
+   3) 主按钮「蓝底白字」成立的前提：按钮文字 ≥18.66px 且 ≥700。
+      白字/#007AFF = 4.02、白字/#FF3B30 = 3.55 —— 只有"大字"才适用 3:1 门槛。
+      因此 --fs-button: 1.25rem(20px) / --fw-button: 700 是硬绑定，
+      改小按钮字号就必须换 --link 那种更深的填充色。
+   4) 彩色只出现在三处：填充块与图标、状态陈述文字（深色版 + 图标 + 文字）、
+      内联文字按钮。正文强调用加粗，不用彩色。
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ── 底与容器 ─────────────────────────────────────────────────────── */
+  --bg: #f2f2f7;              /* 页底 systemGroupedBackground */
+  --surface: #ffffff;         /* Inset Grouped 卡片 */
+  --surface-2: #e5e5ea;       /* 卡片内次级块 / 轨迹面板底 / 进度槽 */
+  --overlay: rgba(0, 0, 0, 0.40);
+  --press: rgba(0, 0, 0, 0.06);
+
+  /* ── 文字三档（各自标注允许的底；浅色下必须分档） ────────────────── */
+  --text: #000000;            /* 21.00 白 / 18.82 页底 / 16.73 surface-2 —— 任意底 */
+  --text-muted: #6c6c70;      /*  5.23 白 /  4.69 页底 /  4.16 surface-2 —— 任意底 */
+  --text-faint: #8a8a8e;      /*  3.44 白 /  3.08 页底 /  2.74 surface-2 —— 仅白卡片！ */
+
+  /* ── 边框 ─────────────────────────────────────────────────────────── */
+  --border: rgba(60, 60, 67, 0.29);  /* 装饰分割线（1.71 白，故意轻） */
+  --border-strong: #6c6c70;          /* 控件边界：4.16~5.23 —— 任意底 */
+  --gray-icon: #8e8e93;              /* 空心圆描边 / 未选中图标：3.26 白 */
+
+  /* ── 彩色：填充 / 图标层（iOS 原色） ──────────────────────────────── */
+  --blue-fill: #007aff;       /* 白字 4.02（配 --fs-button/700 达标） */
+  --green-fill: #34c759;      /* 仅纯色进度条与图例块；不做文字，不配白勾（白勾 2.22 ✘） */
+  --red-fill: #ff3b30;        /* 白字 3.55（配 --fs-button/700 达标） */
+  --orange-fill: #ff9500;
+  --teal-fill: #5ac8fa;
+  --indigo-fill: #5856d6;
+
+  /* ── 状态陈述文字（深色版；必须同时有图标 + 文字） ──────────────── */
+  --red-text: #b3261e;        /* 6.54 白 / 5.86 页底 */
+  --green-text: #1f7a3d;      /* 5.37 白 —— 兼作打卡圆点填充（白勾 5.37 ✔） */
+  --orange-text: #a85400;     /* 5.34 白 —— 兼作警告卡图标色（4.76 on 橙底） */
+
+  /* ── 内联文字按钮 ────────────────────────────────────────────────── */
+  --link: #0a5fcc;            /* 5.96 白 / 5.34 页底 */
+
+  /* ── 选中态 / 状态底色 ──────────────────────────────────────────── */
+  --sel-bg: rgba(0, 122, 255, 0.10);   /* → #e6f2ff；#000 on it 18.51；2px 蓝边框 vs 底 3.54 */
+  --warn-bg: rgba(255, 149, 0, 0.14);  /* → #fff0db；#000 on it 18.74；图标用 --orange-text 4.76 */
+  --danger-bg: rgba(255, 59, 48, 0.12);
+
+  /* ── 骨架屏 ─────────────────────────────────────────────────────── */
+  --skeleton: #e5e5ea;
+  --skeleton-shine: #f2f2f7;
+
+  /* ── 热力图 5 档（浅色亮度递减；L0 中性灰与 L1 靠色相区分） ──────── */
+  --heat-0: #e5e5ea;          /* 无记录（相对卡片 1.26） */
+  --heat-1: #b5e4c8;          /* 1.41 */
+  --heat-2: #7ccf9e;          /* 1.86 */
+  --heat-3: #4cb774;          /* 2.52 */
+  --heat-4: #1f7a3d;          /* 5.37 */
+
+  /* ── 跑步轨迹三档（颜色 + 明度 + 线型 + 线宽 四重编码） ──────────── */
+  --pace-fast: #b3261e;       /* 实线 3.0；vs 面板底 5.21 */
+  --pace-steady: #636366;     /* 实线 2.0；4.77 */
+  --pace-slow: #1f7a3d;       /* 虚线 2.5；4.28 */
+  --pace-none: #8e8e93;       /* 无数据 */
+  --pace-slow-dash: 7 5;
+  --track-start: #1f7a3d;
+  --track-end: #b3261e;
+
+  /* ── 字体 ─────────────────────────────────────────────────────────── */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --fs-large-title: 2.125rem;  /* 34 */
+  --fs-title-1: 1.75rem;       /* 28 */
+  --fs-title-2: 1.375rem;      /* 22 */
+  --fs-title-3: 1.25rem;       /* 20 */
+  --fs-button: 1.25rem;        /* 20 —— 与 --fw-button 一起构成"大字"达标条件 */
+  --fs-headline: 1.0625rem;    /* 17 */
+  --fs-body: 1.0625rem;        /* 17 */
+  --fs-callout: 1rem;          /* 16 —— 输入框字号下限（防 iOS 聚焦放大） */
+  --fs-subheadline: 0.9375rem; /* 15 —— 正文允许的最小档 */
+  --fs-footnote: 0.8125rem;    /* 13 */
+  --fs-caption: 0.75rem;       /* 12 —— 标签允许的最小档 */
+
+  --fw-regular: 400;
+  --fw-medium: 600;
+  --fw-bold: 700;
+  --fw-button: 700;            /* 主按钮/破坏性按钮固定 700 */
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.27;
+  --lh-body: 1.29;
+  --lh-loose: 1.38;
+
+  /* ── 间距：8pt 网格 ─────────────────────────────────────────────── */
+  --sp-1: 0.25rem;   /*  4 */
+  --sp-2: 0.5rem;    /*  8 */
+  --sp-3: 0.75rem;   /* 12 */
+  --sp-4: 1rem;      /* 16 —— 页面左右边距 / 卡片内边距 */
+  --sp-5: 1.25rem;   /* 20 */
+  --sp-6: 1.5rem;    /* 24 —— 区块间距 */
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+
+  /* ── 圆角 ───────────────────────────────────────────────────────── */
+  --radius-card: 0.625rem;    /* 10 —— 列表卡片 */
+  --radius-btn: 0.75rem;      /* 12 —— 大按钮 */
+  --radius-input: 0.625rem;   /* 10 —— 输入框 / 搜索框 */
+  --radius-seg: 0.5625rem;    /*  9 —— 分段控件容器 */
+  --radius-sheet: 1rem;       /* 16 —— Sheet 顶部 */
+  --radius-icon: 0.46875rem;  /* 7.5 —— 图标容器 */
+  --radius-chip: 999px;
+  --radius-sm: 0.375rem;      /*  6 */
+
+  /* ── 尺寸 ───────────────────────────────────────────────────────── */
+  --hit: 2.75rem;             /* 44 —— 任何可点元素的最小热区 */
+  --hit-gap-danger: 0.75rem;  /* 危险操作与相邻元素的最小间距 */
+  --row: 2.75rem;             /* 列表行高 */
+  --row-dense: 2.5rem;        /* 高密度页行高（热区仍撑到 --hit） */
+  --tabbar-h: 3rem;           /* TabBar 最小高度（不是 49pt） */
+  --nav-gap: 5.5rem;          /* 正文底部留白（+ safe-area） */
+  --header-h: 3rem;           /* 由 ResizeObserver 实测覆盖，禁止硬编码 */
+  --content-max: 42.5rem;     /* 680 —— 宽屏内容列 */
+
+  /* ── 动效 ───────────────────────────────────────────────────────── */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-state: 200ms;   /* 状态切换：打卡、勾选、选中 */
+  --dur-progress: 200ms;/* 进度推进：圆环、柱状 */
+  --dur-page: 350ms;    /* 页面转场 */
+  --dur-sheet: 400ms;   /* Sheet */
+  --dur-press: 100ms;   /* 按压反馈 */
+
+  /* ── 层级 ───────────────────────────────────────────────────────── */
+  --z-header: 40;
+  --z-tabbar: 50;
+  --z-sheet: 60;
+  --z-banner: 70;
+  --z-toast: 80;
+}
+
+/* ============================================================================
+   深色：页底上移一档（#1C1C1E）以避开"大面积纯黑"，
+   层级靠面亮度差 + 边框，不靠阴影。注意：深色下三档灰都不受底限制。
+   ============================================================================ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface-2: #3a3a3c;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --press: rgba(255, 255, 255, 0.08);
+
+  --text: #ffffff;            /* 17.01 页底 / 13.94 卡片 */
+  --text-muted: #9f9fa5;      /*  6.46 页底 /  5.29 卡片 —— 任意底 */
+  --text-faint: #8e8e93;      /*  5.22 页底 /  4.27 卡片 —— 任意底（与浅色不同！） */
+
+  --border: rgba(84, 84, 88, 0.65);
+  --border-strong: #7c7c80;   /* 4.09 页底 / 3.35 卡片（#48484A 只有 1.53，不可用） */
+  --gray-icon: #8e8e93;
+
+  --blue-fill: #0a84ff;       /* 页底 4.66 / 卡片 3.82 —— 仅填充与图标 */
+  --green-fill: #30d158;      /* 页底 10.39 / 卡片 6.89 */
+  --red-fill: #ff453a;        /* 页底 4.99 / 卡片 4.09 —— 仅填充与图标 */
+  --orange-fill: #ff9f0a;     /* 页底 10.22 / 卡片 6.78 */
+  --teal-fill: #64d2ff;
+  --indigo-fill: #5e5ce6;
+
+  /* 深色下彩色做"文字"必须换更亮一档（卡片上原值不足 4.5） */
+  --red-text: #ff6961;        /* 页底 6.03 / 卡片 4.94 */
+  --green-text: #30d158;      /* 页底 10.39 / 卡片 6.89 */
+  --orange-text: #ff9f0a;     /* 页底 10.22 / 卡片 6.78 */
+  --link: #4da2ff;            /* 页底 6.42 / 卡片 5.26 */
+
+  --sel-bg: rgba(10, 132, 255, 0.18);  /* → #263c54；#fff on it 11.31；蓝边框 vs 底 3.10 */
+  --warn-bg: rgba(255, 159, 10, 0.18); /* → #524128；#fff on it 9.79；橙 vs 底 4.76 */
+  --danger-bg: rgba(255, 69, 58, 0.18);
+
+  --skeleton: #3a3a3c;
+  --skeleton-shine: #48484a;
+
+  --heat-0: #3a3a3c;
+  --heat-1: #234b33;          /* 1.41 */
+  --heat-2: #2f6b45;          /* 2.20 */
+  --heat-3: #45a068;          /* 4.30 */
+  --heat-4: #63d68c;          /* 7.65 */
+
+  --pace-fast: #ff453a;       /* 3.33 */
+  --pace-steady: #aeaeb2;     /* 5.13 */
+  --pace-slow: #30d158;       /* 5.61 */
+  --pace-none: #8e8e93;
+  --track-start: #30d158;
+  --track-end: #ff453a;
+}
+
+/* ============================================================================
+   基线
+   ============================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;              /* 不写死 px，否则用户放大字体失效 */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100dvh;           /* 禁止 100vh */
+  -webkit-font-smoothing: antialiased;
+  /* 左右安全边距 */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* 所有会跳动的数字都必须套这个类。
+   缺了它，倒计时/配速/得分/题号统计会让整行左右抖。 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+h1 { font-size: var(--fs-large-title); line-height: var(--lh-tight); font-weight: var(--fw-bold); margin: 0; }
+h2 { font-size: var(--fs-title-2); line-height: var(--lh-snug); font-weight: var(--fw-regular); margin: 0; }
+h3 { font-size: var(--fs-title-3); line-height: var(--lh-snug); font-weight: var(--fw-regular); margin: 0; }
+
+/* 主按钮与破坏性按钮：字号与字重是"蓝底白字达标"的必要条件，见文件头说明 */
+.btn-large {
+  min-height: 3.25rem;
+  font-size: var(--fs-button);
+  font-weight: var(--fw-button);
+}
+
+button, input, select, textarea { font: inherit; }
+
+/* 焦点环：2px 主色 + 2px offset，深色下同样可见 */
+:focus-visible {
+  outline: 2px solid var(--blue-fill);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 毛玻璃：只用在顶部导航栏 / TabBar / Sheet 三处，且必须有降级 */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+[data-theme='dark'] .glass { background: rgba(44, 44, 46, 0.72); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--surface); }
+}
+
+/* ============================================================================
+   动效降级：全部关闭（不是缩短）
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   户外强光模式（跑步实时页专用，与主题无关）
+   阳光下深色屏会被环境反射光冲掉；#000 压 #FFF = 21:1 才最可读。
+   用法：<section class="sunlight">
+   ============================================================================ */
+.sunlight {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;      /* 仅作分隔，不承载信息 */
+  --text: #000000;
+  --text-muted: #000000;     /* 强光下不降灰 */
+  --text-faint: #000000;
+  --border: rgba(0, 0, 0, 0.18);
+  --border-strong: #000000;
+  --blue-fill: #007aff;
+  --red-fill: #ff3b30;
+
+  background: #ffffff;
+  color: #000000;
+}
+.sunlight .glass { background: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sunlight .metric-num { font-size: 3.5rem; font-weight: var(--fw-bold); line-height: 1.05; }
+
+/* ============================================================================
+   rem 断点：字体放大 = 视口在 rem 尺度变窄 → 自动换布局
+   （这些断点在用户放大字体后会自动命中，这是处理 200% 的核心手段）
+   ============================================================================ */
+
+/* ≈390px 或字体 150% */
+@media (max-width: 26rem) {
+  :root {
+    --sp-4: 0.75rem;
+    --sp-6: 1rem;
+    --nav-gap: 6.5rem;         /* 页签随字号增高，留白同步加大 */
+    --fs-large-title: 1.75rem;
+    --fs-title-2: 1.25rem;
+  }
+}
+
+/* ≈320px 或字体 200% */
+@media (max-width: 21rem) {
+  :root {
+    --sp-5: 0.875rem;
+    --sp-6: 0.875rem;
+    --nav-gap: 7.5rem;
+    --fs-large-title: 1.5rem;
+    --fs-title-1: 1.375rem;
+    --row: 3.25rem;            /* 行高随字号变高，避免文字被压 */
+  }
+}
+
+/* 宽屏：内容列约束，绝不拉伸 */
+@media (min-width: 48rem) {
+  :root { --content-max: 42.5rem; }
+}
+
+/* 横屏矮屏：优先让主数字与主按钮同屏可见 */
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root { --nav-gap: 4rem; }
+  .sunlight .metric-num { font-size: 2.5rem; }
+}

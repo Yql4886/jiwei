@@ -1,0 +1,197 @@
+﻿[
+    {
+        "term":  "ambition",
+        "phonetic":  "/æmˈbɪʃn/",
+        "pos":  "n.",
+        "meaningCn":  "雄心，抱负；野心",
+        "meaningEn":  "a strong desire to achieve something difficult or important",
+        "example":  "Her ambition is to become a surgeon in a rural hospital.",
+        "exampleCn":  "她的抱负是成为乡村医院的外科医生。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "apply",
+        "phonetic":  "/əˈplaɪ/",
+        "pos":  "v.",
+        "meaningCn":  "申请；应用；涂抹",
+        "meaningEn":  "to make a formal request, or to put something to practical use",
+        "example":  "Over three hundred students applied for the exchange programme.",
+        "exampleCn":  "三百多名学生申请了这个交换项目。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "assure",
+        "phonetic":  "/əˈʃʊə/",
+        "pos":  "v.",
+        "meaningCn":  "向……保证；使确信",
+        "meaningEn":  "to tell someone confidently that something is true or will happen",
+        "example":  "The manager assured us that the repairs would finish by Friday.",
+        "exampleCn":  "经理向我们保证维修会在周五前完工。",
+        "tags":  [
+                     "cet4",
+                     "cet6"
+                 ]
+    },
+    {
+        "term":  "attempt",
+        "phonetic":  "/əˈtempt/",
+        "pos":  "v.; n.",
+        "meaningCn":  "尝试，试图；企图",
+        "meaningEn":  "to try to do something difficult, or an act of trying",
+        "example":  "He attempted to fix the printer but only made it worse.",
+        "exampleCn":  "他试图修好打印机，结果反而弄得更糟。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "attitude",
+        "phonetic":  "/ˈætɪtjuːd/",
+        "pos":  "n.",
+        "meaningCn":  "态度，看法；姿势",
+        "meaningEn":  "the way you think and feel about something, shown in your behaviour",
+        "example":  "Her positive attitude helped the whole team through a difficult month.",
+        "exampleCn":  "她积极的态度帮整个团队度过了艰难的一个月。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "behave",
+        "phonetic":  "/bɪˈheɪv/",
+        "pos":  "v.",
+        "meaningCn":  "表现，举止；守规矩",
+        "meaningEn":  "to act in a particular way, or to act politely and correctly",
+        "example":  "The children behaved well throughout the long museum visit.",
+        "exampleCn":  "孩子们在漫长的博物馆参观中一直表现良好。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "clarify",
+        "phonetic":  "/ˈklærəfaɪ/",
+        "pos":  "v.",
+        "meaningCn":  "澄清，阐明",
+        "meaningEn":  "to make something easier to understand by explaining it further",
+        "example":  "The teacher clarified the rule with two simple examples.",
+        "exampleCn":  "老师用两个简单例子阐明了这条规则。",
+        "tags":  [
+                     "cet6",
+                     "ielts"
+                 ]
+    },
+    {
+        "term":  "currency",
+        "phonetic":  "/ˈkʌrənsi/",
+        "pos":  "n.",
+        "meaningCn":  "货币，通货；流通",
+        "meaningEn":  "the system of money used in a country, or the state of being accepted",
+        "example":  "The local currency lost half its value within a single year.",
+        "exampleCn":  "当地货币一年内贬值了一半。",
+        "tags":  [
+                     "cet4",
+                     "cet6"
+                 ]
+    },
+    {
+        "term":  "debate",
+        "phonetic":  "/dɪˈbeɪt/",
+        "pos":  "n.; v.",
+        "meaningCn":  "辩论，争论；讨论",
+        "meaningEn":  "a formal discussion in which people express different opinions",
+        "example":  "The class held a debate about whether homework should be reduced.",
+        "exampleCn":  "班上就是否应减少作业举行了一场辩论。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "desire",
+        "phonetic":  "/dɪˈzaɪə/",
+        "pos":  "n.; v.",
+        "meaningCn":  "愿望，欲望；渴望",
+        "meaningEn":  "a strong feeling of wanting something, or to want it strongly",
+        "example":  "Her desire to study medicine grew after volunteering at a clinic.",
+        "exampleCn":  "在诊所做志愿者后，她学医的愿望更强烈了。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "edit",
+        "phonetic":  "/ˈedɪt/",
+        "pos":  "v.; n.",
+        "meaningCn":  "编辑，剪辑；校订",
+        "meaningEn":  "to prepare text, film, or sound for publishing or broadcasting",
+        "example":  "She spent the weekend editing the video for Monday’s class.",
+        "exampleCn":  "她整个周末都在剪辑周一上课要用的视频。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "enable",
+        "phonetic":  "/ɪˈneɪbl/",
+        "pos":  "v.",
+        "meaningCn":  "使能够，使成为可能",
+        "meaningEn":  "to make it possible for someone to do something",
+        "example":  "A small grant enabled the students to attend the conference.",
+        "exampleCn":  "一笔小额资助让学生们得以参加这次会议。",
+        "tags":  [
+                     "cet6",
+                     "kaoyan"
+                 ]
+    },
+    {
+        "term":  "endure",
+        "phonetic":  "/ɪnˈdjʊə/",
+        "pos":  "v.",
+        "meaningCn":  "忍受，忍耐；持续",
+        "meaningEn":  "to suffer something difficult patiently, or to continue to exist for a long time",
+        "example":  "The old bridge has endured more than a century of winter storms.",
+        "exampleCn":  "这座老桥历经一百多年的冬季风暴依然挺立。",
+        "tags":  [
+                     "cet6",
+                     "kaoyan"
+                 ]
+    },
+    {
+        "term":  "ignore",
+        "phonetic":  "/ɪɡˈnɔː/",
+        "pos":  "v.",
+        "meaningCn":  "忽视，不理；不顾",
+        "meaningEn":  "to pay no attention to someone or something on purpose",
+        "example":  "Do not ignore the warning light on the dashboard.",
+        "exampleCn":  "不要忽视仪表盘上的警示灯。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    },
+    {
+        "term":  "inform",
+        "phonetic":  "/ɪnˈfɔːm/",
+        "pos":  "v.",
+        "meaningCn":  "通知，告知；举报",
+        "meaningEn":  "to tell someone officially or clearly about something",
+        "example":  "Please inform the office if you plan to arrive after midnight.",
+        "exampleCn":  "如果你打算午夜后到达，请通知办公室。",
+        "tags":  [
+                     "cet4",
+                     "gaokao"
+                 ]
+    }
+]

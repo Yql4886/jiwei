@@ -1,0 +1,158 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Trash2 } from 'lucide-react';
+import ConfirmDialog from '../components/ConfirmDialog';
+import QuestionReview from '../components/QuestionReview';
+import { api } from '../api';
+import { useToast } from '../hooks/useToast';
+import { formatClock, formatRunDuration } from '../lib/geo';
+import { formatDateTimeLabel } from '../lib/date';
+import { wordCount } from '../lib/text';
+import type { AttemptFull, QuestionDetail } from '../types';
+
+const KIND_LABELS: Record<string, string> = {
+  'ielts-reading': '雅思阅读',
+  'ielts-listening': '雅思听力',
+  'ielts-writing': '雅思写作',
+  'ielts-speaking': '雅思口语',
+};
+
+export default function IeltsAttemptPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const [attempt, setAttempt] = useState<AttemptFull | null>(null);
+  const [questions, setQuestions] = useState<QuestionDetail[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      await api.del(`/ielts/attempts/${id}`);
+      showToast('已删除');
+      navigate('/english/ielts', { replace: true });
+    } catch {
+      showToast('删除失败');
+      setDeleting(false);
+    }
+  }
+
+  useEffect(() => {
+    let alive = true;
+    void api
+      .get<{ attempt: AttemptFull; reviewQuestions: QuestionDetail[] }>(`/ielts/attempts/${id}`)
+      .then((data) => {
+        if (!alive) return;
+        setAttempt(data.attempt);
+        setQuestions(data.reviewQuestions);
+      })
+      .catch(() => {
+        if (alive) showToast('记录不存在');
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id, showToast]);
+
+  if (loading) return <p className="muted">加载中…</p>;
+  if (!attempt) {
+    return (
+      <div className="page">
+        <div className="empty-state glass-card">
+          <p>找不到这条记录</p>
+          <Link to="/english/ielts" className="btn btn-primary">
+            回到雅思模考
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <section className="glass-card run-detail-head">
+        <Link to="/english/ielts" className="run-back">
+          <ArrowLeft size={16} />
+          雅思
+        </Link>
+        <h1>{KIND_LABELS[attempt.kind] ?? '雅思练习'}</h1>
+        <p className="muted">
+          {formatDateTimeLabel(attempt.createdAt)} · 用时 {formatRunDuration(attempt.durationSeconds)}
+        </p>
+      </section>
+
+      <section className="score-card glass-card">
+        <div className="score-main">
+          {attempt.band !== null ? (
+            <>
+              <strong>Band {attempt.band}</strong>
+              <span>
+                答对 {attempt.correctCount}/{attempt.totalQuestions}（原始分 {attempt.scorePercent}%）
+              </span>
+            </>
+          ) : attempt.totalQuestions > 0 ? (
+            <>
+              <strong>{attempt.scorePercent}%</strong>
+              <span>
+                答对 {attempt.correctCount}/{attempt.totalQuestions}
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>{formatClock(attempt.durationSeconds)}</strong>
+              <span>本次为自评练习，无自动评分</span>
+            </>
+          )}
+        </div>
+      </section>
+
+      {questions.length > 0 && <QuestionReview questions={questions} detail={attempt.detail} />}
+
+      {attempt.kind === 'ielts-writing' && (
+        <section className="section">
+          <div className="section-head">
+            <h2>我的作文</h2>
+            <span className="muted">{wordCount(attempt.writing)} 词</span>
+          </div>
+          <div className="glass-card essay-card">
+            <p className="essay-body">{attempt.writing || '（没有内容）'}</p>
+            <p className="muted">对照写作页里的范文与自查清单给自己打分。</p>
+          </div>
+        </section>
+      )}
+
+      {attempt.kind === 'ielts-speaking' && (
+        <section className="section">
+          <div className="glass-card essay-card">
+            <p className="essay-label">题目</p>
+            <p className="essay-body">{attempt.paperTitle}</p>
+            <p className="muted">录音只保存在浏览器里，回放录音请到口语练习页。</p>
+          </div>
+        </section>
+      )}
+
+      <button className="btn btn-danger btn-block" onClick={() => setConfirmOpen(true)} disabled={deleting}>
+        <Trash2 size={18} />
+        {deleting ? '删除中…' : '删除这条记录'}
+      </button>
+
+      <Link to="/english/ielts" className="btn btn-ghost btn-block">
+        返回雅思模考
+      </Link>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="删除练习记录"
+        message="删除后这次练习的作答明细与成绩都会消失，无法撤销。"
+        busy={deleting}
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </div>
+  );
+}

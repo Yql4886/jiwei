@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f7f6" />
+<title>积微 · UI 视觉规范稿</title>
+<!-- 全部资源本地：无外链字体、无图标库、无图片。图标一律内联 SVG。 -->
+<link rel="stylesheet" href="./tokens.css" />
+<style>
+/* ===== 仅本预览稿的排版外壳，不进入产品代码 ===== */
+body { padding: var(--sp-6) var(--sp-4) var(--sp-12); }
+.wrap { max-width: 60rem; margin: 0 auto; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  align-items: center; padding: var(--sp-3) 0; margin-bottom: var(--sp-6);
+  background: var(--bg); border-bottom: var(--hairline); }
+.top h1 { font-size: var(--fs-h1); margin-right: auto; }
+.sw { display: flex; gap: var(--sp-1); background: var(--surface-2); padding: var(--sp-1); border-radius: var(--radius-chip); }
+.sw button { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--sp-3); border: 0; border-radius: var(--radius-chip);
+  background: transparent; color: var(--text-muted); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-medium); cursor: pointer; }
+.sw button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+h2.sec { margin: var(--sp-8) 0 var(--sp-3); font-size: var(--fs-h2); }
+.note { color: var(--text-muted); font-size: var(--fs-sm); margin: 0 0 var(--sp-4); }
+.grid { display: grid; gap: var(--sp-3); }
+.g2 { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.card { background: var(--surface); border: var(--hairline); border-radius: var(--radius-card); padding: var(--sp-4); box-shadow: var(--shadow-1); }
+.card h3 { font-size: var(--fs-h2); margin-bottom: var(--sp-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.stack { display: flex; flex-direction: column; gap: var(--sp-3); }
+/* 色卡 */
+.chipbox { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: var(--hairline);
+  border-radius: var(--radius-card); background: var(--surface); }
+.dot { width: 2.25rem; height: 2.25rem; border-radius: var(--radius-chip); border: var(--hairline); flex: none; }
+.chipbox code { font-size: var(--fs-xs); color: var(--text-muted); display: block; }
+.chipbox b { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.cr { margin-left: auto; font-size: var(--fs-xs); color: var(--text-faint); text-align: right; }
+/* 按钮 —— 与方案 10.2 一致 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-height: var(--hit-min); padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-btn);
+  font: inherit; font-size: var(--fs-body); font-weight: var(--fw-medium); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn[disabled] { opacity: 1; cursor: not-allowed; background: var(--surface-2); color: var(--text-faint); }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-secondary { background: var(--primary-weak); color: var(--primary); }
+.btn-ghost { background: var(--surface); color: var(--text); border: var(--hairline); }
+.btn-danger { background: var(--danger-weak); color: var(--danger); }
+.spin { width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: sp 0.9s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+/* 输入 */
+.field { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-muted); }
+.input { min-height: var(--hit-min); padding: 0 var(--sp-3); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-input); background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-body); }
+.input::placeholder { color: var(--text-faint); }
+.input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-weak); }
+.field.bad .input { border-color: var(--danger); }
+.err { color: var(--danger); font-size: var(--fs-sm); display: flex; gap: var(--sp-1); align-items: flex-start; }
+/* 列表项 */
+.li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4);
+  background: var(--surface); border: var(--hairline); border-radius: var(--radius-card); min-height: var(--hit-min); }
+.li .ic { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: var(--radius-chip);
+  background: var(--surface-2); font-size: 1.125rem; flex: none; }
+.li .main { flex: 1; min-width: 0; }
+.li .main b { display: block; font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.li .main span { font-size: var(--fs-xs); color: var(--text-muted); }
+.ck { width: var(--hit-min); height: var(--hit-min); display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.ck i { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; }
+.ck[aria-pressed="true"] i { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.streak { font-size: var(--fs-xs); color: var(--accent); background: var(--accent-weak); padding: 2px var(--sp-2); border-radius: var(--radius-chip); font-weight: var(--fw-medium); }
+/* 页签 */
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); padding: var(--sp-2);
+  background: var(--surface); border: var(--hairline); border-radius: var(--radius-card); box-shadow: var(--shadow-1); max-width: 26rem; }
+.nav a { display: grid; justify-items: center; gap: 2px; min-height: var(--hit-min); padding: var(--sp-1) 0;
+  border-radius: var(--radius-btn); color: var(--text-faint); font-size: var(--fs-nav); font-weight: var(--fw-medium); text-decoration: none; }
+.nav a[aria-current="page"] { background: var(--primary-weak); color: var(--primary); }
+.nav a[aria-disabled="true"] { opacity: 0.45; }
+/* 弹层 / toast / banner */
+.sheet { background: var(--surface-raised); border: var(--hairline); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: var(--sp-2) var(--sp-4) var(--sp-4); box-shadow: var(--shadow-2); max-width: 26rem; }
+.handle { width: 2.5rem; height: 0.25rem; border-radius: 2px; background: var(--border-strong); margin: var(--sp-1) auto var(--sp-3); }
+.toast { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-card);
+  background: var(--surface-raised); border: var(--hairline); box-shadow: var(--shadow-2); max-width: 26rem; font-size: var(--fs-sm); }
+.toast .bar { width: 3px; align-self: stretch; border-radius: 2px; background: var(--text-faint); flex: none; }
+.toast.ok .bar { background: var(--success); } .toast.warn .bar { background: var(--warning); }
+.toast.bad .bar { background: var(--danger); } .toast.act { border-color: var(--border-strong); }
+.banner { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-card); background: var(--warning-weak); color: var(--text); font-size: var(--fs-sm); }
+/* 骨架 / 空 / 错 */
+.sk { background: var(--skeleton); border-radius: var(--radius-sm); height: 0.875rem;
+  background-image: linear-gradient(90deg, var(--skeleton) 0, var(--skeleton-shine) 40%, var(--skeleton) 80%);
+  background-size: 200% 100%; animation: sk 1.4s linear infinite; }
+@keyframes sk { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+.empty, .errorcard { text-align: center; padding: var(--sp-6) var(--sp-4); }
+.empty .big, .errorcard .big { font-size: 2.5rem; line-height: 1; margin-bottom: var(--sp-3); }
+.empty p, .errorcard p { color: var(--text-muted); font-size: var(--fs-sm); margin-bottom: var(--sp-4); }
+/* 热力图 */
+.heat { display: grid; grid-template-columns: repeat(7, 1.75rem); gap: 4px; }
+.heat span { width: 1.75rem; height: 1.75rem; border-radius: 6px; display: grid; place-items: center; font-size: 9px; color: transparent; }
+.h0 { background: var(--heat-0); } .h1 { background: var(--heat-1); } .h2 { background: var(--heat-2); }
+.h3 { background: var(--heat-3); } .h4 { background: var(--heat-4); }
+.legend { display: flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+.legend i { width: 0.875rem; height: 0.875rem; border-radius: 3px; display: block; }
+/* 题号导航 */
+.qnav { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--hit-min), 1fr)); gap: 4px; }
+.q { position: relative; min-height: var(--hit-min); border: 2px solid transparent; border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text-faint); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+  display: grid; place-items: center; }
+.q[data-s="done"] { background: var(--primary-weak); color: var(--primary); font-weight: var(--fw-medium); }
+.q[data-s="done"]::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 5px; height: 2px; border-radius: 2px; background: var(--primary); }
+.q[data-s="cur"] { border-color: var(--primary); color: var(--text); font-weight: var(--fw-bold); }
+.q[data-s="cur"][data-done="1"] { background: var(--primary-weak); }
+.q[data-s="flag"]::before { content: ""; position: absolute; inset: 32%; border-radius: 50%;
+  background: var(--accent); }
+.q[data-s="flag"][data-done="0"] { color: var(--text-muted); }
+/* 进度环 */
+.ring { display: grid; place-items: center; position: relative; width: 13.5rem; height: 13.5rem; }
+.ring svg { position: absolute; inset: 0; }
+.ring .mid { text-align: center; }
+.ring .t { font-size: var(--fs-display-1); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.dots { display: flex; gap: 6px; justify-content: center; margin-top: var(--sp-2); }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.dots i[data-on="1"] { background: var(--primary); border-color: var(--primary); }
+.mono-label { font-size: var(--fs-xs); color: var(--text-muted); }
+table.tok { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+table.tok th, table.tok td { text-align: left; padding: var(--sp-2); border-bottom: var(--hairline); vertical-align: top; }
+table.tok th { color: var(--text-muted); font-weight: var(--fw-medium); }
+.svgbox { background: var(--surface-2); border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h1>积微 · UI 视觉规范稿</h1>
+    <div class="sw" role="group" aria-label="主题">
+      <button data-theme-btn="light" aria-pressed="true">浅色</button>
+      <button data-theme-btn="dark" aria-pressed="false">深色</button>
+    </div>
+    <div class="sw" role="group" aria-label="字号">
+      <button data-fs="100" aria-pressed="true">100%</button>
+      <button data-fs="150" aria-pressed="false">150%</button>
+      <button data-fs="200" aria-pressed="false">200%</button>
+    </div>
+  </div>
+
+  <p class="note">本页只依赖同目录 <code>tokens.css</code>，无外链字体 / 图标库 / 图片。字号按钮改的是根字号，用来验证 200% 下不截断、不重叠、不横向滚动。</p>
+
+  <h2 class="sec">3.1 色彩 · 底色与容器</h2>
+  <div class="grid g3">
+    <div class="chipbox"><span class="dot" style="background:var(--bg)"></span><span><b>--bg 页面底色</b><code>#f5f7f6 / #111614</code></span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--surface)"></span><span><b>--surface 卡片</b><code>#ffffff / #1a211e</code></span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--surface-2)"></span><span><b>--surface-2 次级容器</b><code>#ebefed / #232b27</code></span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--border)"></span><span><b>--border 分割线</b><code>1.35 : 1（装饰用）</code></span><span class="cr">故意轻</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--border-strong)"></span><span><b>--border-strong 控件边界</b><code>3.68 : 1</code></span><span class="cr">≥3:1 ✔</span></div>
+  </div>
+
+  <h2 class="sec">3.1 色彩 · 文字与品牌</h2>
+  <div class="grid g3">
+    <div class="chipbox"><span class="dot" style="background:var(--text)"></span><span><b>--text 主文字</b><code>#1c2521 / #e6ebe7</code></span><span class="cr">14.61 / 15.15<br>≥4.5 ✔</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--text-muted)"></span><span><b>--text-muted 次要</b><code>#58655e / #a6b2ac</code></span><span class="cr">5.68 / 8.34<br>≥3 ✔</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--text-faint)"></span><span><b>--text-faint 辅助</b><code>#7b8880 / #818d87</code></span><span class="cr">3.44 / 5.30<br>≥3 ✔</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--primary)"></span><span><b>--primary 主色（冷）</b><code>#2e6e7e / #6fb3ae</code></span><span class="cr">5.35 / 7.60</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--primary-weak)"></span><span><b>--primary-weak 浅底</b><code>#e4eff1 / #1e3336</code></span><span class="cr">其上主色字 4.91</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--accent)"></span><span><b>--accent 成果色（暖）</b><code>#a6592e / #e8a87c</code></span><span class="cr">4.77 / 8.99</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--success)"></span><span><b>--success</b><code>#2c7a57 / #5fbf8c</code></span><span class="cr">4.84 / 8.11</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--warning)"></span><span><b>--warning</b><code>#8a6410 / #e2b45c</code></span><span class="cr">4.99 / 9.50</span></div>
+    <div class="chipbox"><span class="dot" style="background:var(--danger)"></span><span><b>--danger</b><code>#b4392f / #f08a82</code></span><span class="cr">5.47 / 7.54</span></div>
+  </div>
+
+  <h2 class="sec">3.1 色彩 · 轨迹三档 + 热力图五档</h2>
+  <p class="note">轨迹三档实测亮度几乎相同（0.149 / 0.141 / 0.142），<strong>只靠颜色色盲不可辨</strong>，所以慢档加虚线、图例带线型样例。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>配速三档</h3>
+      <div class="stack">
+        <svg viewBox="0 0 200 12" height="12" width="100%" aria-hidden="true"><line x1="2" y1="6" x2="198" y2="6" stroke="var(--pace-fast)" stroke-width="4" stroke-linecap="round"/></svg>
+        <span class="mono-label">快 实线 --pace-fast</span>
+        <svg viewBox="0 0 200 12" height="12" width="100%" aria-hidden="true"><line x1="2" y1="6" x2="198" y2="6" stroke="var(--pace-steady)" stroke-width="4" stroke-linecap="round"/></svg>
+        <span class="mono-label">接近平均 实线 --pace-steady</span>
+        <svg viewBox="0 0 200 12" height="12" width="100%" aria-hidden="true"><line x1="2" y1="6" x2="198" y2="6" stroke="var(--pace-slow)" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 5"/></svg>
+        <span class="mono-label">慢 虚线 --pace-slow（dasharray 7 5）</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>热力图 5 档（暖色积累）</h3>
+      <div class="heat" aria-hidden="true">
+        <span class="h0"></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span class="h4"></span><span class="h0"></span><span class="h1"></span>
+        <span class="h2"></span><span class="h3"></span><span class="h4"></span><span class="h4"></span><span class="h3"></span><span class="h2"></span><span class="h1"></span>
+      </div>
+      <div class="legend" style="margin-top:var(--sp-3)">
+        <span>少</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>多</span>
+      </div>
+      <p class="mono-label" style="margin-top:var(--sp-2)">最深档 #8e5a24 / #c08a4e，与冷主色明显分家；相邻档亮度比约 1.7×。</p>
+    </div>
+  </div>
+
+  <h2 class="sec">3.2 字体层级</h2>
+  <div class="card stack">
+    <div><span class="mono-label">display-1 / 4rem / 700 / 1.1 —— 计时</span><div class="num" style="font-size:var(--fs-display-1);font-weight:700;line-height:1.1">25:00</div></div>
+    <div><span class="mono-label">display-2 / 2.75rem / 700 —— 跑步实时、成绩</span><div class="num" style="font-size:var(--fs-display-2);font-weight:700">8.24</div></div>
+    <div><span class="mono-label">h1 / 1.5rem / 700 —— 页面标题</span><h1>今天</h1></div>
+    <div><span class="mono-label">h2 / 1.0625rem / 600 —— 卡片标题</span><h2>今日习惯</h2></div>
+    <div><span class="mono-label">body / 0.9375rem / 400 / 1.6 —— 正文</span><p>已连续 12 天，本周还差 2 次达标。</p></div>
+    <div><span class="mono-label">sm / 0.8125rem —— 辅助说明</span><p style="font-size:var(--fs-sm);color:var(--text-muted)">提醒只是页面内横幅，关掉页面就收不到。</p></div>
+    <div><span class="mono-label">xs / 0.75rem —— 标签 / 单位 / 图例</span><p style="font-size:var(--fs-xs);color:var(--text-faint)">公里 · 每公里 · 估算</p></div>
+    <p class="note" style="margin:0">数字样例全部套 <code>.num</code>（tabular-nums）；上面每个数字在切换字号时都不会变宽导致换行抖动。</p>
+  </div>
+
+  <h2 class="sec">10.2 按钮 · 四态 × 四变体</h2>
+  <div class="card stack">
+    <div class="row"><span class="mono-label" style="width:5rem">默认</span>
+      <button class="btn btn-primary">保存记录</button>
+      <button class="btn btn-secondary">暂停</button>
+      <button class="btn btn-ghost">换个课程</button>
+      <button class="btn btn-danger">删除</button></div>
+    <div class="row"><span class="mono-label" style="width:5rem">按下</span>
+      <button class="btn btn-primary" style="transform:scale(.97);background:var(--primary-strong)">保存记录</button>
+      <button class="btn btn-secondary" style="background:var(--primary);color:var(--on-primary)">暂停</button>
+      <button class="btn btn-ghost" style="background:var(--surface-2)">换个课程</button>
+      <button class="btn btn-danger" style="background:var(--danger);color:var(--on-danger)">删除</button></div>
+    <div class="row"><span class="mono-label" style="width:5rem">加载中</span>
+      <button class="btn btn-primary" disabled aria-busy="true"><span class="spin"></span>保存中…</button>
+      <button class="btn btn-primary" disabled aria-busy="true"><span class="spin"></span>交卷中…</button>
+      <button class="btn btn-ghost" disabled aria-busy="true"><span class="spin"></span>上传中…</button>
+      <span class="mono-label">禁用 + aria-busy；<strong>必须带硬超时</strong>，超时后离开「进行中」</span></div>
+    <div class="row"><span class="mono-label" style="width:5rem">禁用</span>
+      <button class="btn btn-primary" disabled>保存记录</button>
+      <button class="btn btn-ghost" disabled>继续</button>
+      <span class="mono-label">不是降透明度了事：底色换 --surface-2、文字换 --text-faint，仍可读</span></div>
+  </div>
+
+  <h2 class="sec">10.2 输入框 · 四态（含字段级校验）</h2>
+  <div class="grid g2">
+    <label class="field">默认（占位提示）<input class="input" placeholder="例如：早读 30 分钟" /></label>
+    <label class="field">聚焦（主色边 + 3px 柔光）<input class="input" value="早读 30 分钟" style="border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-weak)" /></label>
+    <label class="field bad">校验失败 —— 定位到字段并说明规则
+      <input class="input" value="这是一个超过四十个字符所以不允许继续输入的习惯名称示例文本" aria-invalid="true" aria-describedby="e1" />
+      <span class="err" id="e1" role="alert">⚠ 名称最多 40 个字符，现在 48 个</span>
+    </label>
+    <label class="field">禁用<input class="input" value="同步中，暂不可改" disabled style="background:var(--surface-2);color:var(--text-faint)" /></label>
+  </div>
+
+  <h2 class="sec">10.2 卡片 / 列表项 / 页签</h2>
+  <div class="grid g2">
+    <div class="card"><h3>卡片</h3><p style="color:var(--text-muted);font-size:var(--fs-sm)">--radius-card 14 · --surface · --shadow-1（深色换成边框）</p></div>
+    <div class="stack">
+      <div class="li">
+        <span class="ic">📖</span>
+        <span class="main"><b>早读 30 分钟</b><span>每天 · 提醒 07:30</span></span>
+        <span class="streak">连续 12 天</span>
+        <button class="ck" aria-pressed="false" aria-label="打卡：早读 30 分钟"><i></i></button>
+      </div>
+      <div class="li">
+        <span class="ic">🏃</span>
+        <span class="main"><b>跑步 5 公里</b><span>每周 3 次 · 本周 2/3</span></span>
+        <button class="ck" aria-pressed="true" aria-label="撤销打卡：跑步 5 公里">
+          <i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:var(--sp-4)">
+    <nav class="nav" aria-label="主导航">
+      <a href="#" aria-current="page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>今日</a>
+      <a href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20c2-6 5-9 8-9s6 3 8 9"/><circle cx="12" cy="6" r="3"/></svg>跑步</a>
+      <a href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/></svg>英语</a>
+      <a href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>习惯</a>
+      <a href="#" aria-disabled="true" title="跑步进行中，统计暂停同步"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>统计</a>
+    </nav>
+    <p class="mono-label" style="margin-top:var(--sp-2)">选中 = --primary-weak 底 + --primary 字 + <code>aria-current="page"</code>；未选中 --text-faint；禁用（跑步中）降透明度并带 title 说明原因。每格 ≥44×44。</p>
+  </div>
+
+  <h2 class="sec">10.2 弹层 / Toast / 离线横幅</h2>
+  <div class="grid g2">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg">
+      <div class="handle"></div>
+      <h2 id="dlg" style="margin-bottom:var(--sp-2)">删除「早读 30 分钟」？</h2>
+      <p style="color:var(--text-muted);font-size:var(--fs-sm);margin-bottom:var(--sp-4)">将同时删除该习惯的全部 <b>48 条</b>打卡记录，以及 12 天的连续记录。此操作不可撤销。</p>
+      <div class="row"><button class="btn btn-ghost" style="flex:1">取消</button><button class="btn btn-danger" style="flex:1">确认删除</button></div>
+    </div>
+    <div class="stack">
+      <div class="toast"><span class="bar"></span><span>已保存本次跑步</span></div>
+      <div class="toast ok"><span class="bar"></span><span>已打卡，连续 12 天</span></div>
+      <div class="toast warn"><span class="bar"></span><span>网络较慢，已重试 2 次</span></div>
+      <div class="toast bad act"><span class="bar"></span>
+        <span style="flex:1">保存失败：已暂存本机，轨迹不会丢</span>
+        <button class="btn btn-ghost" style="min-height:2.25rem;padding:0 var(--sp-3)">重试</button></div>
+      <div class="banner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span><b>当前处于离线状态。</b>打卡可以继续：会先记在本机，恢复网络后自动上传。跑步轨迹、模考交卷需要联网，离线时无法保存。</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">10.2 骨架屏 / 空状态 / 错误态</h2>
+  <div class="grid g3">
+    <div class="card stack" aria-busy="true" aria-live="polite">
+      <span class="mono-label">骨架屏：与真实布局同形等高，避免跳动</span>
+      <div class="sk" style="width:40%"></div>
+      <div class="li" style="border:0;padding:0"><span class="ic sk" style="border-radius:50%"></span><span class="main stack" style="gap:6px"><span class="sk" style="width:60%"></span><span class="sk" style="width:35%;height:.625rem"></span></span></div>
+      <div class="sk" style="width:100%;height:5rem;border-radius:var(--radius-card)"></div>
+    </div>
+    <div class="card empty">
+      <div class="big" aria-hidden="true">🌱</div>
+      <h3>还没有习惯</h3>
+      <p>习惯是这里的最小单位：每天（或每周几次）完成一次，就会长成上面这张热力图。</p>
+      <button class="btn btn-primary">创建第一个习惯</button>
+      <button class="btn btn-ghost" style="margin-top:var(--sp-2);width:100%">用模板一键创建</button>
+    </div>
+    <div class="card errorcard">
+      <div class="big" aria-hidden="true">⚠</div>
+      <h3>服务器内部错误</h3>
+      <p>请稍后重试（错误码 500 · INTERNAL）。你的数据存在本机数据库里，这次失败不会丢。</p>
+      <button class="btn btn-primary">重试</button>
+      <button class="btn btn-ghost" style="margin-top:var(--sp-2);width:100%">返回今日页</button>
+    </div>
+  </div>
+
+  <h2 class="sec">10.2 进度圆环 / 热力图 / 题号导航 / 轨迹图</h2>
+  <div class="grid g2">
+    <div class="card" style="display:grid;place-items:center">
+      <div class="ring" role="timer" aria-label="专注剩余 18 分 42 秒">
+        <svg viewBox="0 0 216 216" aria-hidden="true">
+          <circle cx="108" cy="108" r="100" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
+          <circle cx="108" cy="108" r="100" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="628" stroke-dashoffset="160" transform="rotate(-90 108 108)"/>
+        </svg>
+        <div class="mid">
+          <div class="t num">18:42</div>
+          <div class="mono-label">专注 · 第 2 轮</div>
+          <div class="dots" aria-hidden="true"><i data-on="1"></i><i data-on="1"></i><i></i><i></i></div>
+        </div>
+      </div>
+      <p class="mono-label" style="margin-top:var(--sp-3)">数字套 .num；恢复计时时用 <code>endsAt</code> 直接算出首帧，禁止从满值动画到真实值（会跳变）。</p>
+    </div>
+    <div class="card">
+      <h3>题号导航 · 三态</h3>
+      <p class="mono-label" style="margin-bottom:var(--sp-3)">已答 42 · 未答 25 · 当前第 7 题</p>
+      <div class="qnav" role="group" aria-label="题号导航">
+        <button class="q" data-s="done">1</button><button class="q" data-s="done">2</button><button class="q" data-s="done">3</button>
+        <button class="q" data-s="flag" data-done="0" aria-label="第 4 题，未作答，已标记待回看">4</button><button class="q" data-s="flag" data-done="0" aria-label="第 5 题，未作答，已标记待回看">5</button><button class="q" data-s="done">6</button>
+        <button class="q" data-s="cur" data-done="1" aria-current="true">7</button><button class="q" data-done="0">8</button><button class="q" data-done="0">9</button>
+        <button class="q" data-s="done">10</button><button class="q" data-done="0">11</button><button class="q" data-s="done">12</button>
+      </div>
+      <p class="mono-label" style="margin-top:var(--sp-3)">四重编码：底色 + 底边横条（已答）+ 2px 边框加粗（当前）+ 暖色圆点（标记待回看）。每格 ≥44×44，320px 下自动 6 列，不横向滚动。左侧「已答 42 · 未答 25」是 <code>.num</code> 表格数字，跳动不抖。</p>
+      <button class="btn btn-ghost" style="margin-top:var(--sp-3)">跳到第一道未答</button>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:var(--sp-4)">
+    <div class="card">
+      <h3>轨迹①只有 2 个点</h3>
+      <p class="mono-label" style="margin-bottom:var(--sp-2)">不画「一条直线」冒充轨迹，直接说明还要多久</p>
+      <div class="svgbox" style="padding:var(--sp-4);text-align:center">
+        <svg viewBox="0 0 200 80" width="100%" height="80" role="img" aria-label="轨迹点数不足，暂不可绘制"><line x1="40" y1="40" x2="160" y2="40" stroke="var(--pace-none)" stroke-width="2" stroke-dasharray="4 6"/><circle cx="40" cy="40" r="5" fill="var(--track-start)"/><circle cx="160" cy="40" r="5" fill="var(--track-end)"/></svg>
+        <p style="font-size:var(--fs-sm);color:var(--text-muted)">已记录 2 个点，再走大约 10 米就能画出轨迹</p>
+      </div>
+      <p class="mono-label" style="margin-top:var(--sp-2)">等价文本：轨迹点数不足，无法绘制。</p>
+    </div>
+    <div class="card">
+      <h3>轨迹②无轨迹（距离 0）</h3>
+      <p class="mono-label" style="margin-bottom:var(--sp-2)">定位被拒 / 走跑机：保留时长与阶段</p>
+      <div class="svgbox" style="padding:var(--sp-4);text-align:center">
+        <p style="font-size:var(--fs-sm);color:var(--text-muted)">本次没有记录到轨迹（未获得定位权限）。时长 24:10、阶段进度已保存。</p>
+        <p style="font-size:var(--fs-sm);color:var(--text-faint)">配速 <span class="num">--'--"</span> · 距离 <span class="num">--</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>轨迹③4000 个点</h3>
+      <p class="mono-label" style="margin-bottom:var(--sp-2)">单条 path + 抽稀；<strong>不</strong>生成 4000 个 DOM 节点</p>
+      <svg id="bigTrack" class="svgbox" viewBox="0 0 200 80" width="100%" height="80" role="img" aria-label="8.24 公里轨迹，共 4000 个采样点，快慢三档着色"></svg>
+      <div class="legend" style="margin-top:var(--sp-2)"><i style="background:var(--pace-fast);width:14px;height:3px;border-radius:2px"></i><span>快</span><i style="background:var(--pace-steady);width:14px;height:3px;border-radius:2px"></i><span>接近平均</span><i style="background:var(--pace-slow);width:14px;height:3px;border-radius:2px"></i><span>慢（虚线）</span></div>
+    </div>
+  </div>
+
+  <h2 class="sec">6 状态矩阵 · 提交类操作的 5 个终态</h2>
+  <div class="card">
+    <table class="tok">
+      <thead><tr><th>状态</th><th>文案（按钮 / 主提示）</th><th>可用动作</th><th>离开条件</th></tr></thead>
+      <tbody>
+        <tr><td>idle</td><td>保存记录</td><td>保存 / 放弃</td><td>点击保存</td></tr>
+        <tr><td>进行中 <span class="mono-label">≤ 硬超时</span></td><td>保存中… ＋ 进度（第 1.2/8.2 公里）</td><td>无（全部禁用，含「放弃」，防丢数据）</td><td>成功 / 超时 / 失败</td></tr>
+        <tr><td>成功</td><td>已保存，并完成打卡</td><td>查看详情</td><td>2.6s 自动离开或手动关闭</td></tr>
+        <tr><td>超时</td><td>保存超时：服务器没在 60 秒内确认。轨迹已暂存在本机</td><td>重试保存 / 丢弃</td><td>用户选择</td></tr>
+        <tr><td>断网</td><td>没有网络：数据已暂存在本机，联网后一键重试</td><td>重试保存 / 稍后再说</td><td>用户选择</td></tr>
+        <tr><td>服务异常 5xx</td><td>服务器内部错误，请稍后重试（500）</td><td>重试 / 返回</td><td>用户选择</td></tr>
+        <tr><td>校验失败</td><td>名称最多 40 个字符，现在 48 个</td><td>回到出错字段</td><td>修正后重新提交</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin:var(--sp-3) 0 0">规则：<strong>任何提交都必须有硬超时</strong>（普通接口 15s / 轨迹上传 60s），超时后一律离开「进行中」，禁止无限转圈——这是「不允许无法判断结果的中间态」的落地方式。</p>
+  </div>
+
+  <h2 class="sec">6 权限失败 · 三种原因三分支</h2>
+  <div class="grid g3">
+    <div class="card"><h3>① 用户拒绝</h3><p style="font-size:var(--fs-sm);color:var(--text-muted)">定位权限被拒绝。本次只记录时长与阶段，不画轨迹。<br><b>下一步：</b>在浏览器地址栏左侧的站点设置里把「位置」改为允许，然后点重试。</p><button class="btn btn-ghost">重新申请定位</button></div>
+    <div class="card"><h3>② 非安全上下文（HTTP）</h3><p style="font-size:var(--fs-sm);color:var(--text-muted)">当前地址不是 HTTPS，浏览器直接禁用了定位——这不是你点了拒绝。<br><b>下一步：</b>用 <code>https://</code> 打开，或用 <code>adb reverse</code> 走 localhost。</p><button class="btn btn-ghost">查看怎么开 HTTPS</button></div>
+    <div class="card"><h3>③ 设备不支持</h3><p style="font-size:var(--fs-sm);color:var(--text-muted)">这台设备／浏览器没有定位能力。<br><b>下一步：</b>本次只记录时长与阶段；想要轨迹请换设备打开。</p><button class="btn btn-ghost">只记时长，继续</button></div>
+  </div>
+
+</div>
+
+<script>
+// 主题 / 字号切换 —— 只存在于这份规范稿
+const root = document.documentElement;
+document.querySelectorAll('[data-theme-btn]').forEach((b) => {
+  b.addEventListener('click', () => {
+    root.dataset.theme = b.dataset.themeBtn;
+    document.querySelectorAll('[data-theme-btn]').forEach((x) =>
+      x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelector('meta[name="theme-color"]')
+      .setAttribute('content', b.dataset.themeBtn === 'dark' ? '#111614' : '#f5f7f6');
+  });
+});
+document.querySelectorAll('[data-fs]').forEach((b) => {
+  b.addEventListener('click', () => {
+    root.style.fontSize = b.dataset.fs + '%';
+    document.querySelectorAll('[data-fs]').forEach((x) =>
+      x.setAttribute('aria-pressed', String(x === b)));
+  });
+});
+
+// 轨迹③：合成 4000 个点，压成单条 path（演示「点数多不等于 DOM 多」）
+(function () {
+  const svg = document.getElementById('bigTrack');
+  if (!svg) return;
+  const N = 4000, pts = [];
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const wob = 1 + 0.28 * Math.sin(t * 3.1) + 0.12 * Math.sin(t * 7.7);
+    pts.push([100 + Math.cos(t) * 68 * wob, 40 + Math.sin(t) * 30 * wob]);
+  }
+  function path(from, to, dash) {
+    let d = '';
+    for (let i = from; i < to; i++) {
+      d += (i === from ? 'M' : 'L') + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1);
+    }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke-width', '2.2');
+    p.setAttribute('stroke-linecap', 'round');
+    // 用 style + var()：切主题时颜色自动跟着变（presentation 属性里 var() 不可靠）
+    p.style.stroke = 'var(--pace-steady)';
+    if (dash) p.style.strokeDasharray = 'var(--pace-slow-dash)';
+    svg.appendChild(p);
+    return p;
+  }
+  path(0, 1400, false);
+  path(1400, 2600, true);
+  path(2600, N, false);
+  const ends = [[pts[0], '--track-start'], [pts[N - 1], '--track-end']];
+  for (const [p, token] of ends) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', p[0].toFixed(1)); c.setAttribute('cy', p[1].toFixed(1));
+    c.setAttribute('r', '4.2');
+    c.style.fill = 'var(' + token + ')';
+    svg.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>
