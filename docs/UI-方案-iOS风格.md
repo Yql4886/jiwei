@@ -1018,14 +1018,14 @@ else                                      → 'transient'  // 暂时取不到：
 ### 11.2 待办（按批次）
 
 **P0 剩余**
-- [ ] `HabitsPage`：「保存」按钮补 `保存中…` + `aria-busy` + 15s 硬时限（现状是唯一没有进行中文案的提交入口）
-- [ ] `ExamTakePage` / `IeltsObjectiveRunner`：交卷换 `useSubmit`（60s 硬时限）+ 答案保留提示
-- [ ] 13 处「裸 `加载中…`」逐页换骨架（`RunPage`/`RunHistory`/`RunDetail`/`ExamList`/`ExamTake`/`AttemptResult`/`Ielts*`/`Dict`/`EnglishHome`）
+- [x] `HabitsPage`：「保存」按钮补 `保存中…` + `aria-busy` + 15s 硬时限（提交 `c5b62aa`）。同时补了字段级校验、模板加载态、删除级联条数
+- [ ] `ExamTakePage` / `IeltsObjectiveRunner`：交卷换 `useSubmit`（60s 硬时限）+ 答案保留提示（雅思写作/口语的记录已换，见 `c5b62aa`）
+- [x] 13 处「裸 `加载中…`」换骨架（`c5b62aa`）：4 页页面骨架 `SkeletonPage` + 5 处列表骨架 `SkeletonRows` + 4 个雅思页拆三态。构建产物已验证 0 个 bundle 含该文案
 - [ ] `ErrorBoundary`：「回到今日页」改路由跳转 + 错误详情折叠
 
 **P1 无痛**
 - [ ] 权限三因组件（`!isSecureContext` → 设备不支持 → `PERMISSION_DENIED`），跑步 + 录音 + 设置自检三处复用
-- [ ] `IeltsReadingPage` / `IeltsListeningPage` 拆三态（现在 `if (!test)` 兼任 loading 与 error，加载失败永久停在「加载中…」）
+- [x] `IeltsReadingPage` / `IeltsListeningPage` 拆三态（`c5b62aa`）：`if (!test)` 兼任 loading 与 error 的写法已改为 `loading / failed / ok` 三态 + 重试 + 返回雅思；写作与口语同步拆分
 - [ ] 跑步草稿入口补到 `/run` 与 `/run/history`
 - [ ] 今日页补「今日跑步 / 今日学习」摘要卡（需要新的聚合数据）
 
@@ -1045,13 +1045,30 @@ else                                      → 'transient'  // 暂时取不到：
 - [ ] `BottomSheet` 五件套（`role="dialog"` / `aria-modal` / Escape / 焦点陷阱 / 焦点回归）
 - [ ] 9 类控件热区补 44（`.chip`/`.check-circle`/`.stepper`/`.weekday-picker`/`.phase-tabs`/`.btn-small`/`.custom-minutes` 已在 CSS 层处理，需逐页回归）
 
+### 11.2.1 第二批已完成（提交 `c5b62aa`，14 文件 / +553 −188）
+
+| 方案条款 | 落地位置 | 说明 |
+|---|---|---|
+| §10-14 提交进行中文案 | `HabitsPage.tsx` | 全仓最后一个无进行中文案的提交入口已补：`保存中…` + `aria-busy` + 15s 硬时限 |
+| §6.2 字段级校验 | `HabitsPage.tsx` | 名称必填 / 零宽字符 / ≤40 字符（带实际字数）、计划日至少选 1、开启提醒需选时间；`aria-invalid` + `aria-describedby` + `role="alert"` |
+| §4.5（部分）能力边界 | `HabitsPage.tsx` | 提醒开关下固定一行：只在页面打开时以横幅出现，不是系统通知 |
+| §5.5 删除级联告知 | `HabitsPage.tsx` | 确认层写明「全部 N 条打卡记录 + M 天连续记录，此操作不可撤销」 |
+| §5.1 硬规则 4（三态拆分） | 雅思阅读/听力/写作/口语 | `if (!test)` 兼任 loading 与 error 的写法已清除，失败不再永久停在加载态 |
+| §5.1 硬规则 2（交卷类硬时限） | `IeltsWritingPage.tsx`、`IeltsSpeakingPage.tsx` | 记录（交卷类）改 `useSubmit(60s)` + 失败 `InlineBanner` 留痕 + 「重试记录」 |
+| §5.1 硬规则 1（骨架屏） | 9 个页面 | 13 处裸 `加载中…` 全部替换；构建产物中该文案出现 0 次 |
+| 无障碍 | `HabitsPage.tsx` | 开关可读名、步进器 `aria-label`、图标选择器 `aria-pressed`、装饰性 emoji `aria-hidden` |
+
 ### 11.3 回归清单（当前状态已验证）
 
-- [x] `npm --prefix client run typecheck` 通过（0 error）
-- [x] `npm run build:client` 通过（7.5s）
+- [x] `npm --prefix client run typecheck` 通过（0 error，两批各验证一次）
+- [x] `npm run build:client` 通过（第一批 7.50s / 第二批 1.52s）
+- [x] 构建产物核查：旧硬编码色（`#e05252`/`#3d81b5`/`rgba(224,82,82…)`）出现 0 次
+- [x] 构建产物核查：「加载中…」在 0 个 bundle 中出现
+- [x] 构建产物核查：`index.html` 含首帧主题脚本与 `theme-color`
 - [ ] 深色/浅色逐页走查（视觉回归，需人眼）
-- [ ] 断网四场景手工验证
+- [ ] 断网四场景手工验证（打卡回滚 / 跑步草稿 / 交卷保留答案 / 刷新不白屏）
 - [ ] 320px / 200% 字号手工验证
+- [ ] 服务假死 90s：保存 60s 内出现「保存超时」终态
 
 
 
