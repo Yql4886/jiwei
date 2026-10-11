@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 import type { GeoPoint } from '../types';
-import { haversineMeters, paceColor, paceDash, paceTier, paceWidth } from '../lib/geo';
+import {
+  haversineMeters,
+  paceColorForTier,
+  paceDash,
+  paceTier,
+  paceWidth,
+  type PaceTier,
+} from '../lib/geo';
 
 interface RouteMapProps {
   points: GeoPoint[];
@@ -50,19 +57,13 @@ export default function RouteMap({
       y: projected[index].y * scale + offsetY,
     });
 
-    const segments: {
-      key: number;
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      color: string;
-      dash?: string;
-      width: number;
-    }[] = [];
+    /* 按档位把线段合成 3 条 <path>，而不是每段一个 <line>。
+       实测抽稀后仍可能有两三百段，合成后 DOM 节点恒为 ≤3 条。 */
+    const paths: { tier: PaceTier; d: string }[] = [];
     const withPace = colorByPace && points.length <= MAX_COLORED_SEGMENTS;
 
     if (withPace) {
+      const byTier = new Map<PaceTier, string[]>();
       for (let i = 1; i < points.length; i++) {
         const from = at(i - 1);
         const to = at(i);
@@ -70,16 +71,13 @@ export default function RouteMap({
         const meters = haversineMeters(points[i - 1], points[i]);
         const pace = seconds > 0 && meters > 1 ? seconds / (meters / 1000) : null;
         const tier = paceTier(pace, referencePace);
-        segments.push({
-          key: i,
-          x1: from.x,
-          y1: from.y,
-          x2: to.x,
-          y2: to.y,
-          color: paceColor(pace, referencePace),
-          dash: paceDash(tier),
-          width: paceWidth(tier),
-        });
+        const segment = `M${from.x.toFixed(1)} ${from.y.toFixed(1)}L${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
+        const list = byTier.get(tier);
+        if (list) list.push(segment);
+        else byTier.set(tier, [segment]);
+      }
+      for (const [tier, segments] of byTier) {
+        paths.push({ tier, d: segments.join('') });
       }
     }
 
@@ -90,7 +88,7 @@ export default function RouteMap({
       })
       .join(' ');
 
-    return { segments, polyline, start: at(0), end: at(points.length - 1) };
+    return { paths, polyline, start: at(0), end: at(points.length - 1) };
   }, [points, height, colorByPace, referencePace]);
 
   if (!view) {
@@ -125,20 +123,19 @@ export default function RouteMap({
             strokeLinecap="round"
             style={{ stroke: 'var(--pace-none)', strokeWidth: 2, strokeDasharray: '4 6' }}
           />
-        ) : view.segments.length > 0 ? (
-          /* 用 style 而不是 presentation 属性：CSS 变量在属性里不可靠（深色下不会变） */
-          view.segments.map((segment) => (
-            <line
-              key={segment.key}
-              x1={segment.x1}
-              y1={segment.y1}
-              x2={segment.x2}
-              y2={segment.y2}
+        ) : view.paths.length > 0 ? (
+          /* 用 style 而不是 presentation 属性：CSS 变量在属性里不可靠（深色下不会变）。
+             每条 path 承载一个档位的所有线段，DOM 节点数恒为 ≤3。 */
+          view.paths.map((path) => (
+            <path
+              key={path.tier}
+              d={path.d}
+              fill="none"
               strokeLinecap="round"
               style={{
-                stroke: segment.color,
-                strokeWidth: segment.width,
-                strokeDasharray: segment.dash,
+                stroke: paceColorForTier(path.tier),
+                strokeWidth: paceWidth(path.tier),
+                strokeDasharray: paceDash(path.tier),
               }}
             />
           ))

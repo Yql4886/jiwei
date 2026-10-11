@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookmarkPlus, Search, Trash2, Upload, Volume2, X } from 'lucide-react';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
@@ -29,6 +29,26 @@ function speak(text: string) {
 
 export default function DictPage() {
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  /* 三个分区做成 tab：搜索框始终在最上面，下面切换「词条 / 生词本 / 导入」，
+     并支持 ?tab=book 深链（方案 §2.4 / §4.4.2） */
+  type DictTab = 'result' | 'book' | 'import';
+  const tabParam = searchParams.get('tab');
+  const [tab, setTab] = useState<DictTab>(
+    tabParam === 'book' || tabParam === 'import' ? tabParam : 'result'
+  );
+  const selectTab = useCallback(
+    (next: DictTab) => {
+      setTab(next);
+      const params = new URLSearchParams(searchParams);
+      if (next === 'result') params.delete('tab');
+      else params.set('tab', next);
+      setSearchParams(params, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
   const [term, setTerm] = useState('');
   const [result, setResult] = useState<DictLookupResult | null>(null);
   const [searching, setSearching] = useState(false);
@@ -201,7 +221,38 @@ export default function DictPage() {
         )}
       </section>
 
-      {result && (
+      <div className="segmented" role="tablist" aria-label="词典分区">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'result'}
+          className={tab === 'result' ? 'active' : ''}
+          onClick={() => selectTab('result')}
+        >
+          词条
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'book'}
+          className={tab === 'book' ? 'active' : ''}
+          onClick={() => selectTab('book')}
+        >
+          生词本
+          {book.length > 0 && <span className="num"> {book.length}</span>}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'import'}
+          className={tab === 'import' ? 'active' : ''}
+          onClick={() => selectTab('import')}
+        >
+          导入
+        </button>
+      </div>
+
+      {tab === 'result' && result && (
         <section className="glass-card dict-entry">
           {entry ? (
             <>
@@ -261,7 +312,7 @@ export default function DictPage() {
         </section>
       )}
 
-      {history.length > 0 && (
+      {tab === 'result' && history.length > 0 && (
         <section className="section">
           <div className="section-head">
             <h2>最近查询</h2>
@@ -276,6 +327,7 @@ export default function DictPage() {
         </section>
       )}
 
+      {tab === 'book' && (
       <section className="section">
         <div className="section-head">
           <h2>生词本</h2>
@@ -321,8 +373,9 @@ export default function DictPage() {
             ))}
           </div>
         )}
-      </section>
+      </section>)}
 
+      {tab === 'import' && (
       <section className="section">
         <div className="section-head">
           <h2>导入自己的词表</h2>
@@ -330,7 +383,7 @@ export default function DictPage() {
             {importOpen ? '收起' : '展开'}
           </button>
         </div>
-        {importOpen && (
+        {importOpen || tab === 'import' ? (
           <div className="glass-card dict-import">
             <div className="segmented">
               <button
@@ -383,8 +436,8 @@ export default function DictPage() {
               )}
             </div>
           </div>
-        )}
-      </section>
+        ) : null}
+      </section>)}
     </div>
   );
 }

@@ -142,6 +142,11 @@ export function paceColor(pace: number | null, reference: number | null): string
   return PACE_COLOR_VAR[paceTier(pace, reference)];
 }
 
+/** 按档位取色（RouteMap 合成 path 时用） */
+export function paceColorForTier(tier: PaceTier): string {
+  return PACE_COLOR_VAR[tier];
+}
+
 /** 线型：慢档与无数据用虚线（第二重编码） */
 export function paceDash(tier: PaceTier): string | undefined {
   if (tier === 'slow') return 'var(--pace-slow-dash)';
