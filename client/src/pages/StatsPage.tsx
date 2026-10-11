@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import BarChart from '../components/BarChart';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import Heatmap from '../components/Heatmap';
+import InlineBanner from '../components/InlineBanner';
 import ProgressRing from '../components/ProgressRing';
+import { SkeletonHeatmap, SkeletonStats } from '../components/Skeleton';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { formatDuration, monthString } from '../lib/date';
-import type { FocusSummary, HeatmapDay } from '../types';
+import type { FocusSummary, Habit, HeatmapDay } from '../types';
 
 function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split('-').map(Number);
@@ -14,42 +18,67 @@ function shiftMonth(month: string, delta: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+/** 无数据一律显示 --，绝不出现 NaN / undefined / Infinity（方案 §4.6） */
+function minutesLabel(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '--';
+  return formatDuration(value);
+}
+
+/** 三种连续记录算法不同，标签也要不同，否则用户会以为算错了 */
+function streakLabel(habit: Habit): string {
+  if (habit.frequencyType === 'weekly') return `${habit.stats.streak} 周达标`;
+  if (habit.frequencyType === 'weekdays') return `${habit.stats.streak} 周`;
+  return `${habit.stats.streak} 天`;
+}
+
 export default function StatsPage() {
   const { habits } = useHabits();
   const [focus, setFocus] = useState<FocusSummary | null>(null);
   const [heatmap, setHeatmap] = useState<HeatmapDay[]>([]);
+  const [pendingFocus, setPendingFocus] = useState(true);
+  const [pendingHeatmap, setPendingHeatmap] = useState(true);
+  const [focusError, setFocusError] = useState(false);
+  const [heatmapError, setHeatmapError] = useState(false);
   const [month, setMonth] = useState(monthString());
 
-  // 习惯与打卡统计直接用全局状态，避免再拉一遍 /stats/summary
-  useEffect(() => {
-    let alive = true;
-    void api
-      .get<FocusSummary>('/stats/focus')
-      .then((data) => {
-        if (alive) setFocus(data);
-      })
-      .catch(() => {
-        if (alive) setFocus(null);
-      });
-    return () => {
-      alive = false;
-    };
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+
+  const loadFocus = useCallback(async () => {
+    setPendingFocus(true);
+    try {
+      const data = await api.get<FocusSummary>('/stats/focus');
+      setFocus(data);
+      setFocusError(false);
+    } catch {
+      /* 失败绝不允许渲染成 0：保留上次成功的数据，并明确告知这次没刷新到 */
+      setFocusError(true);
+    } finally {
+      setPendingFocus(false);
+    }
+  }, []);
+
+  const loadHeatmap = useCallback(async (target: string) => {
+    setPendingHeatmap(true);
+    try {
+      const data = await api.get<{ month: string; days: HeatmapDay[] }>(
+        `/stats/heatmap?month=${target}`
+      );
+      setHeatmap(data.days);
+      setHeatmapError(false);
+    } catch {
+      setHeatmapError(true);
+    } finally {
+      setPendingHeatmap(false);
+    }
   }, []);
 
   useEffect(() => {
-    let alive = true;
-    void api
-      .get<{ month: string; days: HeatmapDay[] }>(`/stats/heatmap?month=${month}`)
-      .then((data) => {
-        if (alive) setHeatmap(data.days);
-      })
-      .catch(() => {
-        if (alive) setHeatmap([]);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [month]);
+    void loadFocus();
+  }, [loadFocus]);
+
+  useEffect(() => {
+    void loadHeatmap(month);
+  }, [month, loadHeatmap]);
 
   const totalCheckins = useMemo(
     () => habits.reduce((sum, h) => sum + h.stats.totalCheckins, 0),
@@ -70,43 +99,107 @@ export default function StatsPage() {
     [habits]
   );
 
+  const monthIsEmpty =
+    heatmap.length > 0 && heatmap.every((d) => d.checkins === 0 && d.focusMinutes === 0);
+
   return (
     <div className="page">
-      <section className="stats-cards">
-        <div className="stat-card glass-card">
-          <span>今日专注</span>
-          <strong>{formatDuration(focus?.todayMinutes ?? 0)}</strong>
+      <section className="section">
+        <div className="section-head">
+          <h2>专注时长</h2>
         </div>
-        <div className="stat-card glass-card">
-          <span>本周专注</span>
-          <strong>{formatDuration(focus?.weekMinutes ?? 0)}</strong>
-        </div>
-        <div className="stat-card glass-card">
-          <span>累计专注</span>
-          <strong>{formatDuration(focus?.totalMinutes ?? 0)}</strong>
-        </div>
-        <div className="stat-card glass-card">
-          <span>累计打卡</span>
-          <strong>{totalCheckins} 次</strong>
-        </div>
+
+        {focus === null && pendingFocus ? (
+          <SkeletonStats count={3} />
+        ) : focus === null ? (
+          <ErrorState
+            kind={offline ? 'offline' : 'server'}
+            title="专注统计没能加载"
+            message={
+              offline
+                ? '当前没有网络，读不到专注统计。'
+                : '读取专注统计时出错，可以重试。'
+            }
+            hint="已记录在本机的专注时长不会因此丢失。"
+            onRetry={() => void loadFocus()}
+          />
+        ) : (
+          <>
+            {focusError && (
+              <InlineBanner variant="warn" title="这次没能刷新">
+                正在显示上次成功读取的数据。恢复网络后可以点重试。
+              </InlineBanner>
+            )}
+            <div className="stats-cards">
+              <div className="stat-card glass-card">
+                <span>今日专注</span>
+                <strong className="num">{minutesLabel(focus.todayMinutes)}</strong>
+              </div>
+              <div className="stat-card glass-card">
+                <span>本周专注</span>
+                <strong className="num">{minutesLabel(focus.weekMinutes)}</strong>
+              </div>
+              <div className="stat-card glass-card">
+                <span>累计专注</span>
+                <strong className="num">{minutesLabel(focus.totalMinutes)}</strong>
+              </div>
+              <div className="stat-card glass-card">
+                <span>累计打卡</span>
+                <strong className="num">{totalCheckins} 次</strong>
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
       <section className="section">
         <div className="section-head">
           <h2>月度热力图</h2>
           <div className="month-nav">
-            <button className="icon-button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="上一月">
-              <ChevronLeft size={18} />
+            <button
+              className="icon-button"
+              onClick={() => setMonth(shiftMonth(month, -1))}
+              aria-label="上一月"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <span>{month}</span>
-            <button className="icon-button" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="下一月">
-              <ChevronRight size={18} />
+            <span className="num">{month}</span>
+            <button
+              className="icon-button"
+              onClick={() => setMonth(shiftMonth(month, 1))}
+              aria-label="下一月"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div className="glass-card heatmap-card">
-          <Heatmap days={heatmap} monthLabel={month} />
-        </div>
+
+        {pendingHeatmap && heatmap.length === 0 ? (
+          <div className="glass-card heatmap-card">
+            <SkeletonHeatmap />
+          </div>
+        ) : heatmapError && heatmap.length === 0 ? (
+          <ErrorState
+            kind={offline ? 'offline' : 'server'}
+            title="热力图没能加载"
+            message={offline ? '当前没有网络，读不到这个月的记录。' : '读取热力图时出错，可以重试。'}
+            onRetry={() => void loadHeatmap(month)}
+          />
+        ) : monthIsEmpty ? (
+          <EmptyState
+            title="这个月还没有记录"
+            description="完成一次打卡或一轮专注，这一天就会在这张热力图上亮起来。"
+          />
+        ) : (
+          <div className="glass-card heatmap-card">
+            {heatmapError && (
+              <InlineBanner variant="warn" title="这次没能刷新">
+                正在显示上次读取的数据。
+              </InlineBanner>
+            )}
+            <Heatmap days={heatmap} monthLabel={month} />
+          </div>
+        )}
       </section>
 
       <section className="section">
@@ -119,11 +212,18 @@ export default function StatsPage() {
               habit.stats.weekTarget > 0 ? habit.stats.weekCount / habit.stats.weekTarget : 0;
             return (
               <div key={habit.id} className="ring-card glass-card">
-                <ProgressRing size={76} stroke={6} progress={progress}>
-                  <span className="ring-emoji">{habit.icon}</span>
+                <ProgressRing
+                  size={76}
+                  stroke={6}
+                  progress={progress}
+                  label={`${habit.name} 本周 ${habit.stats.weekCount} / ${habit.stats.weekTarget}`}
+                >
+                  <span className="ring-emoji" aria-hidden="true">
+                    {habit.icon}
+                  </span>
                 </ProgressRing>
                 <span className="ring-name">{habit.name}</span>
-                <span className="ring-value">
+                <span className="ring-value num">
                   {habit.stats.weekCount}/{habit.stats.weekTarget}
                 </span>
               </div>
@@ -137,7 +237,7 @@ export default function StatsPage() {
           <h2>每周专注</h2>
         </div>
         <div className="glass-card chart-card">
-          <BarChart data={bars} />
+          {pendingFocus && !focus ? <SkeletonStats count={1} /> : <BarChart data={bars} />}
         </div>
       </section>
 
@@ -145,12 +245,17 @@ export default function StatsPage() {
         <div className="section-head">
           <h2>连续记录</h2>
         </div>
+        <p className="state-hint" style={{ textAlign: 'left', maxWidth: 'none' }}>
+          三种频率的算法不同：<b>每天</b> 记连续自然日；<b>每周达标 N 次</b> 记连续达标周数（本周还没达标不算中断）；<b>指定星期</b> 记连续完成周数。
+        </p>
         <div className="streak-list">
           {streaks.map((habit) => (
             <div key={habit.id} className="streak-row glass-card">
-              <span className="habit-icon">{habit.icon}</span>
+              <span className="habit-icon" aria-hidden="true">
+                {habit.icon}
+              </span>
               <span className="habit-name">{habit.name}</span>
-              <strong>{habit.stats.streak} 天</strong>
+              <strong className="num">{streakLabel(habit)}</strong>
             </div>
           ))}
           {habits.length > 0 && streaks.length === 0 && (

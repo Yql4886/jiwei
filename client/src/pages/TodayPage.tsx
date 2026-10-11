@@ -1,10 +1,13 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Check, Flame, Plus, Timer } from 'lucide-react';
 import Sprout from '../components/Sprout';
+import EmptyState from '../components/EmptyState';
+import ErrorState from '../components/ErrorState';
 import { useHabits } from '../hooks/useHabits';
 import { useToast } from '../hooks/useToast';
 import { formatDateLabel, greeting, localDateString, weekdayNames } from '../lib/date';
+import type { Habit } from '../types';
 
 function frequencyLabel(habit: { frequencyType: string; weekdays: number[] }): string {
   if (habit.frequencyType === 'daily') return '每天';
@@ -15,28 +18,50 @@ function frequencyLabel(habit: { frequencyType: string; weekdays: number[] }): s
 }
 
 export default function TodayPage() {
-  const { habits, checkIn, uncheck } = useHabits();
+  const { habits, error, refresh, checkIn, uncheck } = useHabits();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const today = localDateString();
+
+  /* 逐行打卡的进行中状态：打卡是局部操作，不该锁住整页 */
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null);
 
   const totalCheckins = useMemo(
     () => habits.reduce((sum, h) => sum + h.stats.totalCheckins, 0),
     [habits]
   );
   const doneCount = habits.filter((h) => h.stats.todayDone).length;
-  const stage = totalCheckins >= 80 ? 4 : totalCheckins >= 30 ? 3 : totalCheckins >= 10 ? 2 : totalCheckins >= 3 ? 1 : 0;
+  const stage =
+    totalCheckins >= 80 ? 4 : totalCheckins >= 30 ? 3 : totalCheckins >= 10 ? 2 : totalCheckins >= 3 ? 1 : 0;
 
-  async function toggle(habit: (typeof habits)[number]) {
+  const loadFailed = Boolean(error) && habits.length === 0;
+  const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+
+  async function toggle(habit: Habit) {
+    if (pendingId !== null) return;
+    const wasDone = habit.stats.todayDone;
+    setPendingId(habit.id);
+    setRowError(null);
     try {
-      if (habit.stats.todayDone) {
+      if (wasDone) {
         await uncheck(habit);
-        showToast('已撤销打卡');
+        showToast('已撤销打卡', { variant: 'info' });
       } else {
         await checkIn(habit);
-        showToast(`已打卡：${habit.name}`);
+        showToast(`已打卡，连续 ${habit.stats.streak + 1} 天`, { variant: 'success' });
       }
     } catch {
-      showToast('操作失败，请稍后再试');
+      /* 失败必须留在页面上，不能只弹 toast（方案 §5.1 硬规则 3） */
+      const message = offline
+        ? wasDone
+          ? '撤销失败：没有网络。这次没有撤销，联网后再点一次。'
+          : '打卡失败：没有网络。这次没有记上，联网后再点一次。'
+        : '打卡失败：服务器没有响应，请稍后重试。';
+      setRowError({ id: habit.id, message });
+      showToast(message, { variant: 'danger' });
+    } finally {
+      setPendingId(null);
     }
   }
 
@@ -49,8 +74,8 @@ export default function TodayPage() {
             <h1>{greeting()}</h1>
           </div>
           <div className="today-count">
-            <strong>{doneCount}</strong>
-            <span>/ {habits.length} 已完成</span>
+            <strong className="num">{doneCount}</strong>
+            <span className="num">/ {habits.length} 已完成</span>
           </div>
         </div>
         <div className="growth-row">
@@ -66,7 +91,7 @@ export default function TodayPage() {
             </p>
           </div>
           <Link to="/timer" className="focus-quick">
-            <Timer size={18} />
+            <Timer size={18} aria-hidden="true" />
             开始专注
           </Link>
         </div>
@@ -76,50 +101,83 @@ export default function TodayPage() {
         <div className="section-head">
           <h2>今日习惯</h2>
           <Link to="/habits" className="section-link">
-            <Plus size={16} />
+            <Plus size={16} aria-hidden="true" />
             管理
           </Link>
         </div>
-        {habits.length === 0 ? (
-          <div className="empty-state glass-card">
-            <Sprout stage={0} size={64} />
-            <p>还没有习惯，先添加一个吧</p>
-            <Link to="/habits" className="btn btn-primary">添加习惯</Link>
-          </div>
+
+        {loadFailed ? (
+          /* 加载失败绝不能显示成「还没有习惯」——那会让用户以为数据没了 */
+          <ErrorState
+            kind={offline ? 'offline' : 'server'}
+            title="习惯列表没能加载"
+            message={offline ? '当前没有网络，无法读取习惯列表。' : '读取习惯列表时出错，可以重试。'}
+            hint="你的数据存在本机数据库里，这次失败不会丢。"
+            onRetry={() => void refresh()}
+          />
+        ) : habits.length === 0 ? (
+          <EmptyState
+            title="还没有习惯"
+            description="习惯是这里的最小单位：每天（或每周几次）完成一次，就会长成统计页的那张热力图。"
+            primary={{ label: '创建第一个习惯', onClick: () => navigate('/habits') }}
+            secondary={{ label: '看看习惯页的模板', onClick: () => navigate('/habits') }}
+          />
         ) : (
           <div className="habit-list">
             {habits.map((habit) => {
               const done = habit.stats.todayDone;
+              const pending = pendingId === habit.id;
               const weekProgress = `${habit.stats.weekCount}/${habit.stats.weekTarget}`;
               return (
-                <button
+                <div
                   key={habit.id}
                   className={`habit-row glass-card${done ? ' done' : ''}`}
-                  onClick={() => void toggle(habit)}
                 >
-                  <span className="habit-icon">{habit.icon}</span>
+                  <span className="habit-icon" aria-hidden="true">
+                    {habit.icon}
+                  </span>
                   <span className="habit-main">
                     <span className="habit-name">{habit.name}</span>
                     <span className="habit-meta">
-                      {frequencyLabel(habit)} · 本周 {weekProgress}
+                      {frequencyLabel(habit)} · 本周 <span className="num">{weekProgress}</span>
                       {habit.reminderEnabled && habit.reminderTime && (
                         <span className="habit-reminder">
-                          <Bell size={12} />
-                          {habit.reminderTime}
+                          <Bell size={12} aria-hidden="true" />
+                          <span className="num">{habit.reminderTime}</span>
                         </span>
                       )}
                     </span>
+                    {rowError?.id === habit.id && (
+                      <span className="field-error" role="alert">
+                        {rowError.message}
+                      </span>
+                    )}
                   </span>
                   {habit.stats.streak > 0 && (
                     <span className="streak-chip">
-                      <Flame size={13} />
-                      {habit.stats.streak}
+                      <Flame size={13} aria-hidden="true" />
+                      <span className="num">{habit.stats.streak}</span>
                     </span>
                   )}
-                  <span className={`check-circle${done ? ' checked' : ''}`}>
-                    {done && <Check size={18} strokeWidth={3} />}
-                  </span>
-                </button>
+                  {/* 打卡按钮独立于整行：原来整行是一个 button，点名字就误打卡 */}
+                  <button
+                    type="button"
+                    className="check-btn"
+                    aria-pressed={done}
+                    aria-label={done ? `撤销打卡：${habit.name}` : `打卡：${habit.name}`}
+                    disabled={pending}
+                    aria-busy={pending}
+                    onClick={() => void toggle(habit)}
+                  >
+                    <span className={`check-circle${done ? ' checked' : ''}`}>
+                      {pending ? (
+                        <span className="spinner" aria-hidden="true" />
+                      ) : done ? (
+                        <Check size={16} strokeWidth={3} aria-hidden="true" />
+                      ) : null}
+                    </span>
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -128,4 +186,3 @@ export default function TodayPage() {
     </div>
   );
 }
-

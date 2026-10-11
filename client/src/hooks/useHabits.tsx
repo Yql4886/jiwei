@@ -14,6 +14,8 @@ import { localDateString } from '../lib/date';
 interface HabitsContextValue {
   habits: Habit[];
   loading: boolean;
+  /** 列表加载失败的原因。必须与「真的没有习惯」区分开（方案 §5.1 硬规则 5） */
+  error: string | null;
   refresh: () => Promise<void>;
   checkIn: (habit: Habit) => Promise<void>;
   uncheck: (habit: Habit) => Promise<void>;
@@ -27,12 +29,18 @@ const HabitsContext = createContext<HabitsContextValue | null>(null);
 export function HabitsProvider({ children }: { children: ReactNode }) {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [checkins, setCheckins] = useState<Map<number, Checkin>>(new Map());
 
   const refresh = useCallback(async () => {
     try {
       const data = await api.get<{ habits: Habit[] }>('/habits');
       setHabits(data.habits);
+      setError(null);
+    } catch (e) {
+      /* 加载失败以前会被 try/finally 吞掉，页面于是显示成「还没有习惯」。
+         现在把原因留在 error 上，由页面渲染「加载失败 + 重试」。 */
+      setError(e instanceof Error ? e.message : '习惯列表没能加载');
     } finally {
       setLoading(false);
     }
@@ -144,8 +152,8 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ habits, loading, refresh, checkIn, uncheck, upsert, remove, addFromTemplate }),
-    [habits, loading, refresh, checkIn, uncheck, upsert, remove, addFromTemplate]
+    () => ({ habits, loading, error, refresh, checkIn, uncheck, upsert, remove, addFromTemplate }),
+    [habits, loading, error, refresh, checkIn, uncheck, upsert, remove, addFromTemplate]
   );
 
   return <HabitsContext.Provider value={value}>{children}</HabitsContext.Provider>;

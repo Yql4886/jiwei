@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Pause, Play, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
+import ConfirmDialog from '../components/ConfirmDialog';
+import InlineBanner from '../components/InlineBanner';
 import RouteMap from '../components/RouteMap';
 import SplitList from '../components/SplitList';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
 import { useRunTracker } from '../hooks/useRunTracker';
+import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { formatClock, formatKm, formatPace, formatRunDuration } from '../lib/geo';
 import { INTENSITY_LABEL } from '../lib/runPlans';
@@ -30,10 +33,26 @@ export default function RunLivePage() {
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [habitId, setHabitId] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
   /** 上次没保存成功的记录（断网 / 服务不可达）会留在本机等待重试 */
   const [draft, setDraft] = useState<RunDraft | null>(() => readRunDraft());
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  /** 本机暂存失败（隐私模式/配额满）必须告知，不能假装暂存成功 */
+  const [draftStoreFailed, setDraftStoreFailed] = useState(false);
+  /** 正在提交的请求体：useSubmit 的 request 从 ref 读，避免每次 render 重建 */
+  const payloadRef = useRef<RunDraftPayload | null>(null);
+
+  /* 硬时限 60 秒：轨迹最多 4000 点，弱网要给上传留更长窗口，
+     但到点必须离开「保存中」，绝不允许无限转圈（方案 §4.3.4 / §5.1） */
+  const save = useSubmit<{ run: { id: number } }>(
+    (signal) =>
+      api.post<{ run: { id: number } }>('/runs', payloadRef.current, {
+        timeoutMs: 60_000,
+        signal,
+      }),
+    { deadlineMs: 60_000 }
+  );
+  const saving = save.isPending;
 
   const running = tracker.status === 'running';
   const paused = tracker.status === 'paused';
@@ -69,37 +88,68 @@ export default function RunLivePage() {
   }
 
   async function submit(payload: RunDraftPayload) {
-    setSaving(true);
+    payloadRef.current = payload;
     setSaveError(null);
+
+    /* ① 先落本机：这样「保存中」永远有安全网——上传窗口里强杀进程也不丢轨迹。
+       旧实现只在 catch 里写草稿，上传期间数据只在内存。 */
     try {
-      // 轨迹最多 4000 点，弱网下要给上传留出比默认 15 秒更长的窗口
-      const data = await api.post<{ run: { id: number } }>('/runs', payload, {
-        timeoutMs: 60_000,
-      });
+      setDraft(writeRunDraft(payload));
+      setDraftStoreFailed(false);
+    } catch {
+      setDraftStoreFailed(true);
+    }
+
+    /* ② 上传：硬时限 60 秒由 useSubmit 负责，到点必然落到一个终态 */
+    const outcome = await save.run();
+
+    if (outcome.ok && outcome.data) {
       clearRunDraft();
       setDraft(null);
       if (payload.habitId) void refresh();
-      showToast(payload.habitId ? '已保存，并完成打卡' : '已保存本次跑步');
-      navigate(`/run/${data.run.id}`, { replace: true });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '保存失败，请稍后再试';
-      // 保存失败先落本机草稿：断网不再直接丢掉整条轨迹
-      setDraft(writeRunDraft(payload, message));
-      setSaveError(message);
-      setSaving(false);
-      showToast('保存失败，已暂存到本机，可稍后重试');
+      showToast(payload.habitId ? '已保存，并完成打卡' : '已保存本次跑步', {
+        variant: 'success',
+      });
+      navigate(`/run/${outcome.data.run.id}`, { replace: true });
+      return;
     }
+    if (outcome.state === 'canceled') return;
+
+    const message =
+      outcome.state === 'timeout'
+        ? `保存超时：服务器没在 ${save.deadlineSeconds} 秒内确认。轨迹已暂存在本机，不会丢。`
+        : outcome.state === 'offline'
+          ? '没有网络：数据已暂存在本机，联网后一键重试，不会丢。'
+          : outcome.state === 'invalid'
+            ? `保存被拒绝：${outcome.message ?? '请检查填写内容'}`
+            : '服务器内部错误，请稍后重试。轨迹已暂存在本机，不会丢。';
+    setSaveError(message);
+    showToast(message, {
+      variant: 'danger',
+      action: { label: '重试保存', onClick: () => void submit(payload) },
+    });
   }
 
-  async function save() {
+  async function saveCurrent() {
     if (!result) return;
     await submit(buildPayload(result));
   }
 
-  function finishRun() {
+  /* 结束必须二次确认：原来一按就停表，误触无法挽回（测试方案 TC-USA-011） */
+  function requestFinish() {
     if (running) tracker.pause();
+    setConfirmOpen(true);
+  }
+
+  function confirmFinish() {
     tracker.stop();
+    setConfirmOpen(false);
     setSheetOpen(true);
+  }
+
+  function cancelFinish() {
+    setConfirmOpen(false);
+    if (running) tracker.resume();
   }
 
   if (!started) {
@@ -143,7 +193,9 @@ export default function RunLivePage() {
                 className="btn btn-primary btn-block"
                 onClick={() => void submit(draft.payload)}
                 disabled={saving}
+                aria-busy={saving}
               >
+                {saving && <span className="spinner" aria-hidden="true" />}
                 {saving ? '保存中…' : '重试保存'}
               </button>
               <button
@@ -151,11 +203,23 @@ export default function RunLivePage() {
                 onClick={() => {
                   clearRunDraft();
                   setDraft(null);
-                  showToast('已丢弃暂存记录');
+                  showToast('已丢弃暂存记录', { variant: 'warning' });
                 }}
+                disabled={saving}
               >
                 丢弃这条
               </button>
+              {saving && (
+                <p className="submit-note" role="status">
+                  已暂存在本机 · 正在上传（已等 {save.elapsedSeconds} 秒，最多等{' '}
+                  {save.deadlineSeconds} 秒）
+                </p>
+              )}
+              {draftStoreFailed && (
+                <p className="field-error" role="alert">
+                  ⚠ 本机暂存不可用（隐私模式或空间不足）。保存成功前请不要关闭页面。
+                </p>
+              )}
             </div>
           )}
 
@@ -268,8 +332,8 @@ export default function RunLivePage() {
                 继续
               </button>
             )}
-            <button className="btn btn-danger btn-large" onClick={finishRun}>
-              <Square size={18} fill="currentColor" />
+            <button className="btn btn-danger btn-large" onClick={requestFinish}>
+              <Square size={18} fill="currentColor" aria-hidden="true" />
               结束
             </button>
           </>
@@ -327,16 +391,38 @@ export default function RunLivePage() {
         )}
 
         {saveError && (
-          <p className="error-text">
-            上次保存失败：{saveError}
-            <br />
-            这条记录已暂存在本机，可以直接重试，不会丢轨迹。
+          <InlineBanner
+            variant="warn"
+            title="这次没有保存成功"
+            actions={
+              result ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-small"
+                  onClick={() => void submit(buildPayload(result))}
+                  disabled={saving}
+                >
+                  重试保存
+                </button>
+              ) : undefined
+            }
+          >
+            {saveError}
+          </InlineBanner>
+        )}
+
+        {saving && (
+          <p className="submit-note" role="status" aria-live="polite">
+            已暂存在本机 · 正在上传（已等 {save.elapsedSeconds} 秒，最多等{' '}
+            {save.deadlineSeconds} 秒）
           </p>
         )}
 
         <div className="sheet-actions">
+          {/* 保存中禁止一切离开动作，否则会在上传中留下半条数据 */}
           <button
             className="btn btn-ghost btn-block"
+            disabled={saving}
             onClick={() => {
               setSheetOpen(false);
               tracker.reset();
@@ -345,11 +431,33 @@ export default function RunLivePage() {
           >
             放弃本次
           </button>
-          <button className="btn btn-primary btn-block" onClick={() => void save()} disabled={saving || !result}>
+          <button
+            className="btn btn-primary btn-block"
+            onClick={() => void saveCurrent()}
+            disabled={saving || !result}
+            aria-busy={saving}
+          >
+            {saving && <span className="spinner" aria-hidden="true" />}
             {saving ? '保存中…' : saveError ? '重试保存' : '保存记录'}
           </button>
         </div>
       </BottomSheet>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="结束本次跑步？"
+        message={
+          tracker.finished
+            ? `已跑 ${formatKm(tracker.finished.distanceMeters)} 公里 · ${formatRunDuration(
+                tracker.finished.durationSeconds
+              )}。结束后进入保存流程。`
+            : '结束后进入保存流程。'
+        }
+        confirmText="结束并保存"
+        cancelText="继续跑"
+        onConfirm={confirmFinish}
+        onCancel={cancelFinish}
+      />
     </div>
   );
 }

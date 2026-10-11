@@ -6,6 +6,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import './theme.css';
 import './glass.css';
 import './layout.css';
+import './components.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

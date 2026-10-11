@@ -57,6 +57,14 @@ export default function TimerPage() {
   const [displaySeconds, setDisplaySeconds] = useState(timer.state.remainingSeconds);
   const completingRef = useRef(false);
 
+  /* 刷新恢复计时的那一帧禁用圆环过渡，否则会看到环从 0% 转过去（数字跳变） */
+  const [justRestored, setJustRestored] = useState(() => timer.state.endsAt !== null);
+  useEffect(() => {
+    if (!justRestored) return;
+    const id = window.requestAnimationFrame(() => setJustRestored(false));
+    return () => window.cancelAnimationFrame(id);
+  }, [justRestored]);
+
   const { config, state } = timer;
   const running = state.endsAt !== null;
 
@@ -238,8 +246,16 @@ export default function TimerPage() {
             </button>
           ))}
         </div>
-        <ProgressRing size={230} stroke={10} progress={progress}>
-          <div className="timer-time">{formatSeconds(displaySeconds)}</div>
+        <ProgressRing
+          size={230}
+          box="min(13.5rem, 76vw)"
+          stroke={10}
+          progress={progress}
+          role="timer"
+          resuming={justRestored}
+          label={`${phaseLabel(state.phase)}剩余 ${formatSeconds(displaySeconds)}`}
+        >
+          <div className="timer-time num">{formatSeconds(displaySeconds)}</div>
           <div className="timer-phase-label">{phaseLabel(state.phase)}</div>
           <div className="round-dots">
             {Array.from({ length: config.roundsBeforeLongBreak }).map((_, i) => (

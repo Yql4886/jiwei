@@ -1,0 +1,324 @@
+/* ============================================================
+   components.css — 状态层组件（骨架屏 / 空状态 / 错误态 / 提示条）
+   依据 docs/UI-方案-iOS风格.md §5、§6
+   ============================================================ */
+
+/* 读屏专用文本 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 骨架屏 ─────────────────────────────────────────────── */
+
+.sk-line,
+.sk-dot,
+.sk-card,
+.sk-ring,
+.sk-stat,
+.sk-heat-cell {
+  display: block;
+  background-color: var(--skeleton);
+  /* 微光扫过 */
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 40%,
+    var(--skeleton) 80%
+  );
+  background-size: 200% 100%;
+  animation: sk-sweep 1.4s linear infinite;
+}
+
+.sk-line {
+  border-radius: var(--radius-sm);
+}
+
+.sk-page,
+.sk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--row);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.sk-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 50%;
+}
+
+.sk-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-card {
+  height: 6rem;
+  border-radius: var(--radius-card);
+}
+
+.sk-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--sp-3);
+}
+
+.sk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sk-ring {
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.sk-heat {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.sk-heat-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+
+@keyframes sk-sweep {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+
+/* 动效降级时保持静止灰块（theme.css 已全局压到 0.01ms，这里再兜一层） */
+@media (prefers-reduced-motion: reduce) {
+  .sk-line,
+  .sk-dot,
+  .sk-card,
+  .sk-ring,
+  .sk-stat,
+  .sk-heat-cell {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* ── 空状态 / 错误态 ───────────────────────────────────── */
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.state-icon {
+  color: var(--gray-icon);
+  line-height: 0;
+}
+
+.state-icon-error {
+  color: var(--red-text);
+}
+
+.state-title {
+  font-size: var(--fs-title-2);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.state-desc {
+  font-size: var(--fs-subheadline);
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 24rem;
+}
+
+.state-hint {
+  font-size: var(--fs-footnote);
+  color: var(--text-faint);
+  max-width: 24rem;
+}
+
+.state-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 20rem;
+  margin-top: var(--sp-1);
+}
+
+/* ── 内联提示条 ─────────────────────────────────────────── */
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-subheadline);
+  line-height: 1.5;
+}
+
+.banner-warn,
+.banner-offline {
+  background: var(--warn-bg);
+  border-color: var(--orange-text);
+}
+
+.banner-warn .banner-icon,
+.banner-offline .banner-icon {
+  /* 必须是 --orange-text：--orange-fill 在橙底上只有 1.96 */
+  color: var(--orange-text);
+}
+
+.banner-danger {
+  background: var(--danger-bg);
+  border-color: var(--red-text);
+}
+
+.banner-danger .banner-icon {
+  color: var(--red-text);
+}
+
+.banner-icon {
+  flex: none;
+  line-height: 0;
+  margin-top: 0.125rem;
+}
+
+.banner-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.banner-title {
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.banner-text {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* ── 字段级校验 ─────────────────────────────────────────── */
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  color: var(--red-text);
+  font-size: var(--fs-footnote);
+  line-height: 1.4;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: var(--fs-footnote);
+  line-height: 1.4;
+}
+
+/* 提交进行中的副文案：「已暂存在本机 · 正在上传（已等 3 秒）」 */
+.submit-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-muted);
+  font-size: var(--fs-footnote);
+}
+
+/* ── 全局离线横幅 ───────────────────────────────────────── */
+
+.app-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--header-h) + env(safe-area-inset-top));
+  z-index: var(--z-banner);
+  width: calc(100% - 1.5rem);
+  max-width: 26rem;
+}
+
+/* ── Toast 容器（aria-live 区域） ───────────────────────── */
+
+.toast-region {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-toast);
+}
+
+.toast-region .toast {
+  pointer-events: auto;
+}
+
+/* ── 计时页圆环的尺寸与字号 ────────────────────────────────
+   环的视觉尺寸用 rem/vw，环内数字用容器查询单位：
+   字体放大到 200% 时数字仍会变大，但不会溢出圆环（宁降档不裁字）。 */
+.progress-ring {
+  container-type: size;
+}
+
+.timer-time {
+  font-size: min(4rem, 30cqw);
+  line-height: 1.1;
+  font-weight: var(--fw-bold);
+}
+
+/* ── 柱状图的 0 值基线（原来 0 也画 4% 柱，看起来像有数据） ── */
+
+.bar-zero {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+

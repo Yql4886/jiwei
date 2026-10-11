@@ -3,13 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="theme-color" content="#f2f2f7" />
     <meta name="description" content="积微 - 专注计时与习惯追踪" />
     <title>积微</title>
+    <script>
+      /* 首帧前应用主题：否则深色用户每次刷新都会先闪一帧浅色。
+         不联网、不依赖打包；与 useTheme 共用 jiwei.theme 这个键。
+         自动模式按本机时间 6:00–18:00 用浅色（不读系统深色偏好）。 */
+      (function () {
+        var mode = 'auto';
+        try {
+          mode = localStorage.getItem('jiwei.theme') || 'auto';
+        } catch (e) {
+          /* 隐私模式下读不到，按 auto 处理 */
+        }
+        var hour = new Date().getHours();
+        var theme =
+          mode === 'auto' ? (hour >= 6 && hour < 18 ? 'light' : 'dark') : mode;
+        if (theme !== 'light' && theme !== 'dark') theme = 'light';
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#1c1c1e' : '#f2f2f7');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

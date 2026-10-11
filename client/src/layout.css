@@ -4,7 +4,8 @@
 
 .app-shell {
   min-height: 100dvh;
-  max-width: 480px;
+  /* 宽屏内容列约束：绝不铺满，也绝不拉伸 */
+  max-width: var(--content-max);
   margin: 0 auto;
 }
 
@@ -14,38 +15,61 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  color: var(--text-2);
+  gap: var(--sp-3);
+  color: var(--text-muted);
 }
 
+/* 顶部导航栏：滚动前透明，滚动后由 .scrolled 加毛玻璃与分割线 */
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+  gap: var(--sp-3);
+  min-height: var(--header-h);
+  padding: var(--sp-2) var(--sp-4);
+  padding-top: calc(var(--sp-2) + env(safe-area-inset-top));
   background: var(--bg);
+  transition: background-color var(--dur-state) var(--ease-ios);
+}
+
+.app-header.scrolled {
+  background: rgba(242, 242, 247, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--border);
+}
+
+[data-theme='dark'] .app-header.scrolled {
+  background: rgba(28, 28, 30, 0.82);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header.scrolled {
+    background: var(--bg);
+  }
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 19px;
-  font-weight: 800;
+  gap: var(--sp-2);
+  font-size: var(--fs-title-3);
+  font-weight: var(--fw-bold);
   color: var(--text);
 }
 
+/* 底部留白随页签增高而变化，字体放大时不会压住内容 */
 .app-main {
-  padding: 4px 16px calc(110px + env(safe-area-inset-bottom));
+  padding: var(--sp-1) var(--sp-4) calc(var(--nav-gap) + env(safe-area-inset-bottom));
 }
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--sp-6);
 }
 
 .section {
@@ -841,16 +865,16 @@
   color: var(--text-2);
 }
 
-/* 跑步保存失败后的本机暂存卡片 */
+/* 跑步保存失败后的本机暂存卡片：失败态用「颜色 + 图标 + 文字」三重编码 */
 .draft-box {
-  margin: 16px 0;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px dashed #e05252;
-  background: rgba(224, 82, 82, 0.07);
+  margin: var(--sp-4) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--orange-text);
+  background: var(--warn-bg);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .draft-box strong {
@@ -941,18 +965,18 @@
 }
 
 .stage-tag.steady {
-  background: rgba(76, 155, 214, 0.16);
-  color: #3d81b5;
+  background: var(--sel-bg);
+  color: var(--link);
 }
 
 .stage-tag.hard {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--red-text);
 }
 
 .stage-tag.rest {
-  background: rgba(217, 133, 58, 0.16);
-  color: var(--warm);
+  background: var(--warn-bg);
+  color: var(--orange-text);
 }
 
 .stage-banner {
@@ -1346,8 +1370,8 @@
 }
 
 .dict-source.api {
-  background: rgba(76, 155, 214, 0.16);
-  color: #3d81b5;
+  background: var(--sel-bg);
+  color: var(--link);
 }
 
 .dict-meaning-cn {
@@ -1579,11 +1603,11 @@
 }
 
 .quiz-item.review.ok {
-  border-color: rgba(47, 158, 111, 0.4);
+  border-color: var(--correct-border);
 }
 
 .quiz-item.review.bad {
-  border-color: rgba(207, 90, 90, 0.4);
+  border-color: var(--wrong-border);
 }
 
 .quiz-item.review.skipped {
@@ -1629,10 +1653,12 @@
   gap: 9px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-solid);
+  /* 边框常驻 2px（未选时透明），避免选中瞬间行高跳动；
+     深色下浅色选中底与卡片差不足，2px 边框是必需的区分手段 */
+  border: 2px solid transparent;
+  background: var(--surface);
   text-align: left;
-  font-size: 13px;
+  font-size: var(--fs-footnote);
   line-height: 1.45;
   color: var(--text);
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -1643,18 +1669,18 @@
 }
 
 .quiz-option.chosen {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--blue-fill);
+  background: var(--sel-bg);
 }
 
 .quiz-option.right {
-  border-color: rgba(47, 158, 111, 0.55);
-  background: rgba(47, 158, 111, 0.12);
+  border-color: var(--correct-border);
+  background: var(--sel-bg);
 }
 
 .quiz-option.wrong {
-  border-color: rgba(207, 90, 90, 0.55);
-  background: var(--danger-soft);
+  border-color: var(--wrong-border);
+  background: var(--danger-bg);
 }
 
 .quiz-option-key {

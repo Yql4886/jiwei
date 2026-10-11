@@ -1,107 +1,283 @@
 /* ============================================================
-   theme.css - color system and design tokens
-   60-30-10 rule:
-   60% surfaces / backgrounds  -> bg, bg-deep
-   30% supporting surfaces     -> surface, border, text
-   10% accent actions          -> accent, warm, info, danger
+   theme.css — iOS 风格设计 token（积微）
+   ------------------------------------------------------------
+   依据：docs/UI-方案-iOS风格.md §2；变量值与对比度实测见该文档。
+   结构：
+     1) :root                浅色 token（唯一的取值来源）
+     2) [data-theme='dark']  深色 token
+     3) 旧名别名层            让 layout.css / glass.css 里既有类不改名就切到新色板
+                              （P2 迁移完成后可整体删除）
+     4) 基线元素样式
+     5) 动效降级 / rem 断点
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  /* 60% - backgrounds */
-  --bg: #f7f8f6;
-  --bg-deep: #eef1ec;
+  /* ── 底与容器 ─────────────────────────────────────────────── */
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e5e5ea;
+  --overlay: rgba(0, 0, 0, 0.4);
+  --press: rgba(0, 0, 0, 0.06);
 
-  /* 30% - supporting surfaces */
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-solid: #ffffff;
-  --surface-strong: #f2f5f1;
-  --text: #1f2a24;
-  --text-2: #66736c;
-  --text-3: #93a098;
-  --border: rgba(31, 42, 36, 0.1);
-  --border-strong: rgba(31, 42, 36, 0.16);
+  /* ── 文字三档（浅色下各自有允许的底，见方案 §2.2） ───────── */
+  --text: #000000;         /* 21.00 白 / 18.82 页底 / 16.73 surface-2 */
+  --text-muted: #6c6c70;   /*  5.23 / 4.69 / 4.16 —— 任意底 */
+  --text-faint: #8a8a8e;   /*  3.44 / 3.08 / 2.74 —— 仅白卡片 */
 
-  /* 10% - accent and status */
-  --accent: #2f8f5b;
-  --accent-strong: #237549;
-  --accent-soft: rgba(47, 143, 91, 0.12);
+  /* ── 边框 ─────────────────────────────────────────────────── */
+  --border: rgba(60, 60, 67, 0.29);
+  --border-strong: #6c6c70;
+  --gray-icon: #8e8e93;
+
+  /* ── 彩色：填充 / 图标层 ─────────────────────────────────── */
+  --blue-fill: #007aff;
+  --green-fill: #34c759;   /* 仅纯色进度条与图例块；不配白勾（2.22） */
+  --red-fill: #ff3b30;
+  --orange-fill: #ff9500;
+  --teal-fill: #5ac8fa;
+  --indigo-fill: #5856d6;
+
+  /* ── 状态陈述文字（深色版） ─────────────────────────────── */
+  --red-text: #b3261e;
+  --green-text: #1f7a3d;   /* 兼作打卡圆点填充：白勾 5.37 */
+  --orange-text: #a85400;
+
+  /* ── 内联文字按钮 ───────────────────────────────────────── */
+  --link: #0a5fcc;
+
+  /* ── 选中态 / 状态底色 ─────────────────────────────────── */
+  --sel-bg: rgba(0, 122, 255, 0.1);   /* → #e6f2ff */
+  --warn-bg: rgba(255, 149, 0, 0.14); /* → #fff0db，图标必须用 --orange-text */
+  --danger-bg: rgba(255, 59, 48, 0.12);
+  --info-soft: rgba(90, 200, 250, 0.18);
+  --correct-border: #1f7a3d;
+  --wrong-border: #b3261e;
+
+  /* ── 骨架屏 ─────────────────────────────────────────────── */
+  --skeleton: #e5e5ea;
+  --skeleton-shine: #f2f2f7;
+
+  /* ── 热力图 5 档 ───────────────────────────────────────── */
+  --heat-0: #e5e5ea;
+  --heat-1: #b5e4c8;
+  --heat-2: #7ccf9e;
+  --heat-3: #4cb774;
+  --heat-4: #1f7a3d;
+
+  /* ── 跑步轨迹三档（色 + 明度 + 线型 + 线宽） ───────────── */
+  --pace-fast: #b3261e;
+  --pace-steady: #636366;
+  --pace-slow: #1f7a3d;
+  --pace-none: #8e8e93;
+  --pace-slow-dash: 7 5;
+  --track-start: #1f7a3d;
+  --track-end: #b3261e;
+
+  /* ── 字体 ───────────────────────────────────────────────── */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-num: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  --fs-large-title: 2.125rem;
+  --fs-title-1: 1.75rem;
+  --fs-title-2: 1.375rem;
+  --fs-title-3: 1.25rem;
+  --fs-button: 1.25rem;      /* 与 --fw-button 绑定：蓝/红底白字达标的前提 */
+  --fs-headline: 1.0625rem;
+  --fs-body: 1.0625rem;
+  --fs-callout: 1rem;
+  --fs-subheadline: 0.9375rem;
+  --fs-footnote: 0.8125rem;
+  --fs-caption: 0.75rem;
+
+  --fw-regular: 400;
+  --fw-medium: 600;
+  --fw-bold: 700;
+  --fw-button: 700;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.27;
+  --lh-body: 1.29;
+
+  /* ── 间距（8pt 网格） ──────────────────────────────────── */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+
+  /* ── 圆角 ───────────────────────────────────────────────── */
+  --radius-card: 0.625rem;
+  --radius-btn: 0.75rem;
+  --radius-input: 0.625rem;
+  --radius-seg: 0.5625rem;
+  --radius-sheet: 1rem;
+  --radius-icon: 0.46875rem;
+  --radius-chip: 999px;
+  --radius-sm: 0.375rem;
+
+  /* ── 尺寸 ───────────────────────────────────────────────── */
+  --hit: 2.75rem;            /* 44 —— 任何可点元素的最小热区 */
+  --hit-gap-danger: 0.75rem;
+  --row: 2.75rem;
+  --row-dense: 2.5rem;
+  --tabbar-h: 3rem;
+  --nav-gap: 5.5rem;
+  --header-h: 3rem;          /* 由 ResizeObserver 实测覆盖，禁止硬编码 */
+  --content-max: 42.5rem;
+
+  /* ── 动效 ───────────────────────────────────────────────── */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-state: 200ms;
+  --dur-progress: 200ms;
+  --dur-page: 350ms;
+  --dur-sheet: 400ms;
+  --dur-press: 100ms;
+
+  /* ── 层级 ───────────────────────────────────────────────── */
+  --z-header: 40;
+  --z-tabbar: 50;
+  --z-sheet: 60;
+  --z-banner: 70;
+  --z-toast: 80;
+
+  /* ============================================================
+     旧名别名层（仅此一处；P2 迁移完成后整体删除）
+     旧 --accent 是绿色主色 → 语义等于新"主色" = --blue-fill
+     旧 --warm 是暖色       → 等于 --orange-fill / --orange-text
+     ============================================================ */
+  --bg-deep: var(--surface-2);
+  --surface-solid: var(--surface);
+  --surface-strong: var(--surface-2);
+  --text-2: var(--text-muted);
+  --text-3: var(--text-faint);
+
+  --accent: var(--blue-fill);
+  --accent-strong: var(--link);
+  --accent-soft: var(--sel-bg);
   --on-accent: #ffffff;
-  --warm: #e98a6a;
-  --warm-soft: rgba(233, 138, 106, 0.14);
-  --info: #4f8da0;
-  --info-soft: rgba(79, 141, 160, 0.12);
-  --danger: #d95555;
-  --danger-soft: rgba(217, 85, 85, 0.12);
 
-  /* shared tokens */
-  --shadow: 0 10px 30px rgba(31, 42, 36, 0.08);
-  --shadow-soft: 0 4px 14px rgba(31, 42, 36, 0.06);
-  --glass-blur: 16px;
-  --radius: 8px;
-  --radius-sm: 6px;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --warm: var(--orange-text);
+  --warm-soft: var(--warn-bg);
+  --info: var(--link);
+  --danger: var(--red-text);
+  --danger-soft: var(--danger-bg);
+
+  /* iOS 观感：层级靠面亮度差与边框，阴影只留给浮层 */
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-soft: none;
+  --glass-blur: 20px;
+
+  --radius: var(--radius-card);
 }
 
+/* ============================================================
+   深色：页底上移一档避开大面积纯黑；三档灰都不受底限制（与浅色相反）
+   ============================================================ */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* 60% - backgrounds */
-  --bg: #12151a;
-  --bg-deep: #0d0f13;
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface-2: #3a3a3c;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --press: rgba(255, 255, 255, 0.08);
 
-  /* 30% - supporting surfaces */
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-solid: #1a1e24;
-  --surface-strong: #22272e;
-  --text: #e8edea;
-  --text-2: #9aa7a1;
-  --text-3: #6e7a74;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #ffffff;         /* 17.01 页底 / 13.94 卡片 */
+  --text-muted: #9f9fa5;   /*  6.46 / 5.29 */
+  --text-faint: #8e8e93;   /*  5.22 / 4.27 */
 
-  /* 10% - accent and status */
-  --accent: #5fd08c;
-  --accent-strong: #7fe0a4;
-  --accent-soft: rgba(95, 208, 140, 0.14);
-  --on-accent: #10241a;
-  --warm: #ff9a76;
-  --warm-soft: rgba(255, 154, 118, 0.14);
-  --info: #7fb8cc;
-  --info-soft: rgba(127, 184, 204, 0.14);
-  --danger: #ff7a70;
-  --danger-soft: rgba(255, 122, 112, 0.14);
+  --border: rgba(84, 84, 88, 0.65);
+  --border-strong: #7c7c80;  /* #48484A 只有 1.53，不可用 */
+  --gray-icon: #8e8e93;
 
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --blue-fill: #0a84ff;
+  --green-fill: #30d158;
+  --red-fill: #ff453a;
+  --orange-fill: #ff9f0a;
+  --teal-fill: #64d2ff;
+  --indigo-fill: #5e5ce6;
+
+  --red-text: #ff6961;     /* 卡片上 4.94 —— 深色下彩色文字必须换更亮一档 */
+  --green-text: #30d158;
+  --orange-text: #ff9f0a;
+  --link: #4da2ff;         /* 卡片上 5.26（#0A84FF 在卡片上只有 3.82） */
+
+  --sel-bg: rgba(10, 132, 255, 0.18);
+  --warn-bg: rgba(255, 159, 10, 0.18);
+  --danger-bg: rgba(255, 69, 58, 0.18);
+  --info-soft: rgba(100, 210, 255, 0.18);
+  --correct-border: #30d158;
+  --wrong-border: #ff6961;
+
+  --skeleton: #3a3a3c;
+  --skeleton-shine: #48484a;
+
+  --heat-0: #3a3a3c;
+  --heat-1: #234b33;
+  --heat-2: #2f6b45;
+  --heat-3: #45a068;
+  --heat-4: #63d68c;
+
+  --pace-fast: #ff453a;
+  --pace-steady: #aeaeb2;
+  --pace-slow: #30d158;
+  --pace-none: #8e8e93;
+  --track-start: #30d158;
+  --track-end: #ff453a;
+
+  --on-accent: #ffffff;    /* 白字/#0A84FF = 3.65，配 --fs-button/700 达标 */
+  --shadow: 0 0 0 1px var(--border-strong), 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-* {
+/* ============================================================
+   基线
+   ============================================================ */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
+  font-size: 100%; /* 不写死 px，否则用户放大字体失效 */
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   letter-spacing: 0;
   color: var(--text);
   background: var(--bg);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  /* 刘海屏横屏时左右安全区 */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  transition: background-color var(--dur-state) var(--ease-ios),
+    color var(--dur-state) var(--ease-ios);
+}
+
+/* 所有会跳动的数字都套这个类：倒计时、配速、距离、得分、题号统计 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   letter-spacing: 0;
 }
@@ -114,13 +290,13 @@ button {
   padding: 0;
 }
 
+/* 禁用态不再用透明度（深色下会与背景糊在一起，对比度不可控） */
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
 }
 
 a {
-  color: var(--accent-strong);
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -131,50 +307,120 @@ p {
   margin: 0;
 }
 
-h1,
-h2,
+h1 {
+  font-size: var(--fs-large-title);
+  line-height: var(--lh-tight);
+  font-weight: var(--fw-bold);
+}
+
+h2 {
+  font-size: var(--fs-title-2);
+  line-height: var(--lh-snug);
+  font-weight: var(--fw-medium);
+}
+
 h3 {
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: var(--fs-title-3);
+  line-height: var(--lh-snug);
+  font-weight: var(--fw-medium);
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--sel-bg);
   color: var(--text);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--blue-fill);
   outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 input,
-select {
+select,
+textarea {
   color: var(--text);
 }
 
-input::placeholder {
-  color: var(--text-3);
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
 }
 
-/* Sprout illustration uses accent tokens */
+/* ============================================================
+   Sprout 插画（沿用变量，颜色自动跟随主题）
+   ============================================================ */
 .sprout-pot {
-  fill: var(--surface-strong);
+  fill: var(--surface-2);
   stroke: var(--border-strong);
   stroke-width: 2;
 }
 
 .sprout-stem {
-  stroke: var(--accent);
+  stroke: var(--green-text);
 }
 
 .sprout-leaf {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
+  fill: var(--sel-bg);
+  stroke: var(--green-text);
   stroke-width: 2;
 }
 
 .sprout-bloom {
-  fill: var(--warm);
+  fill: var(--orange-fill);
 }
 
+/* ============================================================
+   动效降级：全部关闭（不是缩短）
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   rem 断点：字体放大 = 视口在 rem 尺度变窄 → 自动换布局
+   ============================================================ */
+
+/* ≈390px 或字体 150% */
+@media (max-width: 26rem) {
+  :root {
+    --sp-4: 0.75rem;
+    --sp-6: 1rem;
+    --nav-gap: 6.5rem;
+    --fs-large-title: 1.75rem;
+    --fs-title-2: 1.25rem;
+  }
+}
+
+/* ≈320px 或字体 200% */
+@media (max-width: 21rem) {
+  :root {
+    --sp-5: 0.875rem;
+    --sp-6: 0.875rem;
+    --nav-gap: 7.5rem;
+    --fs-large-title: 1.5rem;
+    --fs-title-1: 1.375rem;
+    --row: 3.25rem;
+  }
+}
+
+/* 宽屏：内容列约束，绝不拉伸 */
+@media (min-width: 48rem) {
+  :root {
+    --content-max: 42.5rem;
+  }
+}
+
+/* 横屏矮屏：优先让主数字与主按钮同屏 */
+@media (orientation: landscape) and (max-height: 30rem) {
+  :root {
+    --nav-gap: 4rem;
+  }
+}

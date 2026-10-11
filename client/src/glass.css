@@ -2,13 +2,30 @@
    glass.css - shared glassmorphism components
    ============================================================ */
 
+/* 卡片用不透明面 + 边框表达层级。
+   毛玻璃只允许出现在顶部导航栏 / TabBar / Sheet 三处（.glass），
+   内容卡片用半透明会吃掉户外强光下的对比度。 */
 .glass-card {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-card);
+}
+
+/* 只给浮层用的毛玻璃（附带不支持时的降级） */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+[data-theme='dark'] .glass {
+  background: rgba(44, 44, 46, 0.72);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--surface);
+  }
 }
 
 /* Buttons */
@@ -16,13 +33,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius);
-  font-weight: 600;
-  font-size: 15px;
-  transition: transform 0.12s ease, opacity 0.2s ease, background-color 0.2s ease;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-headline);
+  font-weight: var(--fw-medium);
+  transition: transform var(--dur-press) ease-out,
+    background-color var(--dur-state) var(--ease-ios);
   white-space: nowrap;
 }
 
@@ -30,28 +48,31 @@
   transform: scale(0.97);
 }
 
+/* 主按钮/破坏性按钮的「蓝底白字」只有落在大字档（>=18.66px 且 >=700）才达标：
+   白字/#007AFF = 4.02、白字/#FF3B30 = 3.55，均 >= 3（大字门槛）。
+   改这两个字号/字重之前请先读 docs/UI-方案-iOS风格.md §2.2。 */
 .btn-primary {
-  background: var(--accent);
+  background: var(--blue-fill);
   color: var(--on-accent);
-  box-shadow: 0 6px 16px var(--accent-soft);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-button);
 }
 
+/* 次级按钮不用彩色文字（彩色文字只允许出现在状态陈述与文字链接上） */
 .btn-secondary {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--sel-bg);
+  color: var(--text);
 }
 
 .btn-ghost {
   background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   color: var(--text);
 }
 
 .btn-danger {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--red-text);
 }
 
 .btn-block {
@@ -59,20 +80,32 @@
 }
 
 .btn-small {
-  height: 36px;
-  padding: 0 13px;
-  font-size: 14px;
+  position: relative;
+  min-height: 2.25rem;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-subheadline);
   border-radius: var(--radius-sm);
 }
 
+/* 视觉可小，热区必须 44×44 */
+.btn-small::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--hit);
+  transform: translateY(-50%);
+}
+
 .btn-large {
-  height: 52px;
-  min-width: 128px;
-  border-radius: 28px;
+  min-height: 3.25rem;
+  padding: 0 var(--sp-6);
+  border-radius: var(--radius-btn);
 }
 
 .btn-icon {
-  width: 44px;
+  width: var(--hit);
   padding: 0;
   border-radius: 50%;
 }
@@ -81,111 +114,119 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--hit);
+  height: var(--hit);
+  flex: none;
   border-radius: 50%;
-  color: var(--text-2);
+  color: var(--text-muted);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--border);
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color var(--dur-state) var(--ease-ios),
+    background-color var(--dur-state) var(--ease-ios);
 }
 
 .icon-button.danger {
-  color: var(--danger);
-  background: var(--danger-soft);
+  color: var(--red-text);
+  background: var(--danger-bg);
 }
 
 /* Chips and segmented controls */
 .chip {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 17px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
+  min-height: var(--hit);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-footnote);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
 }
 
 .chip.active {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: var(--sel-bg);
   border-color: transparent;
 }
 
 .segmented {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--border);
+  flex-wrap: wrap; /* 320px 或字体 200% 时换行，不压缩到看不清 */
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--radius-seg);
+  background: var(--surface-2);
 }
 
 .segmented button {
-  flex: 1;
-  height: 36px;
+  flex: 1 1 auto;
+  min-width: 4rem;
+  min-height: var(--hit);
   border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-2);
+  font-size: var(--fs-subheadline);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  gap: var(--sp-1);
+  transition: background-color var(--dur-state) var(--ease-ios),
+    color var(--dur-state) var(--ease-ios);
 }
 
 .segmented button.active {
-  background: var(--surface-solid);
+  background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow);
 }
 
 /* Form controls */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin-bottom: 16px;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
 }
 
 .field > span {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
+  font-size: var(--fs-footnote);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
 }
 
 .input {
   width: 100%;
-  height: 44px;
-  padding: 0 13px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-solid);
+  min-height: var(--hit);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--text);
+  /* 16px：低于此值 iOS Safari 在聚焦时会放大整个页面 */
+  font-size: var(--fs-callout);
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--dur-state) var(--ease-ios),
+    box-shadow var(--dur-state) var(--ease-ios);
 }
 
 .input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--blue-fill);
+  box-shadow: 0 0 0 3px var(--sel-bg);
+}
+
+/* 字段级校验失败：定位到字段 + 规则原文（文案由页面给） */
+.field.bad .input,
+.input[aria-invalid='true'] {
+  border-color: var(--red-fill);
 }
 
 .select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%),
-    linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
-  background-position: calc(100% - 16px) 18px, calc(100% - 11px) 18px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gray-icon) 50%),
+    linear-gradient(135deg, var(--gray-icon) 50%, transparent 50%);
+  background-position: calc(100% - 16px) center, calc(100% - 11px) center;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
+  padding-right: var(--sp-8);
 }
 
 .switch {
@@ -248,12 +289,17 @@
 }
 
 .progress-ring-track {
-  stroke: var(--surface-strong);
+  stroke: var(--surface-2);
 }
 
 .progress-ring-value {
-  stroke: var(--accent);
-  transition: stroke-dashoffset 0.4s ease;
+  stroke: var(--blue-fill);
+  transition: stroke-dashoffset var(--dur-progress) var(--ease-ios);
+}
+
+/* 刷新恢复计时的那一帧禁用过渡，否则会看到环从 0% 转过去（数字跳变） */
+.progress-ring.resuming .progress-ring-value {
+  transition: none;
 }
 
 .progress-ring-content {
@@ -269,36 +315,58 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 1.75rem;
+  height: 1.75rem;
   flex: none;
   border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  color: var(--surface-solid);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  border: 2px solid var(--gray-icon);
+  color: #ffffff;
+  transition: background-color var(--dur-state) var(--ease-ios),
+    border-color var(--dur-state) var(--ease-ios);
 }
 
+/* 已打卡 = 深绿填充 + 白勾（白勾 5.37）。
+   绝不能用 --green-fill 配白勾：实测 2.22，勾看不清。 */
 .check-circle.checked {
-  background: var(--accent);
-  border-color: var(--accent);
-  transform: scale(1.04);
+  background: var(--green-text);
+  border-color: var(--green-text);
+}
+
+/* 打卡按钮：视觉 1.75rem，热区 2.75rem */
+.check-btn {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--hit);
+  flex: none;
+  border-radius: 50%;
+  background: none;
 }
 
 /* Stepper */
 .stepper {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--sp-3);
 }
 
 .stepper button {
-  width: 38px;
-  height: 38px;
+  position: relative;
+  width: 2.375rem;
+  height: 2.375rem;
   border-radius: 50%;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  font-size: var(--fs-title-3);
+  font-weight: var(--fw-bold);
+  color: var(--link);
+  background: var(--sel-bg);
+}
+
+/* 热区补到 44（视觉 38） */
+.stepper button::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
 }
 
 .stepper strong {
@@ -314,28 +382,28 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(13, 15, 19, 0.45);
+  background: var(--overlay);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
 .sheet {
   width: 100%;
-  max-width: 520px;
+  max-width: 32.5rem;
   max-height: 88dvh;
   overflow-y: auto;
-  padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 16px 16px 0 0;
-  background: var(--surface-solid);
+  padding: var(--sp-2) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.16);
-  animation: sheet-up 0.22s ease;
+  box-shadow: var(--shadow);
+  animation: sheet-up var(--dur-sheet) var(--ease-ios);
 }
 
 .sheet-handle {
-  width: 40px;
-  height: 4px;
-  margin: 4px auto 12px;
+  width: 2.25rem;
+  height: 0.3125rem;
+  margin: var(--sp-1) auto var(--sp-3);
   border-radius: 2px;
   background: var(--border-strong);
 }
@@ -344,11 +412,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
 
 .sheet-header h2 {
-  font-size: 18px;
+  font-size: var(--fs-title-3);
 }
 
 @keyframes sheet-up {
@@ -366,58 +435,115 @@
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: max(var(--sp-2), env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 50;
-  width: calc(100% - 24px);
-  max-width: 456px;
+  z-index: var(--z-tabbar);
+  width: calc(100% - 1.5rem);
+  max-width: 26rem;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 7px;
-  border-radius: 18px;
-  background: var(--surface);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  padding: var(--sp-1);
+  border-radius: var(--radius-card);
+  background: var(--surface); /* 不透明兜底；.glass 提供毛玻璃 */
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
 
+/* 高度用 min-height：字体放大后页签要能长高，不能写死 49pt */
 .nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding: 6px 0 4px;
-  border-radius: 12px;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  transition: color 0.2s ease, background-color 0.2s ease;
+  min-height: var(--hit);
+  padding: var(--sp-1) 0;
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  transition: color var(--dur-state) var(--ease-ios),
+    background-color var(--dur-state) var(--ease-ios);
 }
 
 .nav-item.active {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
+  color: var(--blue-fill);
+  background: var(--sel-bg);
+}
+
+.nav-item[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+/* 角标：数字用 .num，红底白字 */
+.nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 22%;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-chip);
+  background: var(--red-fill);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.125rem;
+  text-align: center;
 }
 
 /* Toast and reminder banner */
+/* Toast：四变体 + 队列（≤3）+ aria-live 由 useToast 提供 */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(92px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 80;
-  max-width: 86vw;
-  padding: 11px 18px;
-  border-radius: 24px;
-  background: var(--surface-solid);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: max-content;
+  max-width: min(26rem, 86vw);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  animation: toast-in 0.2s ease;
+  font-size: var(--fs-subheadline);
+  font-weight: var(--fw-medium);
+  animation: toast-in var(--dur-state) var(--ease-ios);
+}
+
+/* 左侧 3px 色条表达语义，不用整块彩色底 */
+.toast-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--text-muted);
+  flex: none;
+}
+
+.toast-ok .toast-bar {
+  background: var(--green-text);
+}
+
+.toast-warn .toast-bar {
+  background: var(--orange-text);
+}
+
+.toast-bad .toast-bar {
+  background: var(--red-text);
+}
+
+.toast-act {
+  border-color: var(--border-strong);
+}
+
+.toast-msg {
+  flex: 1;
+  min-width: 0;
 }
 
 @keyframes toast-in {
@@ -493,18 +619,35 @@
   }
 }
 
+/* 按钮/内联的小菊花（CSS 画，不引图片） */
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+/* 状态陈述文字：颜色 + 图标 + 文字三重编码（图标由组件给） */
 .error-text {
-  color: var(--danger);
-  font-size: 13px;
+  color: var(--red-text);
+  font-size: var(--fs-footnote);
 }
 
 .success-text {
-  color: var(--accent-strong);
-  font-size: 13px;
+  color: var(--green-text);
+  font-size: var(--fs-footnote);
+}
+
+.warn-text {
+  color: var(--orange-text);
+  font-size: var(--fs-footnote);
 }
 
 .muted {
-  color: var(--text-2);
-  font-size: 14px;
+  color: var(--text-muted);
+  font-size: var(--fs-subheadline);
 }
 

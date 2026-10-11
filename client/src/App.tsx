@@ -1,13 +1,20 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { Bell, Settings } from 'lucide-react';
+import { Bell, Settings, X } from 'lucide-react';
 import BottomNav from './components/BottomNav';
 import ErrorBoundary from './components/ErrorBoundary';
+import InlineBanner from './components/InlineBanner';
+import { SkeletonPage } from './components/Skeleton';
 import Sprout from './components/Sprout';
 import { HabitsProvider, useHabits } from './hooks/useHabits';
 import { ProfileProvider } from './hooks/useProfile';
 import { ThemeProvider } from './hooks/useTheme';
-import { ToastProvider, useToast } from './hooks/useToast';
+import {
+  ToastProvider,
+  useToast,
+  type ToastItem,
+  type ToastVariant,
+} from './hooks/useToast';
 import TodayPage from './pages/TodayPage';
 import { localDateString } from './lib/date';
 import { beep, vibrate } from './lib/sound';
@@ -109,10 +116,112 @@ function ReminderBanner() {
   );
 }
 
+/** 顶部导航栏滚动后才出现毛玻璃与分割线（iOS 观感） */
+function useScrolledHeader(): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return scrolled;
+}
+
+/** 全局离线提示：说清哪些能用、哪些不能。提醒只是页面内提示，不是系统通知 */
+function OfflineBanner() {
+  const [online, setOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const goOnline = () => setOnline(true);
+    const goOffline = () => {
+      setOnline(false);
+      setDismissed(false);
+    };
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
+  if (online || dismissed) return null;
+  return (
+    <div className="app-banner">
+      <InlineBanner variant="offline" onDismiss={() => setDismissed(true)}>
+        <strong>当前处于离线状态。</strong>
+        打卡可以继续：会先记在本机，恢复网络后自动上传。跑步轨迹、模考交卷需要联网，离线时无法保存。
+      </InlineBanner>
+    </div>
+  );
+}
+
+const TOAST_VARIANT_CLASS: Record<ToastVariant, string> = {
+  info: '',
+  success: 'toast-ok',
+  warning: 'toast-warn',
+  danger: 'toast-bad',
+};
+
+/** Toast 容器：一个 aria-live 区域 + 只展示队首 + 可选动作 */
+function ToastRegion({
+  toasts,
+  onDismiss,
+}: {
+  toasts: ToastItem[];
+  onDismiss: (id: number) => void;
+}) {
+  const head = toasts[0];
+  const hasDanger = toasts.some((item) => item.variant === 'danger');
+  return (
+    <div
+      className="toast-region"
+      role="status"
+      aria-live={hasDanger ? 'assertive' : 'polite'}
+    >
+      {head && (
+        <div
+          className={`toast ${TOAST_VARIANT_CLASS[head.variant]}${
+            head.action ? ' toast-act' : ''
+          }`}
+        >
+          <span className="toast-bar" aria-hidden="true" />
+          <span className="toast-msg">{head.message}</span>
+          {head.action && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => {
+                head.action?.onClick();
+                onDismiss(head.id);
+              }}
+            >
+              {head.action.label}
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => onDismiss(head.id)}
+            aria-label="关闭提示"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Shell() {
   const { loading } = useHabits();
-  const { toast } = useToast();
+  const { toasts, dismissToast } = useToast();
   const location = useLocation();
+  const scrolled = useScrolledHeader();
 
   if (loading) {
     return (
@@ -125,7 +234,7 @@ function Shell() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
+      <header className={`app-header${scrolled ? ' scrolled' : ''}`}>
         <Link to="/" className="brand">
           <Sprout stage={2} size={34} />
           <span>积微</span>
@@ -137,13 +246,7 @@ function Shell() {
       <main className="app-main">
         {/* key 绑定路由：页面崩了以后只要切到别的页签就自动恢复，不用刷新整站 */}
         <ErrorBoundary key={location.pathname} title="这个页面没能正常显示">
-          <Suspense
-            fallback={
-              <div className="app-loading">
-                <Sprout stage={1} size={64} />
-              </div>
-            }
-          >
+          <Suspense fallback={<SkeletonPage cards={1} />}>
             <Routes>
               <Route path="/" element={<TodayPage />} />
               <Route path="/run" element={<RunPage />} />
@@ -172,7 +275,8 @@ function Shell() {
       </main>
       <BottomNav />
       <ReminderBanner />
-      {toast && <div className="toast">{toast}</div>}
+      <OfflineBanner />
+      <ToastRegion toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }
