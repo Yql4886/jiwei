@@ -1,10 +1,15 @@
 node_modules/
 dist/
 .env
+# 构建变量里可能有 CDN 主机名/鉴权串：允许模板，其余一律不入库
+.env.*
+!.env.example
 *.log
 .logs/
 .DS_Store
 coverage/
+__pycache__/
+*.pyc
 client/dist/
 server/dist/
 mobile/android/.gradle/
@@ -17,3 +22,28 @@ mobile/dist/
 server/data/
 .backup/
 docs/ui-spec/preview.out.html
+dist-bundles/
+
+# ── 本地素材与工作产物（大文件 / 第三方版权 / 中间稿，一律不入库）──
+# 雅思真题音频与 PDF 原件约 1.4 GB，版权归原权利人，绝不随仓库分发
+英语雅思听力/
+# 方案与测试报告（Word 产物）
+微积执行方案/
+*.docx
+# 品牌设计源文件（3D 图 / 视频）
+微积设计界面/
+.idea/
+
+# ── Android 构建产物与 Gradle 缓存（约 280 MB，由 cap sync / assembleDebug 生成）──
+client/android/app/build/
+client/android/build/
+client/android/.gradle/
+client/android/local.properties
+client/android/capacitor-cordova-android-plugins/
+client/android/app/src/main/assets/public/
+
+# ── 雅思真题扫描页：版权素材，且占 48 MB ──
+# 只保留 paper.json 元数据（题库构建与测试依赖它）；页面图用
+#   scripts/prepare-ielts-papers.py
+# 从本地 PDF 重新生成，不随仓库分发。
+client/public/ielts-papers/**/*.jpg
