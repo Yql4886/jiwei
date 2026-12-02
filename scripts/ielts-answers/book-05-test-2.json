@@ -1,0 +1,156 @@
+{
+  "id": "book-05-test-2",
+  "book": 5,
+  "test": 2,
+  "note": "剑桥雅思 5 Test 2 听力答案，依据 PDF 第 155 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "passport photos",
+      "passport photographs",
+      "photos",
+      "photographs"
+    ],
+    "2": [
+      "bank statement",
+      "a bank statement"
+    ],
+    "3": [
+      "125",
+      "125 per year"
+    ],
+    "4": [
+      "8"
+    ],
+    "5": [
+      "1.50",
+      "£1.50",
+      "1.5"
+    ],
+    "6": [
+      "48"
+    ],
+    "7": [
+      "local papers",
+      "local newspapers"
+    ],
+    "8": [
+      "card",
+      "cards",
+      "a card"
+    ],
+    "9": [
+      "grantingham"
+    ],
+    "10": [
+      "friday"
+    ],
+    "11": [
+      "C"
+    ],
+    "12": [
+      "C"
+    ],
+    "13": [
+      "A"
+    ],
+    "14": [
+      "C"
+    ],
+    "15": [
+      "A"
+    ],
+    "16": [
+      "£75,000",
+      "75000",
+      "75,000"
+    ],
+    "17": [
+      "computers"
+    ],
+    "18": [
+      "C"
+    ],
+    "19": [
+      "E"
+    ],
+    "20": [
+      "F"
+    ],
+    "21": [
+      "home",
+      "student's home"
+    ],
+    "22": [
+      "dinner",
+      "have dinner",
+      "come to dinner",
+      "go to dinner"
+    ],
+    "23": [
+      "technical"
+    ],
+    "24": [
+      "slang"
+    ],
+    "25": [
+      "cooperating",
+      "cooperation"
+    ],
+    "26": [
+      "persuading"
+    ],
+    "27": [
+      "editing"
+    ],
+    "28": [
+      "complete"
+    ],
+    "29": [
+      "experiment"
+    ],
+    "30": [
+      "long"
+    ],
+    "31": [
+      "58"
+    ],
+    "32": [
+      "desert"
+    ],
+    "33": [
+      "science"
+    ],
+    "34": [
+      "hospital",
+      "small hospital"
+    ],
+    "35": [
+      "ship"
+    ],
+    "36": [
+      "platforms"
+    ],
+    "37": [
+      "3,500",
+      "3500"
+    ],
+    "38": [
+      "currents",
+      "ocean currents"
+    ],
+    "39": [
+      "pollution",
+      "the pollution"
+    ],
+    "40": [
+      "young"
+    ]
+  },
+  "eitherOrder": [
+    [
+      18,
+      19,
+      20
+    ]
+  ]
+}

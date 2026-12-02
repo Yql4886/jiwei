@@ -1,0 +1,161 @@
+{
+  "id": "book-05-test-1",
+  "book": 5,
+  "test": 1,
+  "note": "剑桥雅思 5 Test 1 听力答案，依据 PDF 第 153 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "by minibus",
+      "a minibus",
+      "minibus"
+    ],
+    "2": [
+      "15",
+      "15 people"
+    ],
+    "3": [
+      "april 18th",
+      "april the 18th",
+      "18th april",
+      "april 18",
+      "18 april"
+    ],
+    "4": [
+      "pallisades"
+    ],
+    "5": [
+      "B"
+    ],
+    "6": [
+      "D"
+    ],
+    "7": [
+      "280"
+    ],
+    "8": [
+      "14"
+    ],
+    "9": [
+      "20%",
+      "20"
+    ],
+    "10": [
+      "39745T",
+      "39745 t"
+    ],
+    "11": [
+      "move around",
+      "move about"
+    ],
+    "12": [
+      "brakes"
+    ],
+    "13": [
+      "fingers"
+    ],
+    "14": [
+      "satisfactory"
+    ],
+    "15": [
+      "put it together",
+      "put together"
+    ],
+    "16": [
+      "too wide"
+    ],
+    "17": [
+      "dangerous"
+    ],
+    "18": [
+      "wheels"
+    ],
+    "19": [
+      "the best",
+      "best",
+      "the best buy",
+      "best buy",
+      "safe"
+    ],
+    "20": [
+      "sharp"
+    ],
+    "21": [
+      "B"
+    ],
+    "22": [
+      "A"
+    ],
+    "23": [
+      "C"
+    ],
+    "24": [
+      "B"
+    ],
+    "25": [
+      "D"
+    ],
+    "26": [
+      "full-time",
+      "full time"
+    ],
+    "27": [
+      "a term",
+      "one term"
+    ],
+    "28": [
+      "intensive"
+    ],
+    "29": [
+      "two modules",
+      "for two terms",
+      "two terms"
+    ],
+    "30": [
+      "a topic",
+      "one topic"
+    ],
+    "31": [
+      "politics"
+    ],
+    "32": [
+      "learn"
+    ],
+    "33": [
+      "children's education",
+      "their children's education"
+    ],
+    "34": [
+      "a car",
+      "car"
+    ],
+    "35": [
+      "nursing care"
+    ],
+    "36": [
+      "crisis"
+    ],
+    "37": [
+      "early twenties"
+    ],
+    "38": [
+      "confidence"
+    ],
+    "39": [
+      "money management"
+    ],
+    "40": [
+      "low-risk investments",
+      "low risk investments"
+    ]
+  },
+  "eitherOrder": [
+    [
+      5,
+      6
+    ],
+    [
+      24,
+      25
+    ]
+  ]
+}

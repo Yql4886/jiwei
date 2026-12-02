@@ -1,0 +1,138 @@
+{
+  "id": "book-09-test-2",
+  "book": 9,
+  "test": 2,
+  "note": "剑桥雅思 9 Test 2 听力答案，依据 PDF 第 149 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "bhatt"
+    ],
+    "2": [
+      "31 march",
+      "march 31"
+    ],
+    "3": [
+      "nursing"
+    ],
+    "4": [
+      "2"
+    ],
+    "5": [
+      "meat"
+    ],
+    "6": [
+      "bedsit"
+    ],
+    "7": [
+      "theatre",
+      "theater"
+    ],
+    "8": [
+      "mature",
+      "older"
+    ],
+    "9": [
+      "town"
+    ],
+    "10": [
+      "shared"
+    ],
+    "11": [
+      "trees"
+    ],
+    "12": [
+      "friday",
+      "sunday"
+    ],
+    "13": [
+      "farm"
+    ],
+    "14": [
+      "C"
+    ],
+    "15": [
+      "B"
+    ],
+    "16": [
+      "A"
+    ],
+    "17": [
+      "A"
+    ],
+    "18": [
+      "I"
+    ],
+    "19": [
+      "F"
+    ],
+    "20": [
+      "E"
+    ],
+    "21": [
+      "C"
+    ],
+    "22": [
+      "B"
+    ],
+    "23": [
+      "B"
+    ],
+    "24": [
+      "C"
+    ],
+    "25": [
+      "reading"
+    ],
+    "26": [
+      "cd"
+    ],
+    "27": [
+      "workbooks"
+    ],
+    "28": [
+      "timetable",
+      "schedule"
+    ],
+    "29": [
+      "alarm"
+    ],
+    "30": [
+      "email",
+      "emails"
+    ],
+    "31": [
+      "central"
+    ],
+    "32": [
+      "conversation",
+      "conversations"
+    ],
+    "33": [
+      "effectively"
+    ],
+    "34": [
+      "risk",
+      "risks"
+    ],
+    "35": [
+      "levels"
+    ],
+    "36": [
+      "description",
+      "descriptions"
+    ],
+    "37": [
+      "technical"
+    ],
+    "38": [
+      "change"
+    ],
+    "39": [
+      "responsibility"
+    ],
+    "40": [
+      "flexible"
+    ]
+  },
+  "eitherOrder": []
+}

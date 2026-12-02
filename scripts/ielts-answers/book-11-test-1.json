@@ -1,0 +1,141 @@
+{
+  "id": "book-11-test-1",
+  "book": 11,
+  "test": 1,
+  "note": "剑桥雅思 11 Test 1 听力答案，依据 PDF 第 122 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "charlton"
+    ],
+    "2": [
+      "£115",
+      "115",
+      "a hundred and fifteen",
+      "one hundred and fifteen"
+    ],
+    "3": [
+      "cash"
+    ],
+    "4": [
+      "parking"
+    ],
+    "5": [
+      "music"
+    ],
+    "6": [
+      "entry"
+    ],
+    "7": [
+      "stage"
+    ],
+    "8": [
+      "code"
+    ],
+    "9": [
+      "floor",
+      "floors"
+    ],
+    "10": [
+      "decoration",
+      "decorations"
+    ],
+    "11": [
+      "animal",
+      "animals"
+    ],
+    "12": [
+      "tool",
+      "tools"
+    ],
+    "13": [
+      "shoes"
+    ],
+    "14": [
+      "dog",
+      "dogs"
+    ],
+    "15": [
+      "F"
+    ],
+    "16": [
+      "G"
+    ],
+    "17": [
+      "D"
+    ],
+    "18": [
+      "H"
+    ],
+    "19": [
+      "C"
+    ],
+    "20": [
+      "A"
+    ],
+    "21": [
+      "C"
+    ],
+    "22": [
+      "B"
+    ],
+    "23": [
+      "B"
+    ],
+    "24": [
+      "C"
+    ],
+    "25": [
+      "A"
+    ],
+    "26": [
+      "B"
+    ],
+    "27": [
+      "C"
+    ],
+    "28": [
+      "A"
+    ],
+    "29": [
+      "B"
+    ],
+    "30": [
+      "A"
+    ],
+    "31": [
+      "conservation"
+    ],
+    "32": [
+      "food",
+      "foods"
+    ],
+    "33": [
+      "surface"
+    ],
+    "34": [
+      "oxygen",
+      "o2"
+    ],
+    "35": [
+      "mammals"
+    ],
+    "36": [
+      "ice"
+    ],
+    "37": [
+      "decline",
+      "declining",
+      "decrease"
+    ],
+    "38": [
+      "map"
+    ],
+    "39": [
+      "migration"
+    ],
+    "40": [
+      "consumption"
+    ]
+  },
+  "eitherOrder": []
+}

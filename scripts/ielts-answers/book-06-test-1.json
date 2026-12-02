@@ -1,0 +1,157 @@
+{
+  "id": "book-06-test-1",
+  "book": 6,
+  "test": 1,
+  "note": "剑桥雅思 6 Test 1 听力答案，依据 PDF 第 {152} 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "keep-fit",
+      "keep fit",
+      "keep-fit studio",
+      "a keep-fit studio"
+    ],
+    "2": [
+      "swimming"
+    ],
+    "3": [
+      "yoga",
+      "yoga classes"
+    ],
+    "4": [
+      "salad bar",
+      "a salad bar"
+    ],
+    "5": [
+      "500"
+    ],
+    "6": [
+      "1"
+    ],
+    "7": [
+      "10 am, 4.30 pm",
+      "10am, 4.30pm",
+      "10 am 4.30 pm",
+      "10 am and 4.30 pm",
+      "10, 4.30"
+    ],
+    "8": [
+      "180"
+    ],
+    "9": [
+      "assessment"
+    ],
+    "10": [
+      "kynchley"
+    ],
+    "11": [
+      "B"
+    ],
+    "12": [
+      "G"
+    ],
+    "13": [
+      "C"
+    ],
+    "14": [
+      "A"
+    ],
+    "15": [
+      "E"
+    ],
+    "16": [
+      "D"
+    ],
+    "17": [
+      "october 19th",
+      "19th",
+      "the 19th",
+      "19 october",
+      "october the 19th"
+    ],
+    "18": [
+      "7"
+    ],
+    "19": [
+      "monday, thursday",
+      "monday thursday",
+      "monday and thursday"
+    ],
+    "20": [
+      "18"
+    ],
+    "21": [
+      "A"
+    ],
+    "22": [
+      "in advance"
+    ],
+    "23": [
+      "nursery"
+    ],
+    "24": [
+      "annual fee"
+    ],
+    "25": [
+      "tutor"
+    ],
+    "26": [
+      "laptops",
+      "printers"
+    ],
+    "27": [
+      "printers",
+      "laptops"
+    ],
+    "28": [
+      "report writing"
+    ],
+    "29": [
+      "marketing"
+    ],
+    "30": [
+      "individual"
+    ],
+    "31": [
+      "feed"
+    ],
+    "32": [
+      "metal",
+      "leather"
+    ],
+    "33": [
+      "restrictions"
+    ],
+    "34": [
+      "ships"
+    ],
+    "35": [
+      "england"
+    ],
+    "36": [
+      "built"
+    ],
+    "37": [
+      "poverty"
+    ],
+    "38": [
+      "C"
+    ],
+    "39": [
+      "E"
+    ],
+    "40": [
+      "F"
+    ]
+  },
+  "eitherOrder": [
+    [
+      26,
+      27
+    ],
+    [
+      38,
+      39,
+      40
+    ]
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "book-05-test-3",
+  "book": 5,
+  "test": 3,
+  "note": "剑桥雅思 5 Test 3 听力答案，依据 PDF 第 157 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "1.4 litres",
+      "1.4 liters",
+      "1.4"
+    ],
+    "2": [
+      "automatic"
+    ],
+    "3": [
+      "light",
+      "sky"
+    ],
+    "4": [
+      "credit"
+    ],
+    "5": [
+      "harries"
+    ],
+    "6": [
+      "dr",
+      "doctor"
+    ],
+    "7": [
+      "alton"
+    ],
+    "8": [
+      "messages"
+    ],
+    "9": [
+      "lion"
+    ],
+    "10": [
+      "reasonable"
+    ],
+    "11": [
+      "C"
+    ],
+    "12": [
+      "E"
+    ],
+    "13": [
+      "references"
+    ],
+    "14": [
+      "country"
+    ],
+    "15": [
+      "weather"
+    ],
+    "16": [
+      "C"
+    ],
+    "17": [
+      "C"
+    ],
+    "18": [
+      "A"
+    ],
+    "19": [
+      "B"
+    ],
+    "20": [
+      "C"
+    ],
+    "21": [
+      "5th may",
+      "may 5th",
+      "5 may"
+    ],
+    "22": [
+      "16th july",
+      "friday 16th july",
+      "july 16th"
+    ],
+    "23": [
+      "clear",
+      "was clear"
+    ],
+    "24": [
+      "outline",
+      "course outline",
+      "an outline"
+    ],
+    "25": [
+      "2nd half",
+      "the 2nd half",
+      "second half"
+    ],
+    "26": [
+      "teaching",
+      "teachers",
+      "standard of teaching"
+    ],
+    "27": [
+      "discussion",
+      "group discussion"
+    ],
+    "28": [
+      "handouts"
+    ],
+    "29": [
+      "written work"
+    ],
+    "30": [
+      "student support",
+      "support for students"
+    ],
+    "31": [
+      "12.5%",
+      "12.5 %",
+      "12.5"
+    ],
+    "32": [
+      "incineration plants"
+    ],
+    "33": [
+      "drop-off",
+      "drop off"
+    ],
+    "34": [
+      "cooking"
+    ],
+    "35": [
+      "500,000",
+      "500000"
+    ],
+    "36": [
+      "roads"
+    ],
+    "37": [
+      "soil conditioner"
+    ],
+    "38": [
+      "containers"
+    ],
+    "39": [
+      "pencils"
+    ],
+    "40": [
+      "business cards"
+    ]
+  },
+  "eitherOrder": [
+    [
+      11,
+      12
+    ]
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "id": "book-04-test-2",
+  "book": 4,
+  "test": 2,
+  "answerSource": "manual",
+  "source": "外部整理版（用户提供），已逐题对照 PDF 题面核对：题型、空格数、选项框字母全部吻合",
+  "note": "剑 4 这份 PDF 是无答案版（128 页，止于 Speaking），答案只能外部找；已核对但未重听音频。",
+  "answers": {
+    "1": [
+      "C"
+    ],
+    "2": [
+      "C"
+    ],
+    "3": [
+      "B"
+    ],
+    "4": [
+      "B"
+    ],
+    "5": [
+      "A"
+    ],
+    "6": [
+      "cathedral"
+    ],
+    "7": [
+      "markets"
+    ],
+    "8": [
+      "gardens"
+    ],
+    "9": [
+      "art gallery"
+    ],
+    "10": [
+      "climb the tower",
+      "see the view",
+      "climb the tower see the view"
+    ],
+    "11": [
+      "C"
+    ],
+    "12": [
+      "B"
+    ],
+    "13": [
+      "A"
+    ],
+    "14": [
+      "C"
+    ],
+    "15": [
+      "B"
+    ],
+    "16": [
+      "C"
+    ],
+    "17": [
+      "A"
+    ],
+    "18": [
+      "B"
+    ],
+    "19": [
+      "B"
+    ],
+    "20": [
+      "A"
+    ],
+    "21": [
+      "collecting data",
+      "gathering data",
+      "data collection"
+    ],
+    "22": [
+      "1,500",
+      "1500"
+    ],
+    "23": [
+      "5"
+    ],
+    "24": [
+      "3,000 – 4,000",
+      "3000-4000",
+      "3,000-4,000",
+      "3000 4000",
+      "3000 to 4000"
+    ],
+    "25": [
+      "B",
+      "C"
+    ],
+    "26": [
+      "C",
+      "B"
+    ],
+    "27": [
+      "mehta"
+    ],
+    "28": [
+      "survey",
+      "research"
+    ],
+    "29": [
+      "london university",
+      "london university press"
+    ],
+    "30": [
+      "1988"
+    ],
+    "31": [
+      "C"
+    ],
+    "32": [
+      "A"
+    ],
+    "33": [
+      "mass media",
+      "media"
+    ],
+    "34": [
+      "academic circles",
+      "academics",
+      "researchers"
+    ],
+    "35": [
+      "specialist knowledge",
+      "specialized knowledge",
+      "specialised knowledge"
+    ],
+    "36": [
+      "unaware"
+    ],
+    "37": [
+      "individual customers",
+      "individual consumers",
+      "individuals"
+    ],
+    "38": [
+      "illegal profit",
+      "illegal profits"
+    ],
+    "39": [
+      "D",
+      "E"
+    ],
+    "40": [
+      "E",
+      "D"
+    ]
+  },
+  "eitherOrder": [
+    [
+      25,
+      26
+    ],
+    [
+      39,
+      40
+    ]
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "book-05-test-4",
+  "book": 5,
+  "test": 4,
+  "note": "剑桥雅思 5 Test 4 听力答案，依据 PDF 第 159 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "14 hill road",
+      "hill road"
+    ],
+    "2": [
+      "between 9 and 9.30",
+      "9-9.30",
+      "9 to 9.30"
+    ],
+    "3": [
+      "1 year",
+      "one year"
+    ],
+    "4": [
+      "intermediate"
+    ],
+    "5": [
+      "north-west",
+      "north west"
+    ],
+    "6": [
+      "vegetarian"
+    ],
+    "7": [
+      "real garden",
+      "garden",
+      "a real garden"
+    ],
+    "8": [
+      "only guest",
+      "the only guest"
+    ],
+    "9": [
+      "100"
+    ],
+    "10": [
+      "23rd march",
+      "monday 23rd march",
+      "march 23rd"
+    ],
+    "11": [
+      "clubhouse"
+    ],
+    "12": [
+      "picnic"
+    ],
+    "13": [
+      "prizes"
+    ],
+    "14": [
+      "10"
+    ],
+    "15": [
+      "wednesday afternoon",
+      "wednesday afternoons"
+    ],
+    "16": [
+      "4"
+    ],
+    "17": [
+      "sunday afternoon",
+      "sunday afternoons"
+    ],
+    "18": [
+      "collect fees",
+      "collect the fees",
+      "collect money",
+      "collect the money"
+    ],
+    "19": [
+      "send newsletter",
+      "send out the newsletter",
+      "send the newsletter",
+      "send newsletters"
+    ],
+    "20": [
+      "supervise teams",
+      "supervise the teams"
+    ],
+    "21": [
+      "sales"
+    ],
+    "22": [
+      "competition"
+    ],
+    "23": [
+      "interest rates",
+      "rates of interest"
+    ],
+    "24": [
+      "training"
+    ],
+    "25": [
+      "A"
+    ],
+    "26": [
+      "B"
+    ],
+    "27": [
+      "A"
+    ],
+    "28": [
+      "C"
+    ],
+    "29": [
+      "B"
+    ],
+    "30": [
+      "D"
+    ],
+    "31": [
+      "B"
+    ],
+    "32": [
+      "A"
+    ],
+    "33": [
+      "A"
+    ],
+    "34": [
+      "C"
+    ],
+    "35": [
+      "A"
+    ],
+    "36": [
+      "B"
+    ],
+    "37": [
+      "B"
+    ],
+    "38": [
+      "A"
+    ],
+    "39": [
+      "B"
+    ],
+    "40": [
+      "C"
+    ]
+  },
+  "eitherOrder": []
+}

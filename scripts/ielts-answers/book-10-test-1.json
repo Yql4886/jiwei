@@ -1,0 +1,139 @@
+{
+  "id": "book-10-test-1",
+  "book": 10,
+  "test": 1,
+  "note": "剑桥雅思 10 Test 1 听力答案，依据 PDF 第 143 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "ardleigh"
+    ],
+    "2": [
+      "newspaper"
+    ],
+    "3": [
+      "theme"
+    ],
+    "4": [
+      "tent"
+    ],
+    "5": [
+      "castle"
+    ],
+    "6": [
+      "beach",
+      "beaches"
+    ],
+    "7": [
+      "2020"
+    ],
+    "8": [
+      "flight"
+    ],
+    "9": [
+      "429"
+    ],
+    "10": [
+      "dinner"
+    ],
+    "11": [
+      "A"
+    ],
+    "12": [
+      "C"
+    ],
+    "13": [
+      "health problems"
+    ],
+    "14": [
+      "safety rules"
+    ],
+    "15": [
+      "plan"
+    ],
+    "16": [
+      "joining"
+    ],
+    "17": [
+      "free entry"
+    ],
+    "18": [
+      "peak"
+    ],
+    "19": [
+      "guests"
+    ],
+    "20": [
+      "photo card",
+      "photo cards"
+    ],
+    "21": [
+      "C"
+    ],
+    "22": [
+      "A"
+    ],
+    "23": [
+      "B"
+    ],
+    "24": [
+      "A"
+    ],
+    "25": [
+      "C"
+    ],
+    "26": [
+      "presentation"
+    ],
+    "27": [
+      "model"
+    ],
+    "28": [
+      "material",
+      "materials"
+    ],
+    "29": [
+      "grant"
+    ],
+    "30": [
+      "technical"
+    ],
+    "31": [
+      "gene"
+    ],
+    "32": [
+      "power",
+      "powers"
+    ],
+    "33": [
+      "strangers"
+    ],
+    "34": [
+      "erosion"
+    ],
+    "35": [
+      "islands"
+    ],
+    "36": [
+      "roads"
+    ],
+    "37": [
+      "fishing"
+    ],
+    "38": [
+      "reproduction"
+    ],
+    "39": [
+      "method",
+      "methods"
+    ],
+    "40": [
+      "expansion"
+    ]
+  },
+  "eitherOrder": [
+    [
+      11,
+      12
+    ]
+  ]
+}

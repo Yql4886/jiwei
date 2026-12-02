@@ -1,0 +1,141 @@
+{
+  "id": "book-12-test-5",
+  "book": 12,
+  "test": 5,
+  "note": "剑桥雅思 12 Test 5（这本书的套号从 5 开始，对应 Test 5–8）听力答案，依据 PDF 第 116 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "mountains"
+    ],
+    "2": [
+      "horse"
+    ],
+    "3": [
+      "garden",
+      "gardens"
+    ],
+    "4": [
+      "lunch"
+    ],
+    "5": [
+      "map"
+    ],
+    "6": [
+      "experience"
+    ],
+    "7": [
+      "ratcheson",
+      "ratcheson's",
+      "ratcheson s",
+      "ratcheons"
+    ],
+    "8": [
+      "helmet"
+    ],
+    "9": [
+      "shops"
+    ],
+    "10": [
+      "267"
+    ],
+    "11": [
+      "A"
+    ],
+    "12": [
+      "A"
+    ],
+    "13": [
+      "C"
+    ],
+    "14": [
+      "C"
+    ],
+    "15": [
+      "A",
+      "E"
+    ],
+    "16": [
+      "E",
+      "A"
+    ],
+    "17": [
+      "F"
+    ],
+    "18": [
+      "C"
+    ],
+    "19": [
+      "D"
+    ],
+    "20": [
+      "B"
+    ],
+    "21": [
+      "B"
+    ],
+    "22": [
+      "C"
+    ],
+    "23": [
+      "C"
+    ],
+    "24": [
+      "budget"
+    ],
+    "25": [
+      "employment"
+    ],
+    "26": [
+      "safety"
+    ],
+    "27": [
+      "insurance"
+    ],
+    "28": [
+      "diary"
+    ],
+    "29": [
+      "database"
+    ],
+    "30": [
+      "museum"
+    ],
+    "31": [
+      "damage"
+    ],
+    "32": [
+      "side effects"
+    ],
+    "33": [
+      "bridge"
+    ],
+    "34": [
+      "confusion"
+    ],
+    "35": [
+      "smartphone"
+    ],
+    "36": [
+      "resources"
+    ],
+    "37": [
+      "unnecessary",
+      "not necessary"
+    ],
+    "38": [
+      "chocolate bar"
+    ],
+    "39": [
+      "problem"
+    ],
+    "40": [
+      "market share"
+    ]
+  },
+  "eitherOrder": [
+    [
+      15,
+      16
+    ]
+  ]
+}

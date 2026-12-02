@@ -1,0 +1,146 @@
+{
+  "id": "book-07-test-1",
+  "book": 7,
+  "test": 1,
+  "note": "剑桥雅思 7 Test 1 听力答案，依据 PDF 第 156 页答案页人工核对录入。",
+  "answers": {
+    "1": [
+      "taxi",
+      "cab",
+      "a taxi",
+      "a cab"
+    ],
+    "2": [
+      "city centre",
+      "city center"
+    ],
+    "3": [
+      "wait"
+    ],
+    "4": [
+      "door-to-door",
+      "door to door"
+    ],
+    "5": [
+      "reserve",
+      "reserve a seat"
+    ],
+    "6": [
+      "17th october",
+      "17 october",
+      "the 17th of october",
+      "october 17th"
+    ],
+    "7": [
+      "12.30",
+      "12:30"
+    ],
+    "8": [
+      "thomson"
+    ],
+    "9": [
+      "ac 936",
+      "ac936"
+    ],
+    "10": [
+      "3303 8450 2045 6837"
+    ],
+    "11": [
+      "B"
+    ],
+    "12": [
+      "A"
+    ],
+    "13": [
+      "B"
+    ],
+    "14": [
+      "C"
+    ],
+    "15": [
+      "C"
+    ],
+    "16": [
+      "A"
+    ],
+    "17": [
+      "C"
+    ],
+    "18": [
+      "A"
+    ],
+    "19": [
+      "C"
+    ],
+    "20": [
+      "B"
+    ],
+    "21": [
+      "attitude",
+      "attitudes"
+    ],
+    "22": [
+      "gender",
+      "sex"
+    ],
+    "23": [
+      "creativity",
+      "creativeness"
+    ],
+    "24": [
+      "A"
+    ],
+    "25": [
+      "B"
+    ],
+    "26": [
+      "A"
+    ],
+    "27": [
+      "B"
+    ],
+    "28": [
+      "culture"
+    ],
+    "29": [
+      "profit",
+      "profits"
+    ],
+    "30": [
+      "stress",
+      "strain"
+    ],
+    "31": [
+      "april"
+    ],
+    "32": [
+      "children"
+    ],
+    "33": [
+      "repeated"
+    ],
+    "34": [
+      "human"
+    ],
+    "35": [
+      "magic"
+    ],
+    "36": [
+      "distance"
+    ],
+    "37": [
+      "culture"
+    ],
+    "38": [
+      "fire",
+      "fires"
+    ],
+    "39": [
+      "touching"
+    ],
+    "40": [
+      "intact"
+    ]
+  },
+  "eitherOrder": []
+}

@@ -1,4 +1,4 @@
-# 积微 生产模式冒烟脚本（Windows PowerShell 5.1 兼容）
+﻿# 积微 生产模式冒烟脚本（Windows PowerShell 5.1 兼容）
 #
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File scripts\smoke.ps1
@@ -33,7 +33,9 @@ function Invoke-Curl {
   $code = & $script:CurlExe -s -o $outFile -w '%{http_code}' @CurlArgs
   $body = ''
   if (Test-Path $outFile) {
-    $body = [string](Get-Content $outFile -Raw)
+    # 必须显式按 UTF-8 读：PS 5.1 的 Get-Content 默认按系统 ANSI(GBK) 解码，
+    # 服务端返回的中文会变乱码，导致后面 `Contains('中文')` 的断言假失败。
+    $body = [string](Get-Content -LiteralPath $outFile -Raw -Encoding UTF8)
     if ($null -eq $body) { $body = '' }
   }
   return [pscustomobject]@{ Code = [string]$code; Body = $body.Trim() }
