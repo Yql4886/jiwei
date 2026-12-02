@@ -205,11 +205,15 @@ powershell -File scripts\smoke.ps1 # 只跑冒烟（会自己起服务、跑完�
 | 文档 | 内容 |
 | --- | --- |
 | [docs/benchmarks.md](docs/benchmarks.md) | 实测数据表与复现命令 |
+| [docs/adr/](docs/adr/) | 架构决策记录：Express 兼容层 / PGlite / 时间戳计时 |
 | [docs/优化落地-2026-11-21.md](docs/优化落地-2026-11-21.md) | 计时状态机、精确闹钟、中英双向词典 |
 | [docs/全面测试优化落地-2026-11-24.md](docs/全面测试优化落地-2026-11-24.md) | 第四轮真机测试的问题与修复 |
 | [docs/答案页普查与题库分层.md](docs/答案页普查与题库分层.md) | 72 套真题的答案护栏 |
 | [docs/雅思音频分发方案.md](docs/雅思音频分发方案.md) | 音频按册下载与导入 |
 | [docs/UI-方案-融合版.md](docs/UI-方案-融合版.md) | iOS 风格界面规范与验收 |
+| [docs/demo-script.md](docs/demo-script.md) | 90 秒演示视频脚本 |
+| [docs/interview-qa.md](docs/interview-qa.md) | 关于这个项目的 10 个必答问题 |
+| [docs/release-notes-v1.0.0.md](docs/release-notes-v1.0.0.md) | v1.0.0 发布说明 |
 | [docs/README.md](docs/README.md) | 全部文档索引 |
 
 ## 已知欠账
@@ -222,4 +226,4 @@ powershell -File scripts\smoke.ps1 # 只跑冒烟（会自己起服务、跑完�
 
 ---
 
-<sub>个人项目，非商业分发。题库与音频版权归原权利人，仓库不含受版权保护的原始素材。</sub>
+<sub>MIT License（覆盖代码与文档，不含第三方题库/音频）。个人项目，非商业分发；题库与音频版权归原权利人。</sub>
