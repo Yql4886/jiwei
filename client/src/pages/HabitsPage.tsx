@@ -4,17 +4,39 @@ import BottomSheet from '../components/BottomSheet';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import HabitIcon, { HABIT_ICON_CHOICES } from '../components/HabitIcon';
 import InlineBanner from '../components/InlineBanner';
+import Sprout from '../components/Sprout';
 import { SkeletonRows } from '../components/Skeleton';
 import { useHabits } from '../hooks/useHabits';
 import { useSubmit } from '../hooks/useSubmit';
 import { useToast } from '../hooks/useToast';
 import { api } from '../api';
 import type { Habit, Template } from '../types';
-import { weekdayNames } from '../lib/date';
+import { weekdayNames, weekdaySummary } from '../lib/date';
 import { extractDurationMinutes, replaceDurationMinutes } from '../lib/habitDuration';
+import { isNative } from '../lib/native';
 
-const ICONS = ['🌱', '💧', '📖', '🏃', '🧘', '✍️', '🗣️', '🌙', '📵', '🎯', '🍎', '🧠'];
+/* 图标选择器显示的是线性图标，但**存进数据的仍然是 emoji 字符串**：
+   已有用户的习惯与系统模板都是 emoji，改字段要写数据迁移，收益为零。 */
+const ICON_LABELS: Record<string, string> = {
+  '🌱': '小苗',
+  '💧': '喝水',
+  '📖': '阅读',
+  '🏃': '跑步',
+  '🧘': '冥想',
+  '✍️': '写作',
+  '🗣️': '口语',
+  '🌙': '早睡',
+  '📵': '少刷手机',
+  '🎯': '目标',
+  '🍎': '饮食',
+  '🧠': '记忆',
+};
+
+function habitIconLabel(icon: string): string {
+  return ICON_LABELS[icon] ?? '习惯';
+}
 
 interface HabitFormState {
   id?: number;
@@ -43,6 +65,74 @@ const EMPTY_FORM: HabitFormState = {
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
 
 type FieldName = 'name' | 'weekdays' | 'reminder';
+
+/**
+ * 专注时长的「− 数字 +」（TC-31）。
+ *
+ * 旧版中间是个只读的 `<strong>`，用户只能在 1 分钟一档里点几百下；
+ * 现在点数字直接弹数字键盘，失焦即校验并夹到 1–180。
+ */
+function DurationStepper({
+  value,
+  onChange,
+}: {
+  value: number | null;
+  onChange: (minutes: number | null) => void;
+}) {
+  const [draft, setDraft] = useState(value === null ? '' : String(value));
+
+  useEffect(() => {
+    setDraft(value === null ? '' : String(value));
+  }, [value]);
+
+  const clamp = (minutes: number) => Math.min(180, Math.max(1, Math.round(minutes)));
+
+  return (
+    <div className="stepper stepper-input">
+      <button
+        type="button"
+        aria-label="减少专注时长"
+        onClick={() => onChange(value === null ? 25 : clamp(value - 1))}
+      >
+        −
+      </button>
+      <span className="stepper-value">
+        <input
+          className="input num stepper-number"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={180}
+          value={draft}
+          placeholder="未设置"
+          aria-label="专注时长（分钟），可直接输入"
+          onChange={(event) => setDraft(event.target.value)}
+          onFocus={(event) => event.currentTarget.select()}
+          onBlur={() => {
+            if (draft.trim() === '') {
+              onChange(null);
+              return;
+            }
+            const next = clamp(Number(draft) || 25);
+            setDraft(String(next));
+            onChange(next);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
+        />
+        <span className="muted">分钟</span>
+      </span>
+      <button
+        type="button"
+        aria-label="增加专注时长"
+        onClick={() => onChange(value === null ? 25 : clamp(value + 1))}
+      >
+        +
+      </button>
+    </div>
+  );
+}
 
 export default function HabitsPage() {
   const { habits, error: habitsError, refresh, upsert, remove, addFromTemplate } = useHabits();
@@ -237,24 +327,24 @@ export default function HabitsPage() {
           />
         ) : habits.length === 0 ? (
           <EmptyState
+            illustration={<Sprout stage={2} size={120} />}
             title="还没有习惯"
-            description="习惯是这里的最小单位：设好频率后每天打卡，就会长成统计页的热力图。也可以从下面的模板一键创建。"
+            description="先种下一件 2 分钟能完成的小事：设好频率，每天打卡，就会长成统计页的热力图。也可以从下面的模板一键创建。"
             primary={{ label: '新建习惯', onClick: openCreate }}
           />
         ) : (
-          <div className="habit-manage-list">
+          <div className="habit-group">
             {habits.map((habit) => (
-              <div key={habit.id} className="habit-manage-row glass-card">
+              <div key={habit.id} className="habit-manage-row">
                 <span className="habit-icon" aria-hidden="true">
-                  {habit.icon}
+                  <HabitIcon icon={habit.icon} />
                 </span>
                 <div className="habit-manage-main">
                   <span className="habit-name">{habit.name}</span>
                   <span className="habit-meta">
                     {habit.frequencyType === 'daily' && '每天'}
                     {habit.frequencyType === 'weekly' && `每周 ${habit.weeklyTarget} 次`}
-                    {habit.frequencyType === 'weekdays' &&
-                      habit.weekdays.map((d) => `周${weekdayNames()[d]}`).join(' ')}
+                    {habit.frequencyType === 'weekdays' && weekdaySummary(habit.weekdays)}
                     {habit.reminderEnabled && habit.reminderTime ? (
                       <>
                         {' · '}
@@ -300,20 +390,27 @@ export default function HabitsPage() {
             onRetry={() => void loadTemplates()}
           />
         ) : (
-          <div className="template-grid">
+          <div className="entry-group">
             {templates.map((template) => (
               <button
                 key={template.id}
-                className="template-card glass-card"
+                className="entry-row"
                 onClick={() => void useTemplate(template)}
                 disabled={pendingTemplateId !== null}
                 aria-busy={pendingTemplateId === template.id}
               >
-                <span className="template-icon" aria-hidden="true">
-                  {pendingTemplateId === template.id ? <span className="spinner" /> : template.icon}
+                <span className="entry-icon" aria-hidden="true">
+                  {pendingTemplateId === template.id ? (
+                    <span className="spinner" />
+                  ) : (
+                    <HabitIcon icon={template.icon} size={20} />
+                  )}
                 </span>
-                <span className="template-name">{template.name}</span>
-                <span className="template-desc">{template.description}</span>
+                <span className="entry-main">
+                  <strong>{template.name}</strong>
+                  <span>{template.description}</span>
+                </span>
+                <Plus size={18} className="entry-chevron" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -332,6 +429,7 @@ export default function HabitsPage() {
             </InlineBanner>
           )}
 
+          <div className="group form-group">
           <label className="field" htmlFor="habit-name">
             <span>名称</span>
             <input
@@ -357,17 +455,19 @@ export default function HabitsPage() {
 
           <div className="field">
             <span id="icon-label">图标</span>
+            {/* 选择器显示线性图标；写进数据的仍然是原来的 emoji 字符串，
+                渲染时由 HabitIcon 统一映射（见 components/HabitIcon.tsx） */}
             <div className="icon-picker" role="group" aria-labelledby="icon-label">
-              {ICONS.map((icon) => (
+              {HABIT_ICON_CHOICES.map((icon) => (
                 <button
                   type="button"
                   key={icon}
                   className={form.icon === icon ? 'active' : ''}
                   onClick={() => setForm({ ...form, icon })}
                   aria-pressed={form.icon === icon}
-                  aria-label={`选择图标：${icon}`}
+                  aria-label={`选择图标：${habitIconLabel(icon)}`}
                 >
-                  {icon}
+                  <HabitIcon icon={icon} size={22} />
                 </button>
               ))}
             </div>
@@ -465,35 +565,13 @@ export default function HabitsPage() {
 
           <div className="field stepper-field">
             <span>专注时长（分钟）</span>
-            <div className="stepper">
-              <button
-                type="button"
-                aria-label="减少专注时长"
-                onClick={() =>
-                  setDuration(
-                    form.durationMinutes === null ? 1 : Math.max(1, form.durationMinutes - 1)
-                  )
-                }
-              >
-                −
-              </button>
-              <strong className="num">
-                {form.durationMinutes ? `${form.durationMinutes} 分钟` : '未设置'}
-              </strong>
-              <button
-                type="button"
-                aria-label="增加专注时长"
-                onClick={() =>
-                  setDuration(
-                    form.durationMinutes === null
-                      ? 25
-                      : Math.min(240, form.durationMinutes + 1)
-                  )
-                }
-              >
-                +
-              </button>
-            </div>
+            <DurationStepper
+              value={form.durationMinutes}
+              onChange={(minutes) => setDuration(minutes)}
+            />
+            <span className="field-hint">
+              点数字可直接用键盘输入，范围 1–180；留空表示不设固定时长。
+            </span>
           </div>
 
           <div className="field reminder-field">
@@ -527,8 +605,12 @@ export default function HabitsPage() {
             )}
             {/* 能力边界必须写在界面上：它不是系统通知 */}
             <span className="field-hint">
-              提醒只在积微页面打开时以横幅出现——关掉页面或切到别的应用就收不到，这不是系统通知。
+              {isNative()
+                ? '到点会发送系统通知；首次使用会请求通知权限。'
+                : '提醒只在积微页面打开时以横幅出现——关掉页面或切到别的应用就收不到，这不是系统通知。'}
             </span>
+          </div>
+
           </div>
 
           <div className="form-actions">

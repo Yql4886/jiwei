@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  启动页底色（layer-list 的底层）
+  ====
+  3D 静帧（splash_mark.png）本身已经是 9:20 全屏、自带 #0B2426 底，
+  这一层只在两种情况下露出来：
+    1) 横屏：9:20 静帧居中后两侧的留白（必须与静帧底色完全一致，否则出现竖条）；
+    2) 静帧还没解码的那一帧。
+  所以这里用纯色 #0B2426，不再用渐变 —— 渐变会在留白处和 3D 图接不上。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#0B2426" />
+</shape>

@@ -26,7 +26,7 @@ export default function QuizQuestions({
         const number = startNumber + index;
         return (
           <div
-            className="quiz-item glass-card"
+            className="quiz-item"
             key={item.id}
             id={idPrefix ? `${idPrefix}${item.id}` : undefined}
           >

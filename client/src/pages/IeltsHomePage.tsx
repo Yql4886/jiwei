@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Headphones, Mic, PenLine, Trash2 } from 'lucide-react';
+import { BookOpen, ChevronRight, Headphones, Mic, PenLine, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, IeltsOverview } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 import IeltsTabs from '../components/IeltsTabs';
 import { describeFailure } from '../lib/errors';
 
@@ -66,7 +65,6 @@ export default function IeltsHomePage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/english" label="英语" />
         <h1>雅思模考</h1>
         <p className="muted">
           题库为原创精简版：阅读与听力自动判分并换算 band，写作与口语给计时、范文与自评清单。
@@ -81,35 +79,55 @@ export default function IeltsHomePage() {
           <IeltsTabs />
 
           <section className="section">
-            <div className="english-grid">
-              <Link to="/english/ielts/reading" className="english-card glass-card">
-                <BookOpen size={22} />
-                <strong>阅读</strong>
-                <span>
-                  {overview.reading.passageCount} 篇 · {overview.reading.questionCount} 题 ·{' '}
-                  {overview.reading.durationMinutes} 分钟
+            <div className="entry-group">
+              <Link to="/english/ielts/reading" className="entry-row">
+                <span className="entry-icon" aria-hidden="true">
+                  <BookOpen size={18} />
                 </span>
-              </Link>
-              <Link to="/english/ielts/listening" className="english-card glass-card">
-                <Headphones size={22} />
-                <strong>听力（文稿版）</strong>
-                <span>
-                  {overview.listening.sectionCount} 节 · {overview.listening.questionCount} 题 ·{' '}
-                  {overview.listening.durationMinutes} 分钟
+                <span className="entry-main">
+                  <strong>阅读</strong>
+                  <span>
+                    {overview.reading.passageCount} 篇 · {overview.reading.questionCount} 题 ·{' '}
+                    {overview.reading.durationMinutes} 分钟
+                  </span>
                 </span>
+                <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
               </Link>
-              <Link to="/english/ielts/writing" className="english-card glass-card">
-                <PenLine size={22} />
-                <strong>写作</strong>
-                <span>Task 1 图表 + Task 2 议论文 · 计时、字数、范文与自查</span>
-              </Link>
-              <Link to="/english/ielts/speaking" className="english-card glass-card">
-                <Mic size={22} />
-                <strong>口语</strong>
-                <span>
-                  {overview.speaking.part1Topics + overview.speaking.part3Topics} 个话题 ·{' '}
-                  {overview.speaking.part2Cards} 张卡片 · 录音回放
+              <Link to="/english/ielts/listening" className="entry-row">
+                <span className="entry-icon" aria-hidden="true">
+                  <Headphones size={18} />
                 </span>
+                <span className="entry-main">
+                  <strong>听力（文稿版）</strong>
+                  <span>
+                    {overview.listening.sectionCount} 节 · {overview.listening.questionCount} 题 ·{' '}
+                    {overview.listening.durationMinutes} 分钟
+                  </span>
+                </span>
+                <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
+              </Link>
+              <Link to="/english/ielts/writing" className="entry-row">
+                <span className="entry-icon" aria-hidden="true">
+                  <PenLine size={18} />
+                </span>
+                <span className="entry-main">
+                  <strong>写作</strong>
+                  <span>Task 1 图表 + Task 2 议论文 · 计时、字数、范文与自查</span>
+                </span>
+                <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
+              </Link>
+              <Link to="/english/ielts/speaking" className="entry-row">
+                <span className="entry-icon" aria-hidden="true">
+                  <Mic size={18} />
+                </span>
+                <span className="entry-main">
+                  <strong>口语</strong>
+                  <span>
+                    {overview.speaking.part1Topics + overview.speaking.part3Topics} 个话题 ·{' '}
+                    {overview.speaking.part2Cards} 张卡片 · 录音回放
+                  </span>
+                </span>
+                <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
               </Link>
             </div>
           </section>
@@ -149,7 +167,7 @@ export default function IeltsHomePage() {
         ) : (
           <div className="run-list">
             {attempts.map((attempt) => (
-              <div key={attempt.id} className="run-list-row glass-card">
+              <div key={attempt.id} className="run-list-row">
                 <Link to={`/english/ielts/attempt/${attempt.id}`} className="run-list-link">
                   <span className="run-list-icon">
                     <BookOpen size={18} />

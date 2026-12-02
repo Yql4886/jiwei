@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardCheck, Eye } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
@@ -14,7 +14,6 @@ import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, IeltsWritingPublic } from '../types';
-import PageBack from '../components/PageBack';
 import IeltsTabs from '../components/IeltsTabs';
 
 export default function IeltsWritingPage() {
@@ -131,10 +130,9 @@ export default function IeltsWritingPage() {
   }
 
   return (
-    <div className="page">
+    <div className="page has-dock">
       <IeltsTabs current="writing" />
       <section className="exam-bar glass-card">
-        <PageBack fallbackTo="/english/ielts" label="雅思" />
         <div className="exam-bar-info">
           <strong>{test.title}</strong>
           <span className="muted">
@@ -277,7 +275,7 @@ export default function IeltsWritingPage() {
             <option value="">不关联</option>
             {habits.map((habit) => (
               <option key={habit.id} value={habit.id}>
-                {habit.icon} {habit.name}
+                {habit.name}
               </option>
             ))}
           </select>

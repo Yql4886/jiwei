@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ 系统启动页图标
+      ====
+  Android 12 起系统强制显示「背景色 + 应用图标」，第三方不能放整图 / 文字 / 自定义动画。
+  所以这里只给一个荧光青小苗：背景 #0B2B2D（见 values/styles.xml），
+  图形收在画布的 2/3 安全区内（约 70/108），系统缩放后不会被裁掉。
+  系统页不显示字标 —— 字标由 Web 层的 AppSplash 接上，两段的标志坐标保持一致。
+
+  图形与 Sprout / 启动页 PNG 同源（方案 P0-05 重绘版）：土面开口弧 + 两片真叶 + 橙花。
+  原始 bbox (33,29)-(85,107)：中心平移到画布中心即 70/108 视觉占比，无需缩放。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:translateX="1"
+        android:translateY="-8">
+        <!-- 土面 -->
+        <path
+            android:pathData="M44,101 Q60,107 76,101"
+            android:strokeColor="#733FD4C2"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+        <!-- 茎 -->
+        <path
+            android:pathData="M60,99 C59.4,86 59.4,66 60,52"
+            android:strokeColor="#3FD4C2"
+            android:strokeWidth="4"
+            android:strokeLineCap="round" />
+        <!-- 左叶 -->
+        <path
+            android:fillColor="#333FD4C2"
+            android:pathData="M59.5,74 C47,76 37,68 33,56 C46,57 55,64 59.5,74 Z"
+            android:strokeColor="#3FD4C2"
+            android:strokeWidth="2.5"
+            android:strokeLineJoin="round" />
+        <!-- 右叶 -->
+        <path
+            android:fillColor="#333FD4C2"
+            android:pathData="M60,64 C71,62 81,54 85,42 C73,46 64,53 60,64 Z"
+            android:strokeColor="#3FD4C2"
+            android:strokeWidth="2.5"
+            android:strokeLineJoin="round" />
+        <!-- 晨光橙花 -->
+        <path
+            android:fillColor="#FF7A3D"
+            android:pathData="M60,29 A9,9 0 1,1 60,47 A9,9 0 1,1 60,29 Z" />
+    </group>
+</vector>

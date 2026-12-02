@@ -1,0 +1,64 @@
+{
+  "id": "book-10-test-3",
+  "book": 10,
+  "test": 3,
+  "title": "剑桥雅思 10 · Test 3",
+  "pdf": "Cambridge-IELTS-10.pdf",
+  "pages": [
+    {
+      "page": 49,
+      "file": "p49.jpg",
+      "bytes": 320200
+    },
+    {
+      "page": 50,
+      "file": "p50.jpg",
+      "bytes": 307666
+    },
+    {
+      "page": 51,
+      "file": "p51.jpg",
+      "bytes": 305229
+    },
+    {
+      "page": 52,
+      "file": "p52.jpg",
+      "bytes": 330955
+    },
+    {
+      "page": 53,
+      "file": "p53.jpg",
+      "bytes": 284696
+    },
+    {
+      "page": 54,
+      "file": "p54.jpg",
+      "bytes": 308649
+    },
+    {
+      "page": 55,
+      "file": "p55.jpg",
+      "bytes": 245383
+    }
+  ],
+  "sections": {
+    "1": [
+      49
+    ],
+    "2": [
+      50,
+      51
+    ],
+    "3": [
+      52,
+      53
+    ],
+    "4": [
+      54,
+      55
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

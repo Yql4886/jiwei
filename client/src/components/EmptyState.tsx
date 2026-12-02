@@ -6,7 +6,13 @@ interface Action {
 }
 
 interface EmptyStateProps {
-  /** 内联 SVG 图标（不引联网图标库，也不用 emoji 充当图标） */
+  /**
+   * 品牌插画（方案 §5.5 / P1-11）。
+   * 传入的应该是「小苗 / 花盆」体系的元素 —— 通用托盘图标没有品牌感，
+   * 而且和「生长」这个隐喻毫无关系。不给时才回落到通用图标。
+   */
+  illustration?: ReactNode;
+  /** 兼容旧调用：小尺寸线性图标 */
   icon?: ReactNode;
   title: string;
   /** 必须回答「这里是什么 / 会变成什么样」，禁止只写"暂无数据" */
@@ -23,6 +29,7 @@ const DEFAULT_ICON = (
 );
 
 export default function EmptyState({
+  illustration,
   icon = DEFAULT_ICON,
   title,
   description,
@@ -31,20 +38,27 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="state state-empty">
-      <span className="state-icon" aria-hidden="true">
-        {icon}
+      <span
+        className={illustration ? 'state-illustration' : 'state-icon'}
+        aria-hidden="true"
+      >
+        {illustration ?? icon}
       </span>
       <h2 className="state-title">{title}</h2>
       <p className="state-desc">{description}</p>
-      {primary && (
-        <button type="button" className="btn btn-primary btn-block" onClick={primary.onClick}>
-          {primary.label}
-        </button>
-      )}
-      {secondary && (
-        <button type="button" className="btn btn-ghost btn-block" onClick={secondary.onClick}>
-          {secondary.label}
-        </button>
+      {(primary || secondary) && (
+        <div className="state-actions">
+          {primary && (
+            <button type="button" className="btn btn-primary" onClick={primary.onClick}>
+              {primary.label}
+            </button>
+          )}
+          {secondary && (
+            <button type="button" className="btn btn-secondary" onClick={secondary.onClick}>
+              {secondary.label}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

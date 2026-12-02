@@ -8,6 +8,16 @@ import {
   initialPermissionKind,
   type PermissionKind,
 } from '../lib/permission';
+import {
+  drainBufferedPoints,
+  ensureBatteryWhitelist,
+  isLocationEnabled,
+  nativeLocationAvailable,
+  openLocationSettings,
+  startNativeWatch,
+  updateRunNotice,
+  type NativeWatchHandle,
+} from '../lib/nativeLocation';
 
 export type RunStatus = 'idle' | 'running' | 'paused' | 'finished';
 
@@ -30,13 +40,23 @@ export interface GpsState {
   error: string | null;
   /** 归类后的原因，用于渲染三分支处置指引（方案 §4.5） */
   kind: PermissionKind | null;
+  /** 系统定位开关关着（App 形态才有意义）：轨迹不会记到，要引导用户去打开 */
+  locationDisabled?: boolean;
+  /** 最近一个点的精度超过门限：距离仅供参考（P1-04） */
+  weakSignal?: boolean;
+  /** 被丢弃的漂移点数（排查用） */
+  droppedPoints?: number;
 }
 
 const MAX_POINTS = 20000;
 const MAX_UPLOAD_POINTS = 3000;
-const ACCURACY_LIMIT = 60; // 米：超过这个精度就不计入轨迹与距离
-const MAX_SPEED = 12; // m/s（约 43 km/h）：超过视为定位漂移
-const MIN_STEP = 1.5; // 米：静止抖动过滤
+/* 过滤参数（P1-04）：室内静止 2 分钟会累积 0.34km，根因是这几个门限都太宽。
+   25m 是「GPS 还能用于跑步计距」的经验上限；6m/s ≈ 21.6km/h，普通人冲刺也到不了；
+   最小位移按精度线性放大，避免静止时 3m 级抖动一路累加。 */
+const ACCURACY_LIMIT = 25; // 米：超过这个精度不计入轨迹与距离，只提示信号弱
+const MAX_SPEED = 6; // m/s（约 21.6 km/h）：超过视为定位漂移
+const MIN_STEP_FLOOR = 3; // 米：最小位移下限
+const WARMUP_SECONDS = 10; // 开始后 10 秒只画轨迹，不计距离与配速
 const SPLIT_METERS = 1000;
 const PACE_WINDOW_SECONDS = 30;
 const POINTS_PUSH_INTERVAL_MS = 2000;
@@ -48,7 +68,11 @@ function paceFromWindow(samples: { d: number; e: number }[]): number | null {
   const meters = samples.slice(1).reduce((sum, s) => sum + s.d, 0);
   const seconds = last.e - first.e;
   if (meters < 5 || seconds <= 0) return null;
-  return seconds / (meters / 1000);
+  const pace = seconds / (meters / 1000);
+  /* 30s/km 以下（约 120km/h）或 30min/km 以上都不可能是真实配速，
+     以前会直接显示成 0'00"，看起来像坏了 */
+  if (!Number.isFinite(pace) || pace < 30 || pace > 1800) return null;
+  return pace;
 }
 
 /**
@@ -86,10 +110,14 @@ export function useRunTracker(initialPlanId = 'free') {
   const pointsRef = useRef<GeoPoint[]>([]);
   const splitsRef = useRef<RunSplit[]>([]);
   const lastPointRef = useRef<GeoPoint | null>(null);
+  /** 上一个因超速被丢弃的点：连续两个点互相一致时，说明真的换位置了（GPS 跳变恢复） */
+  const jumpRef = useRef<GeoPoint | null>(null);
   const splitDistanceRef = useRef(0);
   const splitStartElapsedRef = useRef(0);
   const paceWindowRef = useRef<{ d: number; e: number }[]>([]);
   const watchIdRef = useRef<number | null>(null);
+  /** App 形态下的原生定位句柄（前台服务），与 watchId 二选一 */
+  const nativeWatchRef = useRef<NativeWatchHandle | null>(null);
   const stageIndexRef = useRef(0);
   const stageStartElapsedRef = useRef(0);
   const lastPushRef = useRef(0);
@@ -114,6 +142,11 @@ export function useRunTracker(initialPlanId = 'free') {
   }, []);
 
   const clearWatch = useCallback(() => {
+    const nativeWatch = nativeWatchRef.current;
+    if (nativeWatch) {
+      nativeWatchRef.current = null;
+      void nativeWatch.stop();
+    }
     if (watchIdRef.current !== null && 'geolocation' in navigator) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
@@ -141,10 +174,11 @@ export function useRunTracker(initialPlanId = 'free') {
   const registerPoint = useCallback(
     (point: GeoPoint) => {
       if (statusRef.current !== 'running') return;
-      setGps((prev) => ({ ...prev, ready: true, accuracy: point.accuracy ?? null, kind: null }));
-      if (point.accuracy !== null && point.accuracy !== undefined && point.accuracy > ACCURACY_LIMIT) {
-        return;
-      }
+      const accuracy = point.accuracy ?? null;
+      const weak = accuracy !== null && accuracy > ACCURACY_LIMIT;
+      setGps((prev) => ({ ...prev, ready: true, accuracy, kind: null, weakSignal: weak }));
+      /* 精度差到这个程度，那个点连「大概在哪」都不可信：只提示信号弱，不进轨迹 */
+      if (weak) return;
 
       const last = lastPointRef.current;
       if (!last) {
@@ -156,13 +190,45 @@ export function useRunTracker(initialPlanId = 'free') {
 
       const distance = haversineMeters(last, point);
       const seconds = (new Date(point.t).getTime() - new Date(last.t).getTime()) / 1000;
-      if (seconds > 0 && distance / seconds > MAX_SPEED) return; // 漂移点丢弃
-      if (distance < MIN_STEP) return; // 静止抖动
+      if (seconds > 0 && distance / seconds > MAX_SPEED) {
+        const candidate = jumpRef.current;
+        if (candidate) {
+          const candidateSeconds =
+            (new Date(point.t).getTime() - new Date(candidate.t).getTime()) / 1000;
+          const candidateSpeed =
+            candidateSeconds > 0 ? haversineMeters(candidate, point) / candidateSeconds : Infinity;
+          /* 连续两个点彼此一致：不是抖动，是真实位移（比如进隧道后重新定位）。
+             以新点作为起点继续，不补这段距离。 */
+          if (candidateSpeed <= MAX_SPEED) {
+            jumpRef.current = null;
+            lastPointRef.current = point;
+            if (pointsRef.current.length < MAX_POINTS) pointsRef.current.push(point);
+            setPoints(pointsRef.current.slice());
+            return;
+          }
+        }
+        jumpRef.current = point;
+        setGps((prev) => ({ ...prev, droppedPoints: (prev.droppedPoints ?? 0) + 1 }));
+        return;
+      }
+      jumpRef.current = null;
+
+      /* 最小位移跟着精度走：5m 精度要求 3m，20m 精度要求 10m */
+      const minStep = Math.max(MIN_STEP_FLOOR, (accuracy ?? 0) * 0.5);
+      if (distance < minStep) return;
+
+      const warmup = movingElapsed() < WARMUP_SECONDS;
+      lastPointRef.current = point;
+      if (pointsRef.current.length < MAX_POINTS) pointsRef.current.push(point);
+
+      if (warmup) {
+        /* 起步 10 秒只画轨迹：刚开跑时 GPS 常有一两个大跳，计进距离会虚增 */
+        setPoints(pointsRef.current.slice());
+        return;
+      }
 
       distanceRef.current += distance;
       splitDistanceRef.current += distance;
-      lastPointRef.current = point;
-      if (pointsRef.current.length < MAX_POINTS) pointsRef.current.push(point);
 
       const window = paceWindowRef.current;
       const elapsed = movingElapsed();
@@ -229,8 +295,9 @@ export function useRunTracker(initialPlanId = 'free') {
     setGps((prev) => ({ ...prev, kind, error: message }));
   }, []);
 
-  const startWatch = useCallback(() => {
-    if (!('geolocation' in navigator)) return;
+  /** 浏览器定位（Web 与原生兜底共用） */
+  const startWebWatch = useCallback(() => {
+    if (!('geolocation' in navigator) || watchIdRef.current !== null) return;
     watchIdRef.current = navigator.geolocation.watchPosition(onPosition, onPositionError, {
       enableHighAccuracy: true,
       maximumAge: 1000,
@@ -238,12 +305,79 @@ export function useRunTracker(initialPlanId = 'free') {
     });
   }, [onPosition, onPositionError]);
 
+  const startWatch = useCallback(() => {
+    if (!('geolocation' in navigator)) return;
+
+    /* App 形态：优先用原生前台服务定位 —— WebView 的 geolocation 在锁屏/切后台会被系统冻结，
+       轨迹就断了。原生启动失败（无权限/服务被拒）时退回浏览器定位，保证功能不整块失效。 */
+    if (nativeLocationAvailable()) {
+      void startNativeWatch({
+        onPoint: (point) =>
+          onPosition({
+            coords: {
+              latitude: point.latitude,
+              longitude: point.longitude,
+              accuracy: point.accuracy ?? null,
+              altitude: point.altitude ?? null,
+              altitudeAccuracy: null,
+              heading: null,
+              speed: null,
+            },
+            timestamp: point.timestamp,
+          } as unknown as GeolocationPosition),
+        onError: (message) => setGps((prev) => ({ ...prev, error: message, kind: 'transient' })),
+      })
+        .then((handle) => {
+          nativeWatchRef.current = handle;
+        })
+        .catch((error: unknown) => {
+          const message =
+            error instanceof Error ? error.message : '原生定位启动失败，已退回浏览器定位';
+          setGps((prev) => ({ ...prev, error: message, kind: 'transient' }));
+          startWebWatch();
+        });
+      return;
+    }
+
+    startWebWatch();
+  }, [onPosition, onPositionError, startWebWatch]);
+
+  /** 系统定位关着时引导用户去打开（真机上不做这一步，轨迹永远是空的） */
+  const openLocationSettingsForUser = useCallback(() => {
+    void openLocationSettings();
+  }, []);
+
+  const checkLocationEnabled = useCallback(async () => {
+    if (!nativeLocationAvailable()) return;
+    const enabled = await isLocationEnabled();
+    setGps((prev) => ({
+      ...prev,
+      locationDisabled: !enabled,
+      error: enabled ? prev.error : '系统定位未开启，轨迹无法记录',
+    }));
+  }, []);
+
   // 计时 + 训练阶段推进
   useEffect(() => {
     if (status !== 'running' && status !== 'paused') return;
+    let lastNoticeAt = 0;
     const tick = () => {
       const elapsed = movingElapsed();
       setElapsedSeconds(elapsed);
+
+      /* 常驻通知每 5 秒同步一次实时数据（距离 + 时长）：
+         固定文案的常驻通知是噪音，能看见「跑到哪了」才有意义 */
+      const nowMs = Date.now();
+      if (nowMs - lastNoticeAt > 5000) {
+        lastNoticeAt = nowMs;
+        const km = (distanceRef.current / 1000).toFixed(2);
+        const total = Math.floor(elapsed);
+        const clock = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+        void updateRunNotice(
+          `${km} 公里 · ${clock}${statusRef.current === 'paused' ? ' · 已暂停' : ''}`
+        );
+      }
+
       const currentPlan = planRef.current;
       if (statusRef.current !== 'running' || currentPlan.stages.length === 0) return;
       const stageElapsed = elapsed - stageStartElapsedRef.current;
@@ -307,9 +441,53 @@ export function useRunTracker(initialPlanId = 'free') {
 
       startWatch();
       void requestWakeLock();
+      // 保住后台进程（国产 ROM 会杀）+ 检查系统定位是否开着
+      void ensureBatteryWhitelist();
+      void checkLocationEnabled();
     },
-    [clearWatch, requestWakeLock, startWatch]
+    [checkLocationEnabled, clearWatch, requestWakeLock, startWatch]
   );
+
+  /**
+   * App 回到前台时补点：WebView 在后台可能被冻结，但原生服务仍在缓存定位点。
+   * 与已处理点重复的会被距离过滤（<1.5m）丢弃，因此可以安全重复调用。
+   */
+  useEffect(() => {
+    if (!nativeLocationAvailable()) return;
+    let cancelled = false;
+    let removeHandle: (() => Promise<void>) | null = null;
+    void (async () => {
+      try {
+        const { App } = await import('@capacitor/app');
+        const handle = await App.addListener('appStateChange', (state) => {
+          if (!state.isActive || cancelled) return;
+          void drainBufferedPoints().then((points) => {
+            for (const point of points) {
+              onPosition({
+                coords: {
+                  latitude: point.latitude,
+                  longitude: point.longitude,
+                  accuracy: point.accuracy ?? null,
+                  altitude: point.altitude ?? null,
+                  altitudeAccuracy: null,
+                  heading: null,
+                  speed: null,
+                },
+                timestamp: point.timestamp,
+              } as unknown as GeolocationPosition);
+            }
+          });
+        });
+        removeHandle = () => handle.remove();
+      } catch {
+        /* 插件缺失时忽略 */
+      }
+    })();
+    return () => {
+      cancelled = true;
+      void removeHandle?.();
+    };
+  }, [onPosition]);
 
   /** 用户改完站点设置后重新申请定位 */
   const retryGps = useCallback(() => {
@@ -456,6 +634,7 @@ export function useRunTracker(initialPlanId = 'free') {
       reset,
       retryGps,
       dismissGpsNotice,
+      openLocationSettings: openLocationSettingsForUser,
     }),
     [
       plan,
@@ -480,6 +659,7 @@ export function useRunTracker(initialPlanId = 'free') {
       reset,
       retryGps,
       dismissGpsNotice,
+      openLocationSettingsForUser,
     ]
   );
 }

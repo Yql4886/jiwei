@@ -1,0 +1,70 @@
+{
+  "id": "book-09-test-4",
+  "book": 9,
+  "test": 4,
+  "title": "剑桥雅思 9 · Test 4",
+  "pdf": "Cambridge-IELTS-09.pdf",
+  "pages": [
+    {
+      "page": 84,
+      "file": "p84.jpg",
+      "bytes": 99867
+    },
+    {
+      "page": 85,
+      "file": "p85.jpg",
+      "bytes": 88641
+    },
+    {
+      "page": 86,
+      "file": "p86.jpg",
+      "bytes": 80912
+    },
+    {
+      "page": 87,
+      "file": "p87.jpg",
+      "bytes": 76949
+    },
+    {
+      "page": 88,
+      "file": "p88.jpg",
+      "bytes": 56536
+    },
+    {
+      "page": 89,
+      "file": "p89.jpg",
+      "bytes": 94976
+    },
+    {
+      "page": 90,
+      "file": "p90.jpg",
+      "bytes": 79793
+    },
+    {
+      "page": 91,
+      "file": "p91.jpg",
+      "bytes": 115862
+    }
+  ],
+  "sections": {
+    "1": [
+      84,
+      85
+    ],
+    "2": [
+      86,
+      87,
+      88
+    ],
+    "3": [
+      89,
+      90
+    ],
+    "4": [
+      91
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

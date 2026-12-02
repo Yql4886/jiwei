@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+﻿import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
@@ -13,7 +13,6 @@ import { useToast } from '../hooks/useToast';
 import { formatClock } from '../lib/geo';
 import { localDateString } from '../lib/date';
 import type { AttemptFull, QuizQuestion } from '../types';
-import PageBack from './PageBack';
 
 export interface RunnerSection {
   id: string;
@@ -30,7 +29,6 @@ interface IeltsObjectiveRunnerProps {
   durationMinutes: number;
   title: string;
   note?: string;
-  backTo: string;
   submitPath: string;
   sections: RunnerSection[];
 }
@@ -41,7 +39,6 @@ export default function IeltsObjectiveRunner({
   durationMinutes,
   title,
   note,
-  backTo,
   submitPath,
   sections,
 }: IeltsObjectiveRunnerProps) {
@@ -118,9 +115,8 @@ export default function IeltsObjectiveRunner({
   }, []);
 
   return (
-    <div className="page exam-page">
+    <div className="page exam-page has-dock">
       <section className="exam-bar glass-card">
-        <PageBack fallbackTo={backTo} label="雅思" />
         <div className="exam-bar-info">
           <strong>{title}</strong>
           {/* 倒计时每秒变一次，必须等宽数字 */}
@@ -157,7 +153,7 @@ export default function IeltsObjectiveRunner({
             )}
             {section.transcript && (
               <details className="glass-card reading-passage" open>
-                <summary>听力文稿（音频待接入）</summary>
+                <summary>听力文稿（自编模拟题，与「真题音频」不是同一套）</summary>
                 <p>{section.transcript}</p>
               </details>
             )}
@@ -206,7 +202,7 @@ export default function IeltsObjectiveRunner({
             <option value="">不关联</option>
             {habits.map((habit) => (
               <option key={habit.id} value={habit.id}>
-                {habit.icon} {habit.name}
+                {habit.name}
               </option>
             ))}
           </select>

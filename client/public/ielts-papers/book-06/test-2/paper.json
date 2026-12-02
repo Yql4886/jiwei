@@ -1,0 +1,64 @@
+{
+  "id": "book-06-test-2",
+  "book": 6,
+  "test": 2,
+  "title": "剑桥雅思 6 · Test 2",
+  "pdf": "Cambridge-IELTS-06.pdf",
+  "pages": [
+    {
+      "page": 34,
+      "file": "p34.jpg",
+      "bytes": 58622
+    },
+    {
+      "page": 35,
+      "file": "p35.jpg",
+      "bytes": 56322
+    },
+    {
+      "page": 36,
+      "file": "p36.jpg",
+      "bytes": 98980
+    },
+    {
+      "page": 37,
+      "file": "p37.jpg",
+      "bytes": 31540
+    },
+    {
+      "page": 38,
+      "file": "p38.jpg",
+      "bytes": 135238
+    },
+    {
+      "page": 39,
+      "file": "p39.jpg",
+      "bytes": 100609
+    },
+    {
+      "page": 40,
+      "file": "p40.jpg",
+      "bytes": 34817
+    }
+  ],
+  "sections": {
+    "1": [
+      34,
+      35
+    ],
+    "2": [
+      36,
+      37
+    ],
+    "3": [
+      38
+    ],
+    "4": [
+      39,
+      40
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

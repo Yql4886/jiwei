@@ -1,0 +1,64 @@
+{
+  "id": "book-19-test-2",
+  "book": 19,
+  "test": 2,
+  "title": "剑桥雅思 19 · Test 2",
+  "pdf": "Cambridge-IELTS-19.pdf",
+  "pages": [
+    {
+      "page": 32,
+      "file": "p32.jpg",
+      "bytes": 42578
+    },
+    {
+      "page": 33,
+      "file": "p33.jpg",
+      "bytes": 61117
+    },
+    {
+      "page": 34,
+      "file": "p34.jpg",
+      "bytes": 85398
+    },
+    {
+      "page": 35,
+      "file": "p35.jpg",
+      "bytes": 62508
+    },
+    {
+      "page": 36,
+      "file": "p36.jpg",
+      "bytes": 61375
+    },
+    {
+      "page": 37,
+      "file": "p37.jpg",
+      "bytes": 81166
+    },
+    {
+      "page": 38,
+      "file": "p38.jpg",
+      "bytes": 94217
+    }
+  ],
+  "sections": {
+    "1": [
+      32,
+      33
+    ],
+    "2": [
+      34,
+      35
+    ],
+    "3": [
+      36,
+      37
+    ],
+    "4": [
+      38
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

@@ -55,7 +55,7 @@
   min-height: var(--row);
   padding: var(--sp-2) var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-card);
 }
 
@@ -91,7 +91,7 @@
   gap: var(--sp-2);
   padding: var(--sp-3);
   border-radius: var(--radius-card);
-  border: 1px solid var(--border);
+  border: none;
   background: var(--surface);
 }
 
@@ -141,15 +141,37 @@
   align-items: center;
   text-align: center;
   gap: var(--sp-3);
-  padding: var(--sp-6) var(--sp-4);
+  padding: var(--sp-8) var(--sp-4);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+
+[data-theme='dark'] .state {
+  box-shadow: var(--card-edge);
 }
 
 .state-icon {
-  color: var(--gray-icon);
+  color: var(--text-faint);
   line-height: 0;
+}
+
+/* 品牌插画 120px：空态唯一的视觉记忆点 */
+.state-illustration {
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  margin-bottom: var(--sp-1);
+  border-radius: var(--radius-chip);
+  color: var(--brand);
+  line-height: 0;
+}
+
+.state-illustration svg {
+  width: 100%;
+  height: 100%;
 }
 
 .state-icon-error {
@@ -159,14 +181,15 @@
 .state-title {
   font-size: var(--fs-title-2);
   font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
   color: var(--text);
 }
 
 .state-desc {
   font-size: var(--fs-subheadline);
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--text-muted);
-  max-width: 24rem;
+  max-width: 22rem;
 }
 
 .state-hint {
@@ -175,13 +198,14 @@
   max-width: 24rem;
 }
 
+/* 一主一次、上下排列：不做「两个等宽等高」并排（P1-11 选择成本） */
 .state-actions {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   width: 100%;
   max-width: 20rem;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 /* ── 内联提示条 ─────────────────────────────────────────── */
@@ -192,7 +216,7 @@
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius-card);
-  border: 1px solid var(--border);
+  border: none;
   background: var(--surface);
   font-size: var(--fs-subheadline);
   line-height: 1.5;
@@ -309,9 +333,12 @@
 }
 
 .timer-time {
-  font-size: min(4rem, 30cqw);
+  /* 三重上限：4rem（正常字号）/ 30cqw（环的宽度）/ 19vw（环被 76vw 封顶时的兜底）。
+     只写 4rem 的话，200% 字号下数字会撑出圆环（环的宽度被 76vw 卡住，不会跟着变大）。 */
+  font-size: min(3.75rem, 26cqw, 17vw);
   line-height: 1.1;
   font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── 柱状图的 0 值基线（原来 0 也画 4% 柱，看起来像有数据） ── */
@@ -372,7 +399,7 @@
 
 .capability-list {
   list-style: none;
-  margin: 0 0 var(--sp-3);
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -380,12 +407,12 @@
 
 .capability-list li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   min-height: var(--row);
-  padding: var(--sp-2) 0;
-  border-bottom: 0.5px solid var(--border);
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-subheadline);
 }
 
@@ -393,8 +420,17 @@
   border-bottom: none;
 }
 
-.capability-list span {
+/* 左侧「图标 + 名称」：不再是裸文字，和右侧状态形成两列 */
+.capability-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
   flex: none;
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+.capability-label svg {
   color: var(--text-muted);
 }
 
@@ -404,6 +440,50 @@
   overflow-wrap: anywhere;
 }
 
+/* 右侧「状态 + 去设置」：状态可换行，按钮不压缩 */
+.capability-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  color: var(--text);
+}
+
+.capability-value strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.capability-value .btn {
+  flex: none;
+}
+
+/* 状态表达：图标 + 语义色，而不是整行亮绿文字（方案 P2-02 / 9.2） */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem var(--sp-2);
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-footnote);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.status-pill.is-ok {
+  color: var(--green-text);
+  background: var(--green-soft);
+}
+
+.status-pill.is-warn {
+  color: var(--orange-text);
+  background: var(--warn-bg);
+}
+
+/* 兼容旧类名（其它页面仍在用纯文字状态） */
 .ok-text {
   color: var(--green-text);
 }
@@ -502,27 +582,6 @@
   color: var(--text-muted);
 }
 
-/* ── 统一返回按钮（PageBack）───────────────────────────────
-   .run-back 原来是给 <Link> 用的，现在换成 <button>，
-   需要补回按钮重置与 44pt 热区。 */
-.run-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-height: var(--hit);
-  padding: 0 var(--sp-2) 0 0;
-  background: none;
-  border: none;
-  color: var(--link);
-  font-size: var(--fs-subheadline);
-  font-weight: var(--fw-medium);
-  cursor: pointer;
-}
-
-.run-back:active {
-  opacity: 0.6;
-}
-
 /* ── 题号导航（67 题的三态九宫格） ───────────────────────── */
 
 .qnav-bar {
@@ -532,7 +591,7 @@
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-card);
 }
 
@@ -542,38 +601,7 @@
   font-size: var(--fs-footnote);
 }
 
-/* ── 今日页的「今天做了什么」三格 ───────────────────────── */
-
-.today-progress {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: var(--sp-3);
-}
-
-.progress-cell {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding: var(--sp-3);
-  min-height: var(--hit);
-  color: var(--text);
-}
-
-.progress-label {
-  font-size: var(--fs-caption);
-  color: var(--text-muted);
-}
-
-.progress-cell strong {
-  font-size: var(--fs-title-3);
-  font-weight: var(--fw-bold);
-  line-height: 1.15;
-}
-
-.progress-unit {
-  font-size: var(--fs-caption);
-  color: var(--text-muted);
-}
+/* ── 今日页「今天做了什么」的样式已整体迁到 layout.css（一卡三列 + 零值语义文案） ── */
 
 /* ── 轨迹「点太少」时的说明（不画实线冒充轨迹） ─────────── */
 
@@ -602,6 +630,15 @@
   font-weight: var(--fw-medium);
   display: grid;
   place-items: center;
+  transition: transform var(--dur-release) var(--ease-spring),
+    background-color var(--dur-state) var(--ease-ios),
+    color var(--dur-state) var(--ease-ios);
+}
+
+.qnav-cell:active {
+  transform: scale(0.9);
+  transition-duration: var(--dur-press);
+  transition-timing-function: ease-out;
 }
 
 /* 已答：蓝底 + 底部横条（不只靠颜色） */
@@ -633,8 +670,509 @@
   scroll-margin-top: calc(var(--header-h) + 4.5rem);
 }
 
+/* ── Inset Grouped 行式入口（英语入口 / 习惯模板 / 跑步课程） ── */
+
+.entry-group {
+  background: var(--surface);
+  border-radius: var(--radius-group);
+  overflow: hidden;
+}
+
+.entry-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--sp-3) var(--sp-4);
+  text-align: left;
+  color: var(--text);
+  background: none;
+  transition: background-color 0.12s ease;
+}
+
+.entry-row + .entry-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--sp-4) + 1.75rem + var(--sp-3));
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.entry-row:active {
+  background: var(--press);
+}
+
+.entry-row:disabled {
+  opacity: 0.6;
+}
+
+.entry-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-icon);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: var(--fs-headline);
+  line-height: 1;
+  transition: transform var(--dur-release) var(--ease-spring);
+}
+
+/* 行按下时前置图标跟着缩一下：整行不缩放（会抖），局部缩放更稳 */
+.entry-row:active .entry-icon {
+  transform: scale(0.86);
+  transition-duration: var(--dur-press);
+  transition-timing-function: ease-out;
+}
+
+/* 「专注计时」这类行动入口曾经用暖色图标块。方案 6.6 / P2-04 规定：
+   彩色只用于数据，青才是行动色 —— 所以这一格也回到品牌青（类名保留给旧调用点）。 */
+.entry-icon-warm {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.entry-main strong {
+  font-size: var(--fs-headline);
+  font-weight: var(--fw-medium);
+}
+
+.entry-main > span {
+  font-size: var(--fs-footnote);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.entry-main .entry-meta {
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+/* 试卷行里的标签与元信息（覆盖 .entry-main > span 的通用样式） */
+.entry-main .exam-tag {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+
+.entry-main .exam-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3125rem;
+}
+
+.entry-chevron {
+  flex: none;
+  color: var(--gray-icon);
+}
 
 
 
 
 
+
+
+
+
+/* 启动兼容性提示（老 WebView / 本地数据起不来）
+   方案 P1-16：全屏错误页 = 品牌小苗 + 一句人话 + 自动重试计数 + 两级出口，
+   技术词只出现在「技术详情」折叠区里。 */
+.compat-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.compat-card {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-hero);
+  padding: var(--sp-6) var(--sp-5);
+  box-shadow: var(--shadow-2);
+}
+
+[data-theme='dark'] .compat-card {
+  box-shadow: var(--card-edge);
+}
+
+.compat-illustration {
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  color: var(--brand);
+  line-height: 0;
+}
+
+.compat-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.compat-title {
+  margin: var(--sp-2) 0 var(--sp-2);
+  font-size: var(--fs-title-2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+}
+
+.compat-body {
+  margin: 0 0 var(--sp-3);
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-size: var(--fs-subheadline);
+}
+
+.compat-retry {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-footnote);
+  color: var(--orange-text);
+}
+
+.compat-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.compat-details {
+  width: 100%;
+  margin-top: var(--sp-4);
+  text-align: left;
+  font-size: var(--fs-footnote);
+  color: var(--text-faint);
+}
+
+.compat-details summary {
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.compat-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border-radius: var(--radius-btn);
+  background: var(--surface-2);
+  word-break: break-all;
+}
+
+.compat-err {
+  color: var(--red-text);
+}
+
+.compat-hint {
+  margin: var(--sp-2) 0 0;
+  line-height: 1.6;
+  color: var(--text-faint);
+}
+
+/* ============================================================
+   App 内启动页（附录 B §5.2 / §5.3：3D 静帧 + DOM 字标 + 首次视频）
+   ------------------------------------------------------------
+   三层叠在一起，从下到上：
+     1) 9:20 3D 静帧（cover 铺满）—— 与 Android 11 窗口背景同一构图
+     2) 首次安装 / 更新才出现的 1.8s 视频层（静音、可跳过）
+     3) DOM 字标 + 进度线（文字永远不进 3D 图）
+   底色用 #0B2426：静帧还没解码出来时露出的也是品牌底色，不会白闪。
+   ============================================================ */
+
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-splash);
+  overflow: hidden;
+  background: #0b2426;
+  transition: opacity 240ms var(--ease-standard);
+  /* 启动页期间不响应任何点击，避免误触到下面的主页；
+     首次视频需要“点击任意位置跳过”，所以 first-run 时打开指针事件 */
+  pointer-events: auto;
+}
+
+.app-splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-splash-media {
+  position: absolute;
+  inset: 0;
+}
+
+.app-splash-still,
+.app-splash-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 视频层淡入 120ms：首帧与静帧同一构图，所以不会看到「黑一下再出画面」 */
+.app-splash-video {
+  animation: splash-video-in 120ms var(--ease-standard) both;
+}
+
+@keyframes splash-video-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 回滚路径：3D 资产不可用时的扁平小苗（v1.1 观感） */
+.app-splash-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #071617 0%, #0b2b2d 46%, #0e3a3b 100%);
+}
+
+.app-splash-flat svg {
+  width: 6rem;
+  height: 6rem;
+  position: relative;
+}
+
+/* 光环：6s/圈缓慢旋转，只有一圈 1px 亮弧，不做粒子（扁平回滚版用） */
+.app-splash-halo {
+  position: absolute;
+  width: 11.25rem;
+  height: 11.25rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(63, 212, 194, 0) 0deg,
+    rgba(63, 212, 194, 0.55) 40deg,
+    rgba(63, 212, 194, 0) 90deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 98%, #000 99%);
+  mask: radial-gradient(closest-side, transparent 98%, #000 99%);
+  animation: splash-halo 6s linear infinite;
+}
+
+@keyframes splash-halo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 字标位置按 9:20 静帧的构图固定：主体中心 42%、光晕到 58%，
+   字标 63% / 进度线 68.5% / 慢提示 73% —— 都在光晕之下，不压主体。 */
+.app-splash-word {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  transform: translateX(-50%);
+  font-size: 1.75rem;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.08em;
+  color: #f2f6f5;
+  opacity: 0;
+  animation: splash-word-in 120ms var(--ease-standard) 80ms forwards;
+}
+
+@keyframes splash-word-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 进度线 96×3：0 → 90% 用 900ms，到位后停住（不跑满，跑满等于骗人） */
+.app-splash-progress {
+  position: absolute;
+  left: 50%;
+  top: 68.5%;
+  transform: translateX(-50%);
+  width: 6rem;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.app-splash-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: #3fd4c2;
+  animation: splash-progress 900ms var(--ease-standard) forwards;
+}
+
+@keyframes splash-progress {
+  to {
+    width: 90%;
+  }
+}
+
+.app-splash-hint {
+  position: absolute;
+  left: 50%;
+  top: 73%;
+  transform: translateX(-50%);
+  font-size: var(--fs-caption);
+  color: rgba(242, 246, 245, 0.72);
+  white-space: nowrap;
+}
+
+/* 首次视频的跳过提示：低调放在手势区上方，不抢品牌画面 */
+.app-splash-skip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  font-size: var(--fs-caption);
+  color: rgba(242, 246, 245, 0.62);
+}
+
+/* ── 今日页骨架：与真布局 1:1（方案 P1-17） ───────────────── */
+
+.sk-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.sk-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.sk-sprout-block {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 40%,
+    var(--skeleton) 80%
+  );
+  background-size: 200% 100%;
+  animation: sk-sweep 1.4s linear infinite;
+}
+
+.sk-cta {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  border-radius: var(--radius-btn);
+  background-color: var(--skeleton);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 40%,
+    var(--skeleton) 80%
+  );
+  background-size: 200% 100%;
+  animation: sk-sweep 1.4s linear infinite;
+}
+
+.sk-indicator {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--separator);
+  box-shadow: var(--shadow-1);
+}
+
+.sk-indicator-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  min-height: 4rem;
+  background: var(--surface);
+}
+
+.sk-habits {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-group);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.sk-habit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--row);
+  padding: var(--sp-2) var(--sp-4);
+}
+
+.sk-habit-row + .sk-habit-row {
+  border-top: 1px solid var(--separator);
+}
+
+.sk-habit-row .sk-dot {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.sk-check {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--skeleton);
+}
+
+/* 骨架屏持续超过 1.5s 才出现的说明（方案 P1-17）。
+   放在骨架上方、与标题左对齐，颜色用辅助文字档，不抢骨架的视觉。 */
+.loading-hint {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-footnote);
+  color: var(--text-faint);
+}

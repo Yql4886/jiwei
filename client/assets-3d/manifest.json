@@ -1,0 +1,40 @@
+{
+  "source": "3a83379533ea4c7db596e974f6a24db0_watermarked.png",
+  "sourceSha256": "dabc0e749c429f07",
+  "palette": {
+    "ink": "#0B2426",
+    "mint": "#3FD4C2",
+    "coral": "#FF7A3D"
+  },
+  "subjectBBox": [
+    1372,
+    506,
+    3706,
+    2764
+  ],
+  "icon": {
+    "subjectHeightRatio": 0.61,
+    "note": "66/108 安全区"
+  },
+  "splash": {
+    "aspect": "9:20",
+    "subjectWidthRatio": 0.48,
+    "subjectCenterY": 0.42
+  },
+  "video": {
+    "built": true,
+    "durationSec": 1.8,
+    "fps": 30,
+    "size": "720x1600",
+    "primary": "webm/vp9",
+    "fallback": "mp4/h264",
+    "bytes": {
+      "webm": 26899,
+      "mp4": 53365
+    },
+    "audio": false,
+    "watermark": false,
+    "kind": "still-motion"
+  },
+  "watermarkGuarded": true
+}

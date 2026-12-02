@@ -1,0 +1,81 @@
+{
+  "id": "book-04-test-2",
+  "book": 4,
+  "test": 2,
+  "title": "剑桥雅思 4 · Test 2",
+  "pdf": "Cambridge-IELTS-04.pdf",
+  "pages": [
+    {
+      "page": 33,
+      "file": "p33.jpg",
+      "bytes": 70903
+    },
+    {
+      "page": 34,
+      "file": "p34.jpg",
+      "bytes": 61175
+    },
+    {
+      "page": 35,
+      "file": "p35.jpg",
+      "bytes": 61904
+    },
+    {
+      "page": 36,
+      "file": "p36.jpg",
+      "bytes": 111158
+    },
+    {
+      "page": 37,
+      "file": "p37.jpg",
+      "bytes": 97114
+    },
+    {
+      "page": 38,
+      "file": "p38.jpg",
+      "bytes": 93423
+    },
+    {
+      "page": 39,
+      "file": "p39.jpg",
+      "bytes": 96439
+    },
+    {
+      "page": 40,
+      "file": "p40.jpg",
+      "bytes": 58875
+    },
+    {
+      "page": 41,
+      "file": "p41.jpg",
+      "bytes": 85439
+    },
+    {
+      "page": 42,
+      "file": "p42.jpg",
+      "bytes": 46287
+    }
+  ],
+  "sections": {
+    "1": [
+      33,
+      34,
+      35
+    ],
+    "2": [
+      36
+    ],
+    "3": [
+      38,
+      39
+    ],
+    "4": [
+      40,
+      41,
+      42
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

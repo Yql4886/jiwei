@@ -76,9 +76,11 @@ export function simplifyPath<T extends { lat: number; lon: number }>(
   return points.filter((_, i) => keep[i] === 1);
 }
 
-/** 秒/公里 → 5'30" */
+/** 秒/公里 → 5'30"。不可信的值统一显示 --'--"（P1-04：以前会四舍五入成 0'00"） */
 export function formatPace(secondsPerKm: number | null | undefined): string {
-  if (!secondsPerKm || !Number.isFinite(secondsPerKm) || secondsPerKm <= 0) return "--'--\"";
+  if (!secondsPerKm || !Number.isFinite(secondsPerKm)) return "--'--\"";
+  /* 30s/km 以下或 30min/km 以上都不是人能跑出来的配速，按无效处理 */
+  if (secondsPerKm < 30 || secondsPerKm > 1800) return "--'--\"";
   const total = Math.round(secondsPerKm);
   const m = Math.floor(total / 60);
   const s = total % 60;

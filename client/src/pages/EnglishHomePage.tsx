@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Library, PenLine, Sparkles } from 'lucide-react';
+import { GraduationCap, Library, PenLine, Sparkles, ChevronRight } from 'lucide-react';
 import { api } from '../api';
 import type { DictStats, IeltsOverview } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
@@ -24,14 +24,13 @@ export default function EnglishHomePage() {
   }, []);
 
   return (
-    <div className="page">
+    <div className="page page-english">
       <section className="english-hero glass-card">
-        <p className="eyebrow">英语</p>
-        <h1>词典 · 模考 · 雅思</h1>
+        <h2>学习概览</h2>
         <div className="english-stats">
           <div>
             <strong>{stats?.wordCount ?? '—'}</strong>
-            <span>词库词条</span>
+            <span>自建词条</span>
           </div>
           <div>
             <strong>{stats?.bookCount ?? 0}</strong>
@@ -49,26 +48,46 @@ export default function EnglishHomePage() {
       </section>
 
       <section className="section">
-        <div className="english-grid">
-          <Link to="/english/dict" className="english-card glass-card">
-            <Library size={22} />
-            <strong>查词词典</strong>
-            <span>本地词库优先，含音标、释义、例句与生词本</span>
+        <div className="entry-group">
+          <Link to="/english/dict" className="entry-row">
+            <span className="entry-icon" aria-hidden="true">
+              <Library size={18} />
+            </span>
+            <span className="entry-main">
+              <strong>查词词典</strong>
+              <span>本地词库优先，含音标、释义、例句与生词本</span>
+            </span>
+            <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
           </Link>
-          <Link to="/english/exam" className="english-card glass-card">
-            <GraduationCap size={22} />
-            <strong>英语模考</strong>
-            <span>四级 / 六级 / 考研 / 高考，客观题自动判分</span>
+          <Link to="/english/exam" className="entry-row">
+            <span className="entry-icon" aria-hidden="true">
+              <GraduationCap size={18} />
+            </span>
+            <span className="entry-main">
+              <strong>英语模考</strong>
+              <span>四级 / 六级 / 考研 / 高考，客观题自动判分</span>
+            </span>
+            <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
           </Link>
-          <Link to="/english/ielts" className="english-card glass-card">
-            <Sparkles size={22} />
-            <strong>雅思模考</strong>
-            <span>阅读换算 band · 听力文稿版 · 写作范文 · 口语录音</span>
+          <Link to="/english/ielts" className="entry-row">
+            <span className="entry-icon" aria-hidden="true">
+              <Sparkles size={18} />
+            </span>
+            <span className="entry-main">
+              <strong>雅思模考</strong>
+              <span>阅读换算 band · 听力文稿版 · 写作范文 · 口语录音</span>
+            </span>
+            <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
           </Link>
-          <Link to="/timer" className="english-card glass-card">
-            <PenLine size={22} />
-            <strong>专注计时</strong>
-            <span>背单词、刷题用番茄钟，完成后可顺带打卡</span>
+          <Link to="/timer" className="entry-row">
+            <span className="entry-icon entry-icon-warm" aria-hidden="true">
+              <PenLine size={18} />
+            </span>
+            <span className="entry-main">
+              <strong>专注计时</strong>
+              <span>背单词、刷题用番茄钟，完成后可顺带打卡</span>
+            </span>
+            <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
           </Link>
         </div>
       </section>

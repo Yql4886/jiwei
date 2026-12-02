@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Clock, Trash2 } from 'lucide-react';
+import { ChevronRight, ClipboardList, Clock, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
@@ -8,7 +8,6 @@ import { formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import type { AttemptSummary, ExamListItem } from '../types';
 import { SkeletonRows } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 import { describeFailure } from '../lib/errors';
 
 const TYPE_LABELS: Record<string, string> = {
@@ -66,7 +65,6 @@ export default function ExamListPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/english" label="英语" />
         <h1>英语模考</h1>
         <p className="muted">四套卷子均为原创题：词汇语法、完形、阅读自动判分，翻译与写作给范文与自查清单。</p>
       </section>
@@ -78,18 +76,26 @@ export default function ExamListPage() {
         {loading ? (
           <SkeletonRows count={3} />
         ) : (
-          <div className="exam-grid">
+          <div className="entry-group">
             {papers.map((paper) => (
-              <Link key={paper.id} to={`/english/exam/${paper.id}`} className="exam-card glass-card">
-                <span className="exam-tag">{TYPE_LABELS[paper.type] ?? paper.type}</span>
-                <strong>{paper.title}</strong>
-                <span className="exam-meta">
-                  <ClipboardList size={14} />
-                  {paper.totalQuestions} 道客观题
-                  <Clock size={14} />
-                  {paper.durationMinutes} 分钟
+              <Link key={paper.id} to={`/english/exam/${paper.id}`} className="entry-row">
+                <span className="entry-icon" aria-hidden="true">
+                  <ClipboardList size={18} />
                 </span>
-                <em>{paper.sections.map((section) => section.title).join(' · ')}</em>
+                <span className="entry-main">
+                  <span className="exam-tag">{TYPE_LABELS[paper.type] ?? paper.type}</span>
+                  <strong>{paper.title}</strong>
+                  <span className="exam-meta">
+                    <ClipboardList size={14} />
+                    {paper.totalQuestions} 道客观题
+                    <Clock size={14} />
+                    {paper.durationMinutes} 分钟
+                  </span>
+                  <span className="entry-meta">
+                    {paper.sections.map((section) => section.title).join(' · ')}
+                  </span>
+                </span>
+                <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
               </Link>
             ))}
           </div>
@@ -105,7 +111,7 @@ export default function ExamListPage() {
         ) : (
           <div className="run-list">
             {attempts.map((attempt) => (
-              <div key={attempt.id} className="run-list-row glass-card">
+              <div key={attempt.id} className="run-list-row">
                 <Link to={`/english/attempt/${attempt.id}`} className="run-list-link">
                   <span className="run-list-icon">
                     <ClipboardList size={18} />

@@ -10,7 +10,6 @@ import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { AttemptFull, ExamReview, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 import { describeFailure } from '../lib/errors';
 
 /** 交卷时把翻译与写作合并存进 writing 字段，回看时再拆开 */
@@ -98,7 +97,6 @@ export default function AttemptResultPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/english/exam" label="模考" />
         <h1>{attempt.paperTitle}</h1>
         <p className="muted">
           {formatDateTimeLabel(attempt.createdAt)} · 用时{' '}

@@ -8,7 +8,6 @@ import { formatDateTimeLabel } from '../lib/date';
 import type { RunSummary, RunningStats } from '../types';
 import RunDraftCard from '../components/RunDraftCard';
 import { SkeletonRows } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 
 export default function RunHistoryPage() {
   const { showToast } = useToast();
@@ -41,7 +40,6 @@ export default function RunHistoryPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/run" label="跑步" />
         <h1>全部记录</h1>
         <p className="muted">
           共 {stats?.totalRuns ?? 0} 次 · 累计 {formatKm(stats?.totalDistanceMeters ?? 0)} 公里 ·{' '}
@@ -64,7 +62,7 @@ export default function RunHistoryPage() {
       ) : (
         <div className="run-list">
           {runs.map((run) => (
-            <Link key={run.id} to={`/run/${run.id}`} className="run-list-row glass-card">
+            <Link key={run.id} to={`/run/${run.id}`} className="run-list-row">
               <span className="run-list-icon">
                 <Flame size={18} />
               </span>

@@ -1,0 +1,58 @@
+{
+  "id": "book-18-test-3",
+  "book": 18,
+  "test": 3,
+  "title": "剑桥雅思 18 · Test 3",
+  "pdf": "Cambridge-IELTS-18.pdf",
+  "pages": [
+    {
+      "page": 57,
+      "file": "p57.jpg",
+      "bytes": 119043
+    },
+    {
+      "page": 58,
+      "file": "p58.jpg",
+      "bytes": 66982
+    },
+    {
+      "page": 59,
+      "file": "p59.jpg",
+      "bytes": 108577
+    },
+    {
+      "page": 60,
+      "file": "p60.jpg",
+      "bytes": 57356
+    },
+    {
+      "page": 61,
+      "file": "p61.jpg",
+      "bytes": 85448
+    },
+    {
+      "page": 62,
+      "file": "p62.jpg",
+      "bytes": 120308
+    }
+  ],
+  "sections": {
+    "1": [
+      57
+    ],
+    "2": [
+      58,
+      59
+    ],
+    "3": [
+      60,
+      61
+    ],
+    "4": [
+      62
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

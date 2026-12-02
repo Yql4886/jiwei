@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import QuestionReview from '../components/QuestionReview';
+import { PaperReviewList, PaperScoreGrid } from '../components/IeltsPaperResult';
 import { api } from '../api';
 import { useToast } from '../hooks/useToast';
 import { formatClock, formatRunDuration } from '../lib/geo';
 import { formatDateTimeLabel } from '../lib/date';
 import { wordCount } from '../lib/text';
-import type { AttemptFull, QuestionDetail } from '../types';
+import type { AttemptFull, IeltsPaperItemResult, QuestionDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 import { describeFailure } from '../lib/errors';
+
+/* 真题（页面镜像）的判分明细与结构化题目的明细形状不同：前者按题号，后者按题目 id */
+function isPaperItem(value: unknown): value is IeltsPaperItemResult {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.no === 'number' && Array.isArray(item.answers) && typeof item.yours === 'string';
+}
+
+const PAPER_ID = /^book-\d{1,2}-test-\d+$/;
 
 const KIND_LABELS: Record<string, string> = {
   'ielts-reading': '雅思阅读',
@@ -37,6 +46,18 @@ export default function IeltsAttemptPage() {
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const paperItems = useMemo(
+    () => ((attempt?.detail ?? []) as unknown[]).filter(isPaperItem),
+    [attempt]
+  );
+  const isPaper = paperItems.length > 0;
+  /* 练习卷不判分：明细里没有正确答案，页面就不能说"做错了" */
+  const practice = isPaper && paperItems.every((item) => item.answers.length === 0);
+  const retryTo =
+    isPaper && PAPER_ID.test(attempt?.paperId ?? '')
+      ? `/english/ielts/listening/paper/${attempt?.paperId}`
+      : (KIND_ROUTES[attempt?.kind ?? ''] ?? '/english/ielts');
 
   async function remove() {
     setDeleting(true);
@@ -87,7 +108,6 @@ export default function IeltsAttemptPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/english/ielts" label="雅思" />
         <h1>{KIND_LABELS[attempt.kind] ?? '雅思练习'}</h1>
         <p className="muted">
           {formatDateTimeLabel(attempt.createdAt)} · 用时{' '}
@@ -121,17 +141,28 @@ export default function IeltsAttemptPage() {
           )}
         </div>
         <div className="score-actions">
-          <Link
-            to={KIND_ROUTES[attempt.kind] ?? '/english/ielts'}
-            className="btn btn-secondary btn-small"
-          >
+          <Link to={retryTo} className="btn btn-secondary btn-small">
             <RotateCcw size={15} aria-hidden="true" />
-            再练一次
+            {isPaper ? '再做这套' : '再练一次'}
           </Link>
         </div>
       </section>
 
-      {questions.length > 0 && <QuestionReview questions={questions} detail={attempt.detail} />}
+      {isPaper ? (
+        <section className="section">
+          <div className="section-head">
+            <h2>{practice ? '我提交的答案' : '逐题明细'}</h2>
+            <span className="muted">{paperItems.length} 题</span>
+          </div>
+          <PaperScoreGrid items={paperItems} practice={practice} />
+          <PaperReviewList items={paperItems} practice={practice} />
+          <p className="field-hint">
+            想对照原卷复习，点上面的「再做这套」回到这套题（答题卡会重新开始）。
+          </p>
+        </section>
+      ) : (
+        questions.length > 0 && <QuestionReview questions={questions} detail={attempt.detail} />
+      )}
 
       {attempt.kind === 'ielts-writing' && (
         <section className="section">

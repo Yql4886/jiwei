@@ -11,7 +11,6 @@ import { findPlan } from '../lib/runPlans';
 import { formatDateTimeLabel } from '../lib/date';
 import type { RunDetail } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 import { describeFailure } from '../lib/errors';
 
 export default function RunDetailPage() {
@@ -73,7 +72,6 @@ export default function RunDetailPage() {
   return (
     <div className="page">
       <section className="glass-card run-detail-head">
-        <PageBack fallbackTo="/run" label="跑步" />
         <h1>{plan.id === 'free' ? '自由跑' : plan.name}</h1>
         <p className="muted">
           {formatDateTimeLabel(run.startedAt)} 开始 · 用时 {formatRunDuration(run.durationSeconds)}
@@ -82,32 +80,32 @@ export default function RunDetailPage() {
       </section>
 
       <section className="run-metrics">
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>距离</span>
           <strong>{formatKm(run.distanceMeters)}</strong>
           <small>公里</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>时长</span>
           <strong>{formatClock(run.durationSeconds)}</strong>
           <small>时:分:秒</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>平均配速</span>
           <strong>{formatPace(run.avgPaceSeconds)}</strong>
           <small>每公里</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>最快分段</span>
           <strong>{formatPace(run.bestPaceSeconds)}</strong>
           <small>每公里</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>消耗</span>
           <strong>{run.calories}</strong>
           <small>千卡（估算）</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>分段</span>
           <strong>{run.splits.length}</strong>
           <small>段</small>

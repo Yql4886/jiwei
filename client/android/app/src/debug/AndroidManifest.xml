@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  只在 debug 构建合并（build type 覆盖清单），release 不合并这一份。
+
+  为什么需要：项目 targetSdk 36，Android 默认禁止明文 HTTP。七牛的测试域名
+  tp78bbyoj.hn-bkt.clouddn.com 只有 http:// 能通（https:// 返回 421 + 证书主体不匹配），
+  而「按册下载」与「在线回退」都要走这个域名。演示/联调时用 debug 包放行明文，
+  release 仍然由系统策略拦着——上线前必须把 CDN 换成支持 HTTPS 的自有域名，
+  见 docs/雅思音频分发方案.md。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

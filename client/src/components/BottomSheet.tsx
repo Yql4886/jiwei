@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { registerBackHandler } from '../lib/backButton';
 
 interface BottomSheetProps {
   open: boolean;
@@ -36,6 +38,25 @@ export default function BottomSheet({
   const restoreRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
+  /* 弹层打开时锁住背后的页面：手指在遮罩上滑动不会把底层列表一起带走 */
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  /* Android 返回键先关弹层（而不是退出 App）。保存中不可关闭时让返回键穿过去 */
+  useEffect(() => {
+    if (!open || !dismissOnOverlay) return;
+    return registerBackHandler(() => {
+      onClose();
+      return true;
+    });
+  }, [open, dismissOnOverlay, onClose]);
+
   useEffect(() => {
     if (!open) return;
     restoreRef.current = (document.activeElement as HTMLElement | null) ?? null;
@@ -54,6 +75,8 @@ export default function BottomSheet({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        /* 保存中 / 交卷中不能关：与遮罩点击保持同一规则 */
+        if (!dismissOnOverlay) return;
         event.stopPropagation();
         onClose();
         return;
@@ -82,11 +105,13 @@ export default function BottomSheet({
       // 焦点回归触发元素
       restoreRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, onClose, dismissOnOverlay]);
 
   if (!open) return null;
 
-  return (
+  /* 挂到 body：路由容器做了 transform 动画（即使停在 identity 矩阵）会成为
+     position:fixed 的包含块，弹层会被裁在页面区域里、盖不住底部页签。 */
+  return createPortal(
     <div
       className="sheet-overlay"
       onClick={dismissOnOverlay ? onClose : undefined}
@@ -110,6 +135,7 @@ export default function BottomSheet({
         </div>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

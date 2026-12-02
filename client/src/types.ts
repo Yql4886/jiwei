@@ -1,7 +1,11 @@
+export type AccentPreset = 'teal' | 'amber' | 'indigo';
+
 export interface Profile {
   id: number;
   username: string;
   themeMode: 'auto' | 'light' | 'dark';
+  /** 主题色预设（TC-42）；老数据没有这个字段时按 teal 处理 */
+  accent?: AccentPreset;
 }
 
 export interface HabitStats {
@@ -21,6 +25,8 @@ export interface Habit {
   weekdays: number[];
   reminderTime: string | null;
   reminderEnabled: boolean;
+  /** 今天的打卡记录 id（没打卡为 null）：冷启动后撤销打卡要靠它 */
+  todayCheckinId?: number | null;
   stats: HabitStats;
 }
 
@@ -115,7 +121,8 @@ export interface DictWord {
 
 export interface DictLookupResult {
   entry: DictWord | null;
-  source: 'local' | 'api' | 'none';
+  /** local = 本地库（含用户导入）；ecdict = 内置离线词库；api = 联网兜底 */
+  source: 'local' | 'ecdict' | 'api' | 'none';
   onlineEnabled: boolean;
 }
 
@@ -137,6 +144,8 @@ export interface DictHistoryItem {
 
 export interface DictStats {
   wordCount: number;
+  /** 内置离线词库（ECDICT 裁剪版）的词条数 */
+  bundledCount?: number;
   bookCount: number;
   masteryCounts: number[];
   lookupCount: number;
@@ -307,4 +316,54 @@ export interface QuestionDetail {
   explanation: string;
   type?: string;
   sectionTitle: string;
+}
+
+/* ---------------- 雅思听力真题（页面镜像） ---------------- */
+
+export interface IeltsPaperSummary {
+  id: string;
+  book: number;
+  test: number;
+  title: string;
+  pageCount: number;
+  questionCount: number;
+  scored: boolean;
+  answerSource: 'manual' | 'draft' | 'none';
+}
+
+export interface IeltsPaperPageRef {
+  page: number;
+  url: string;
+}
+
+export interface IeltsPaperDetail {
+  id: string;
+  book: number;
+  test: number;
+  title: string;
+  questionCount: number;
+  scored: boolean;
+  answerSource: 'manual' | 'draft' | 'none';
+  /** 第几节 → 该节页码 */
+  sections: Record<string, number[]>;
+  pages: IeltsPaperPageRef[];
+}
+
+export interface IeltsPaperItemResult {
+  no: number;
+  answers: string[];
+  yours: string;
+  correct: boolean;
+  /** 拼写只差一个字母：不计分，但结果页会标出来 */
+  nearMiss: boolean;
+}
+
+export interface IeltsPaperSubmitResult {
+  attempt: AttemptSummary;
+  band: number | null;
+  /** 练习模式（这套题没有可靠答案）：不判分，score 为 null */
+  practice?: boolean;
+  score: { correct: number; total: number; scorePercent: number } | null;
+  result: IeltsPaperItemResult[];
+  checkin: { id: number } | null;
 }

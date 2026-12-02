@@ -10,26 +10,26 @@ import type {
   DictStats,
   DictWord,
 } from '../types';
-import PageBack from '../components/PageBack';
 import { describeFailure } from '../lib/errors';
+import { speakText } from '../lib/speak';
 
 const MASTERY_LABELS = ['新词', '眼熟', '会用', '掌握'];
-
-function speak(text: string) {
-  try {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.95;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    // 浏览器不支持朗读时忽略
-  }
-}
 
 export default function DictPage() {
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  /* 朗读：App 里走原生 TTS（WebView 不支持 speechSynthesis），Web 走浏览器语音。
+     不支持时给一条明确提示，避免「点了没反应」的无反馈。 */
+  const handleSpeak = useCallback(
+    async (text: string) => {
+      const ok = await speakText(text, 'en-US');
+      if (!ok) {
+        showToast('当前环境没有可用的语音引擎（App 内需要系统 TTS）', { variant: 'danger' });
+      }
+    },
+    [showToast]
+  );
 
   /* 三个分区做成 tab：搜索框始终在最上面，下面切换「词条 / 生词本 / 导入」，
      并支持 ?tab=book 深链（方案 §2.4 / §4.4.2） */
@@ -57,9 +57,15 @@ export default function DictPage() {
   const [history, setHistory] = useState<DictHistoryItem[]>([]);
   const [stats, setStats] = useState<DictStats | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-  const [importFormat, setImportFormat] = useState<'csv' | 'json'>('json');
+  const [importFormat, setImportFormat] = useState<'lines' | 'csv' | 'json'>('lines');
   const [importText, setImportText] = useState('');
   const [importing, setImporting] = useState(false);
+  const [importPreview, setImportPreview] = useState<{
+    total: number;
+    preview: DictWord[];
+    skipped: number;
+    errors: string[];
+  } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const loadBook = useCallback(async () => {
@@ -91,7 +97,11 @@ export default function DictPage() {
         setResult(data);
         setTerm(query);
         if (!data.entry) {
-          showToast(data.onlineEnabled ? '没有查到这个词' : '本地词库没有这个词，可在设置里开启联网兜底');
+          showToast(
+            data.onlineEnabled
+              ? '没有查到这个词'
+              : '内置离线词库里没有这个词，可在 .env 里开启联网兜底'
+          );
         }
         await Promise.all([loadSide(), loadBook()]);
       } catch (error) {
@@ -112,8 +122,8 @@ export default function DictPage() {
     }
     const timer = window.setTimeout(() => {
       void api
-        .get<{ results: DictWord[] }>(`/dict/search?q=${encodeURIComponent(query)}&limit=6`)
-        .then((data) => setSuggestions(data.results.filter((item) => item.term !== query)))
+        .get<{ results: DictWord[] }>(`/dict/search?q=${encodeURIComponent(query)}&limit=3`)
+        .then((data) => setSuggestions(data.results.filter((item) => item.term !== query).slice(0, 3)))
         .catch(() => undefined);
     }, 250);
     return () => window.clearTimeout(timer);
@@ -149,6 +159,35 @@ export default function DictPage() {
     }
   }
 
+  /**
+   * 导入分两步（D-13）：先「解析预览」，确认无误再写库。
+   * 解析失败的行逐行给出原因 —— 不再静默跳过，也不再让用户对着「跳过 3 条」猜是哪三行。
+   */
+  async function previewImport(): Promise<void> {
+    if (!importText.trim()) {
+      showToast('先粘贴内容或选择文件', { variant: 'warning' });
+      return;
+    }
+    setImporting(true);
+    try {
+      const data = await api.post<{
+        dryRun: true;
+        total: number;
+        preview: DictWord[];
+        skipped: number;
+        errors: string[];
+      }>('/dict/import', { format: importFormat, text: importText, dryRun: true });
+      setImportPreview(data);
+      if (data.total === 0) {
+        showToast('一条都没解析出来，看看下面的逐行原因', { variant: 'warning' });
+      }
+    } catch (error) {
+      showToast(describeFailure(error, '解析'), { variant: 'danger' });
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function runImport() {
     if (!importText.trim()) {
       showToast('先粘贴内容或选择文件', { variant: 'warning' });
@@ -164,8 +203,8 @@ export default function DictPage() {
         `导入完成：新增/更新 ${data.imported} 条${data.skipped ? `，跳过 ${data.skipped} 条` : ''}`,
         { variant: 'success' }
       );
-      if (data.errors.length > 0) console.warn('导入警告：', data.errors);
       setImportText('');
+      setImportPreview(null);
       await loadSide();
     } catch (error) {
       /* 校验类失败（格式/体量）走 400，网络与服务异常各有各的说法 */
@@ -178,8 +217,9 @@ export default function DictPage() {
   async function handleFile(file: File) {
     const text = await file.text();
     setImportText(text);
+    setImportPreview(null);
     setImportFormat(file.name.toLowerCase().endsWith('.json') ? 'json' : 'csv');
-    showToast(`已读取 ${file.name}，点「开始导入」写入词库`);
+    showToast(`已读取 ${file.name}，先点「预览解析」看能不能认出来`);
   }
 
   const entry = result?.entry ?? null;
@@ -187,11 +227,10 @@ export default function DictPage() {
   return (
     <div className="page">
       <section className="glass-card dict-search-card">
-        <PageBack fallbackTo="/english" label="英语" />
         <div className="dict-search">
           <input
             className="input"
-            placeholder="输入英文单词，回车查询"
+            placeholder="输入英文或中文"
             value={term}
             onChange={(event) => setTerm(event.target.value)}
             onKeyDown={(event) => {
@@ -215,8 +254,8 @@ export default function DictPage() {
         )}
         {stats && (
           <p className="muted dict-meta">
-            本地词库 {stats.wordCount} 条 · 生词本 {stats.bookCount} 条 · 联网兜底{' '}
-            {stats.onlineEnabled ? '开' : '关'}
+            内置离线词库 {stats.bundledCount ?? 0} 条 · 自建 {stats.wordCount} 条 · 生词本{' '}
+            {stats.bookCount} 条 · 联网兜底 {stats.onlineEnabled ? '开' : '关'}
           </p>
         )}
       </section>
@@ -252,6 +291,25 @@ export default function DictPage() {
         </button>
       </div>
 
+      {tab === 'result' && !result && (
+        <section className="glass-card dict-entry dict-empty-result">
+          <p>
+            <Search size={16} aria-hidden="true" /> 输入一个英文或中文词，回车开始查询
+          </p>
+          <p className="muted">
+            断网也能查：内置约 {stats?.bundledCount ?? 0} 条离线词库，中文查英文走本地索引。
+            查过的词会留在这里，点星标可以收进生词本。
+          </p>
+          <div className="dict-empty-actions">
+            {['apple', '跑步', 'diligent'].map((word) => (
+              <button key={word} type="button" className="chip" onClick={() => void lookup(word)}>
+                {word}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {tab === 'result' && result && (
         <section className="glass-card dict-entry">
           {entry ? (
@@ -263,7 +321,7 @@ export default function DictPage() {
                   {entry.pos && <span className="dict-pos">{entry.pos}</span>}
                 </div>
                 <div className="dict-entry-actions">
-                  <button className="icon-button" onClick={() => speak(entry.term)} aria-label="朗读">
+                  <button className="icon-button" onClick={() => void handleSpeak(entry.term)} aria-label="朗读">
                     <Volume2 size={18} />
                   </button>
                   <button
@@ -277,7 +335,13 @@ export default function DictPage() {
               </div>
 
               <span className={`dict-source ${result.source}`}>
-                {result.source === 'local' ? '本地词库' : result.source === 'api' ? '联网查询结果' : ''}
+                {result.source === 'local'
+                  ? '本地词库'
+                  : result.source === 'ecdict'
+                    ? '内置离线词库（ECDICT）'
+                    : result.source === 'api'
+                      ? '联网查询结果'
+                      : ''}
               </span>
 
               {entry.meaningCn && <p className="dict-meaning-cn">{entry.meaningCn}</p>}
@@ -290,7 +354,8 @@ export default function DictPage() {
               )}
               {!entry.meaningCn && (
                 <p className="muted">
-                  在线接口只提供英文释义；把中文释义写进自己的词库可以用「导入词表」。
+                  这条来自在线接口，只有英文释义。查中文词（如「苹果」「跑步」）会走内置中文索引，
+                  中英释义都有，断网也能用。
                 </p>
               )}
               {entry.tags.length > 0 && (
@@ -302,12 +367,43 @@ export default function DictPage() {
               )}
             </>
           ) : (
-            <p className="muted">
-              没查到 <strong>{term}</strong>。
-              {result.onlineEnabled
-                ? '本地词库和联网兜底都没有这个词，试试原形或换个拼写。'
-                : '本地没有这个词；在 .env 里设置 DICT_ONLINE=true（默认开）可以联网兜底。'}
-            </p>
+            <div className="dict-empty-result">
+              <p className="muted">
+                没查到 <strong>{term}</strong>。
+                {result.onlineEnabled
+                  ? '内置离线词库和联网兜底都没有这个词，试试原形或换个拼写。'
+                  : '内置离线词库（约一万多条）里没有这个词；再查不到可在 .env 里设置 DICT_ONLINE=true 联网兜底。'}
+              </p>
+              {/* 无结果时给可执行的下一步，而不是只留一句「没查到」（D-04） */}
+              <div className="dict-empty-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-small"
+                  onClick={() => void lookup(term.slice(0, Math.max(1, term.length - 1)))}
+                  disabled={term.trim().length < 2}
+                >
+                  试着少输一个字
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-small"
+                  onClick={() =>
+                    void addToBook({
+                      term,
+                      phonetic: '',
+                      pos: '',
+                      meaningCn: '',
+                      meaningEn: '',
+                      example: '',
+                      exampleCn: '',
+                      tags: [],
+                    })
+                  }
+                >
+                  先收进生词本
+                </button>
+              </div>
+            </div>
           )}
         </section>
       )}
@@ -345,7 +441,7 @@ export default function DictPage() {
                     {item.word?.phonetic && <span className="dict-phonetic">{item.word.phonetic}</span>}
                   </div>
                   <div className="dict-book-actions">
-                    <button className="icon-button" onClick={() => speak(item.term)} aria-label="朗读">
+                    <button className="icon-button" onClick={() => void handleSpeak(item.term)} aria-label="朗读">
                       <Volume2 size={16} />
                     </button>
                     <button
@@ -387,10 +483,10 @@ export default function DictPage() {
           <div className="glass-card dict-import">
             <div className="segmented">
               <button
-                className={importFormat === 'json' ? 'active' : ''}
-                onClick={() => setImportFormat('json')}
+                className={importFormat === 'lines' ? 'active' : ''}
+                onClick={() => setImportFormat('lines')}
               >
-                JSON
+                单词 + 释义
               </button>
               <button
                 className={importFormat === 'csv' ? 'active' : ''}
@@ -398,19 +494,81 @@ export default function DictPage() {
               >
                 CSV
               </button>
+              <button
+                className={importFormat === 'json' ? 'active' : ''}
+                onClick={() => setImportFormat('json')}
+              >
+                JSON
+              </button>
             </div>
             <p className="muted">
-              JSON 支持 <code>{'[{ "word": "apple", "translation": "苹果" }]'}</code> 这类字段（
-              <code>word/term</code>、<code>translation</code>、<code>definition</code>、
-              <code>phonetic</code> 都认）；CSV 每行一条，列为
-              <code>term,phonetic,pos,meaningCn,meaningEn,example,exampleCn,tags</code>，可带表头。
+              {importFormat === 'lines' ? (
+                <>
+                  <b>一行一个</b>。逗号、制表符、冒号、竖线都是分隔符（取行内第一个）；
+                  整行没有这些分隔符时才按空格切：<code>apple 苹果</code>、
+                  <code>take off,起飞</code>、<code>diligent	勤奋的</code>（中间是制表符）都认；
+                  行首的 <code>1.</code> <code>2、</code> 会自动去掉。
+                </>
+              ) : importFormat === 'csv' ? (
+                <>
+                  CSV 每行一条，列为
+                  <code>term,phonetic,pos,meaningCn,meaningEn,example,exampleCn,tags</code>，可带表头。
+                </>
+              ) : (
+                <>
+                  JSON 支持 <code>{'[{ "word": "apple", "translation": "苹果" }]'}</code> 这类字段（
+                  <code>word/term</code>、<code>translation</code>、<code>definition</code>、
+                  <code>phonetic</code> 都认）。
+                </>
+              )}
             </p>
             <textarea
               className="input dict-import-text"
-              placeholder="把 JSON 数组或 CSV 内容粘贴到这里"
+              placeholder={
+                importFormat === 'lines'
+                  ? '每行一个，例如：\napple 苹果\ntake off 起飞\n3. diligent,勤奋的'
+                  : importFormat === 'csv'
+                    ? 'term,meaningCn 每行一条（可带表头）'
+                    : '把 JSON 数组粘贴到这里'
+              }
               value={importText}
-              onChange={(event) => setImportText(event.target.value)}
+              onChange={(event) => {
+                setImportText(event.target.value);
+                setImportPreview(null);
+              }}
             />
+
+            {importPreview && (
+              <div className="dict-import-preview" role="status">
+                <p>
+                  解析到 <strong className="num">{importPreview.total}</strong> 条
+                  {importPreview.skipped > 0 && (
+                    <>
+                      ，另有 <strong className="num warn-text">{importPreview.skipped}</strong> 行没认出来
+                    </>
+                  )}
+                  。
+                </p>
+                {importPreview.preview.length > 0 && (
+                  <ul className="dict-import-list">
+                    {importPreview.preview.map((word, index) => (
+                      <li key={`${word.term}-${index}`}>
+                        <strong>{word.term}</strong>
+                        <span>{word.meaningCn}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {importPreview.errors.length > 0 && (
+                  <ul className="dict-import-errors">
+                    {importPreview.errors.map((message, index) => (
+                      <li key={index}>{message}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
             <div className="dict-import-actions">
               <input
                 ref={fileRef}
@@ -426,11 +584,25 @@ export default function DictPage() {
                 <Upload size={16} />
                 选择文件
               </button>
+              <button
+                className="btn btn-secondary"
+                onClick={() => void previewImport()}
+                disabled={importing}
+              >
+                预览解析
+              </button>
               <button className="btn btn-primary" onClick={() => void runImport()} disabled={importing}>
                 {importing ? '导入中…' : '开始导入'}
               </button>
               {importText && (
-                <button className="btn btn-ghost btn-icon" onClick={() => setImportText('')} aria-label="清空">
+                <button
+                  className="btn btn-ghost btn-icon"
+                  onClick={() => {
+                    setImportText('');
+                    setImportPreview(null);
+                  }}
+                  aria-label="清空"
+                >
                   <X size={18} />
                 </button>
               )}

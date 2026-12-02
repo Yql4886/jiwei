@@ -1,0 +1,70 @@
+{
+  "id": "book-10-test-2",
+  "book": 10,
+  "test": 2,
+  "title": "剑桥雅思 10 · Test 2",
+  "pdf": "Cambridge-IELTS-10.pdf",
+  "pages": [
+    {
+      "page": 25,
+      "file": "p25.jpg",
+      "bytes": 230879
+    },
+    {
+      "page": 26,
+      "file": "p26.jpg",
+      "bytes": 152358
+    },
+    {
+      "page": 27,
+      "file": "p27.jpg",
+      "bytes": 290830
+    },
+    {
+      "page": 28,
+      "file": "p28.jpg",
+      "bytes": 220567
+    },
+    {
+      "page": 29,
+      "file": "p29.jpg",
+      "bytes": 206158
+    },
+    {
+      "page": 30,
+      "file": "p30.jpg",
+      "bytes": 414117
+    },
+    {
+      "page": 31,
+      "file": "p31.jpg",
+      "bytes": 283049
+    },
+    {
+      "page": 32,
+      "file": "p32.jpg",
+      "bytes": 154641
+    }
+  ],
+  "sections": {
+    "1": [
+      25,
+      26
+    ],
+    "2": [
+      27,
+      28
+    ],
+    "3": [
+      29,
+      30
+    ],
+    "4": [
+      31,
+      32
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

@@ -15,7 +15,10 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@inapp-backend": ["./src/inapp/backend-contract.d.ts"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

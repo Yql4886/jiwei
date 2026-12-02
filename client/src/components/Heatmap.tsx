@@ -5,6 +5,8 @@ import { weekdayNames } from '../lib/date';
 interface HeatmapProps {
   days: HeatmapDay[];
   monthLabel: string;
+  /** 今天（YYYY-MM-DD）：只有它允许用晨光橙标出（方案 §6.5） */
+  today?: string;
 }
 
 /** 0 = 无记录，1–4 = 四档强度（共 5 档，方案 §4.6） */
@@ -30,7 +32,7 @@ function heatLabel(day: HeatmapDay): string {
  * - 每格有 aria-label；原来信息只放在 title 里（触屏没有 hover，读屏也读不到）
  * - 提供「列表视图」作为等价文本，方向键可逐格移动
  */
-export default function Heatmap({ days, monthLabel }: HeatmapProps) {
+export default function Heatmap({ days, monthLabel, today }: HeatmapProps) {
   const [listView, setListView] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
   const cellRefs = useRef<(HTMLElement | null)[]>([]);
@@ -133,10 +135,12 @@ export default function Heatmap({ days, monthLabel }: HeatmapProps) {
             ref={(el) => {
               cellRefs.current[index] = el;
             }}
-            className={`heatmap-cell level-${day.level}`}
+            className={`heatmap-cell level-${day.level}${
+              today && day.date === today ? ' is-today' : ''
+            }`}
             role="gridcell"
             tabIndex={index === focusIndex ? 0 : -1}
-            aria-label={heatLabel(day)}
+            aria-label={`${heatLabel(day)}${today && day.date === today ? '，今天' : ''}`}
             title={heatLabel(day)}
             onFocus={() => setFocusIndex(index)}
           />
@@ -146,8 +150,9 @@ export default function Heatmap({ days, monthLabel }: HeatmapProps) {
       <div className="heatmap-legend">
         <span>{monthLabel}</span>
         <div className="heatmap-scale" aria-hidden="true">
-          <span>少</span>
+          <span>无</span>
           <span className="heatmap-cell level-0" />
+          <span>少</span>
           <span className="heatmap-cell level-1" />
           <span className="heatmap-cell level-2" />
           <span className="heatmap-cell level-3" />

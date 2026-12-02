@@ -1,0 +1,58 @@
+{
+  "id": "book-13-test-3",
+  "book": 13,
+  "test": 3,
+  "title": "剑桥雅思 13 · Test 3",
+  "pdf": "Cambridge-IELTS-13.pdf",
+  "pages": [
+    {
+      "page": 55,
+      "file": "p55.jpg",
+      "bytes": 76738
+    },
+    {
+      "page": 56,
+      "file": "p56.jpg",
+      "bytes": 55647
+    },
+    {
+      "page": 57,
+      "file": "p57.jpg",
+      "bytes": 51493
+    },
+    {
+      "page": 58,
+      "file": "p58.jpg",
+      "bytes": 90307
+    },
+    {
+      "page": 59,
+      "file": "p59.jpg",
+      "bytes": 61209
+    },
+    {
+      "page": 60,
+      "file": "p60.jpg",
+      "bytes": 115092
+    }
+  ],
+  "sections": {
+    "1": [
+      55
+    ],
+    "2": [
+      56,
+      57
+    ],
+    "3": [
+      58,
+      59
+    ],
+    "4": [
+      60
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

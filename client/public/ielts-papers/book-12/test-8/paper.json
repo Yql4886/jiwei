@@ -1,0 +1,58 @@
+{
+  "id": "book-12-test-8",
+  "book": 12,
+  "test": 8,
+  "title": "剑桥雅思 12 · Test 8",
+  "pdf": "Cambridge-IELTS-12.pdf",
+  "pages": [
+    {
+      "page": 74,
+      "file": "p74.jpg",
+      "bytes": 78585
+    },
+    {
+      "page": 75,
+      "file": "p75.jpg",
+      "bytes": 64144
+    },
+    {
+      "page": 76,
+      "file": "p76.jpg",
+      "bytes": 47375
+    },
+    {
+      "page": 77,
+      "file": "p77.jpg",
+      "bytes": 60407
+    },
+    {
+      "page": 78,
+      "file": "p78.jpg",
+      "bytes": 54477
+    },
+    {
+      "page": 79,
+      "file": "p79.jpg",
+      "bytes": 112808
+    }
+  ],
+  "sections": {
+    "1": [
+      74
+    ],
+    "2": [
+      75,
+      76
+    ],
+    "3": [
+      77,
+      78
+    ],
+    "4": [
+      79
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

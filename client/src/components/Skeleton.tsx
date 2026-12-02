@@ -57,6 +57,22 @@ export function SkeletonStats({ count = 4 }: { count?: number }) {
   );
 }
 
+/** 今日页指标条骨架：一卡三列，与真布局同形（不是三张独立卡） */
+export function SkeletonIndicator() {
+  return (
+    <div className="sk-indicator" aria-busy="true" aria-hidden="true">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <span className="sk-indicator-cell" key={index}>
+          <span className="sk-line" style={{ width: '52%', height: '0.625rem' }} />
+          <span className="sk-line" style={{ width: '64%', height: '1.125rem' }} />
+          <span className="sk-line" style={{ width: '44%', height: '0.625rem' }} />
+        </span>
+      ))}
+      <span className="sr-only">正在加载</span>
+    </div>
+  );
+}
+
 export function SkeletonRing({ size = '8rem' }: { size?: string }) {
   return (
     <div
@@ -88,6 +104,47 @@ export function SkeletonPage({ cards = 2 }: { cards?: number }) {
       {Array.from({ length: cards }).map((_, index) => (
         <SkeletonCard key={index} />
       ))}
+      <span className="sr-only">正在加载</span>
+    </div>
+  );
+}
+
+/**
+ * 今日页骨架（方案 P1-17）：
+ * 必须与真布局 **1:1 同形**——Hero（环 + 两行 + 主按钮）→ 指标条 → 习惯行。
+ * 以前是全站一套「胶囊 + 3 行 + 2 个大块」，加载完页面整块跳一下。
+ */
+export function SkeletonToday() {
+  return (
+    <div className="sk-page" aria-busy="true">
+      <div className="sk-hero" aria-hidden="true">
+        <div className="sk-hero-top">
+          <span className="sk-ring" style={{ width: '6rem', height: '6rem' }} />
+          <span className="sk-sprout-block" />
+        </div>
+        <span className="sk-line" style={{ width: '68%', height: '1rem' }} />
+        <span className="sk-cta" />
+      </div>
+
+      <div className="sk-indicator" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <span className="sk-indicator-cell" key={index} />
+        ))}
+      </div>
+
+      <div className="sk-habits" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div className="sk-habit-row" key={index}>
+            <span className="sk-dot" />
+            <span className="sk-row-main">
+              <span className="sk-line" style={{ width: '52%', height: '0.875rem' }} />
+              <span className="sk-line" style={{ width: '34%', height: '0.625rem' }} />
+            </span>
+            <span className="sk-check" />
+          </div>
+        ))}
+      </div>
+
       <span className="sr-only">正在加载</span>
     </div>
   );

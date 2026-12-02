@@ -1,0 +1,64 @@
+{
+  "id": "book-20-test-1",
+  "book": 20,
+  "test": 1,
+  "title": "剑桥雅思 20 · Test 1",
+  "pdf": "Cambridge-IELTS-20.pdf",
+  "pages": [
+    {
+      "page": 3,
+      "file": "p3.jpg",
+      "bytes": 114754
+    },
+    {
+      "page": 4,
+      "file": "p4.jpg",
+      "bytes": 146738
+    },
+    {
+      "page": 5,
+      "file": "p5.jpg",
+      "bytes": 98680
+    },
+    {
+      "page": 6,
+      "file": "p6.jpg",
+      "bytes": 139444
+    },
+    {
+      "page": 7,
+      "file": "p7.jpg",
+      "bytes": 152386
+    },
+    {
+      "page": 8,
+      "file": "p8.jpg",
+      "bytes": 158935
+    },
+    {
+      "page": 9,
+      "file": "p9.jpg",
+      "bytes": 73662
+    }
+  ],
+  "sections": {
+    "1": [
+      3
+    ],
+    "2": [
+      4,
+      5
+    ],
+    "3": [
+      6,
+      7
+    ],
+    "4": [
+      8,
+      9
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

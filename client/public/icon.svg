@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- 应用图标同款：墨青底 + 荧光青小苗 + 晨光橙花（两片真叶，方案 P0-05 重绘版） -->
+  <rect width="120" height="120" rx="26" fill="#0B2426" />
+  <g transform="translate(1 -8)">
+    <path d="M44,101 Q60,107 76,101" fill="none" stroke="#733FD4C2" stroke-width="3" stroke-linecap="round" />
+    <path d="M60,99 C59.4,86 59.4,66 60,52" fill="none" stroke="#3FD4C2" stroke-width="4" stroke-linecap="round" />
+    <path d="M59.5,74 C47,76 37,68 33,56 C46,57 55,64 59.5,74 Z" fill="#333FD4C2" stroke="#3FD4C2" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M60,64 C71,62 81,54 85,42 C73,46 64,53 60,64 Z" fill="#333FD4C2" stroke="#3FD4C2" stroke-width="2.5" stroke-linejoin="round" />
+    <circle cx="60" cy="38" r="9" fill="#FF7A3D" />
+  </g>
+</svg>

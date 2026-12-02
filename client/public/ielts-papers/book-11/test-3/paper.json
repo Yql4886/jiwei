@@ -1,0 +1,70 @@
+{
+  "id": "book-11-test-3",
+  "book": 11,
+  "test": 3,
+  "title": "剑桥雅思 11 · Test 3",
+  "pdf": "Cambridge-IELTS-11.pdf",
+  "pages": [
+    {
+      "page": 55,
+      "file": "p55.jpg",
+      "bytes": 107651
+    },
+    {
+      "page": 56,
+      "file": "p56.jpg",
+      "bytes": 55306
+    },
+    {
+      "page": 57,
+      "file": "p57.jpg",
+      "bytes": 100295
+    },
+    {
+      "page": 58,
+      "file": "p58.jpg",
+      "bytes": 74340
+    },
+    {
+      "page": 59,
+      "file": "p59.jpg",
+      "bytes": 69198
+    },
+    {
+      "page": 60,
+      "file": "p60.jpg",
+      "bytes": 59626
+    },
+    {
+      "page": 61,
+      "file": "p61.jpg",
+      "bytes": 118716
+    },
+    {
+      "page": 62,
+      "file": "p62.jpg",
+      "bytes": 67674
+    }
+  ],
+  "sections": {
+    "1": [
+      55,
+      56
+    ],
+    "2": [
+      57,
+      58
+    ],
+    "3": [
+      59,
+      60
+    ],
+    "4": [
+      61,
+      62
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

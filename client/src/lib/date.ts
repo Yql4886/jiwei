@@ -49,3 +49,17 @@ export function weekdayNames(): string[] {
   return ['日', '一', '二', '三', '四', '五', '六'];
 }
 
+/**
+ * 「周一 周二 周三 周四 周五」这种逐日罗列在 320px 与 200% 字号下会把一行撑成两行。
+ * 常见的连续区间收成一句话（工作日 / 周末），其余保持逐日列出。
+ */
+export function weekdaySummary(days: number[]): string {
+  const sorted = [...new Set(days)].sort((a, b) => a - b);
+  if (sorted.length === 0) return '';
+  if (sorted.length === 7) return '每天';
+  const key = sorted.join(',');
+  if (key === '1,2,3,4,5') return '工作日';
+  if (key === '0,6') return '周末';
+  return sorted.map((d) => `周${weekdayNames()[d]}`).join(' ');
+}
+

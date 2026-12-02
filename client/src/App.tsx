@@ -1,14 +1,16 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Settings, X } from 'lucide-react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { Bell, X } from 'lucide-react';
+import AppNav from './components/AppNav';
 import BottomNav from './components/BottomNav';
 import ErrorBoundary from './components/ErrorBoundary';
 import InlineBanner from './components/InlineBanner';
-import { SkeletonPage } from './components/Skeleton';
-import Sprout from './components/Sprout';
+import { SkeletonPage, SkeletonToday } from './components/Skeleton';
 import { HabitsProvider, useHabits } from './hooks/useHabits';
+import { PageSubtitleProvider } from './hooks/usePageSubtitle';
+import { useTextZoom } from './hooks/useTextZoom';
 import { ProfileProvider } from './hooks/useProfile';
-import { ThemeProvider } from './hooks/useTheme';
+import { ThemeProvider, useTheme } from './hooks/useTheme';
 import {
   ToastProvider,
   useToast,
@@ -17,6 +19,10 @@ import {
 } from './hooks/useToast';
 import TodayPage from './pages/TodayPage';
 import { localDateString } from './lib/date';
+import { applyNativeStatusBar, isNative } from './lib/native';
+import { installBackButton, noteRoute } from './lib/backButton';
+import { syncNativeReminders } from './lib/reminders';
+import { useFocusWatcher } from './hooks/useTimerMachine';
 import { beep, vibrate } from './lib/sound';
 
 // 首屏只加载今日页，其余页面按需分包
@@ -36,6 +42,7 @@ const AttemptResultPage = lazy(() => import('./pages/AttemptResultPage'));
 const IeltsHomePage = lazy(() => import('./pages/IeltsHomePage'));
 const IeltsReadingPage = lazy(() => import('./pages/IeltsReadingPage'));
 const IeltsListeningPage = lazy(() => import('./pages/IeltsListeningPage'));
+const IeltsPaperPage = lazy(() => import('./pages/IeltsPaperPage'));
 const IeltsWritingPage = lazy(() => import('./pages/IeltsWritingPage'));
 const IeltsSpeakingPage = lazy(() => import('./pages/IeltsSpeakingPage'));
 const IeltsAttemptPage = lazy(() => import('./pages/IeltsAttemptPage'));
@@ -100,10 +107,11 @@ function ReminderBanner() {
   }, [habits]);
 
   const current = queue[0];
+  /* 原生壳用系统本地通知，不再叠一层页面内横幅 */
+  if (isNative()) return null;
   if (!current) return null;
 
-  return (
-    <div className="reminder-banner">
+  return (    <div className="reminder-banner">
       <Bell size={18} />
       <div>
         <strong>{current.icon} {current.name}</strong>
@@ -116,48 +124,96 @@ function ReminderBanner() {
   );
 }
 
-/** 顶部导航栏滚动后才出现毛玻璃与分割线（iOS 观感） */
-function useScrolledHeader(): boolean {
-  const [scrolled, setScrolled] = useState(false);
+/** 原生壳：把习惯提醒同步成本地系统通知（Web 端 no-op） */
+function NativeReminderSync() {
+  const { habits } = useHabits();
+  const { showToast } = useToast();
+  const deniedRef = useRef(false);
+  const signature = habits
+    .filter((habit) => habit.reminderEnabled && habit.reminderTime)
+    .map((habit) => `${habit.id}:${habit.name}:${habit.reminderTime}`)
+    .join('|');
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return scrolled;
+    if (!isNative()) return;
+    void syncNativeReminders(habits).then((result) => {
+      /* 权限被拒不能静默：用户以为提醒开着，实际不会响。一次会话只提示一次 */
+      if (result === 'denied' && !deniedRef.current) {
+        deniedRef.current = true;
+        showToast('系统通知权限未开启，打卡提醒暂时不会出现', { variant: 'warning' });
+      }
+    });
+    // 只在提醒配置变化时重排；习惯对象本身每次刷新都会换引用
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  /* 回到前台再补排一次：系统清掉闹钟（重启、省电策略、用户清理）后，
+     只要用户打开过 App，提醒就还能活下去 */
+  useEffect(() => {
+    if (!isNative()) return;
+    const rearm = () => {
+      if (document.visibilityState !== 'visible') return;
+      void syncNativeReminders(habits);
+    };
+    let remove: (() => void) | undefined;
+    void import('@capacitor/app')
+      .then(({ App: CapApp }) => {
+        const handle = CapApp.addListener('appStateChange', (state) => {
+          if (state.isActive) rearm();
+        });
+        remove = () => void handle.then((item) => item.remove());
+      })
+      .catch(() => {
+        /* 没有 App 插件时退回 visibilitychange */
+      });
+    document.addEventListener('visibilitychange', rearm);
+    return () => {
+      document.removeEventListener('visibilitychange', rearm);
+      remove?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  return null;
 }
 
 /**
- * 实测头部高度写入 --header-h。
- * 为什么不能写死：字体放大到 200% 时头部会变高，考试页那条 sticky 信息条
- * 如果还用固定偏移就会被压在头部下面（原实现假设头部正好 48px）。
+ * 专注计时的全局对账器。
+ *
+ * 为什么挂在 Shell 而不是计时页：完成判定必须与「当前在哪个页面」无关 ——
+ * 用户在设置页、在统计页、甚至冷启动后直接进今日页，都要能把已经到点的专注结算掉。
+ *
+ * 点击系统通知进入 App：跳到计时页（该轮已经结算完，页面会直接显示下一阶段）。
  */
-function useMeasuredHeader(): (el: HTMLElement | null) => void {
-  const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
+function FocusTimerWatcher() {
+  useFocusWatcher();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (!headerEl) return;
-    const apply = () => {
-      const h = headerEl.getBoundingClientRect().height;
-      if (h > 0) {
-        document.documentElement.style.setProperty('--header-h', `${Math.round(h)}px`);
-      }
-    };
-    apply();
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(apply);
-      observer.observe(headerEl);
-    }
-    window.addEventListener('orientationchange', apply);
+    if (!isNative()) return;
+    let remove: (() => void) | null = null;
+    let disposed = false;
+    void import('@capacitor/local-notifications')
+      .then(({ LocalNotifications }) =>
+        LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+          const route = (action.notification.extra as { route?: string } | undefined)?.route;
+          if (route) navigate(route);
+        })
+      )
+      .then((handle) => {
+        if (disposed) void handle.remove();
+        else remove = () => void handle.remove();
+      })
+      .catch(() => {
+        /* 插件缺失时忽略 */
+      });
     return () => {
-      observer?.disconnect();
-      window.removeEventListener('orientationchange', apply);
+      disposed = true;
+      remove?.();
     };
-  }, [headerEl]);
+  }, [navigate]);
 
-  return setHeaderEl;
+  return null;
 }
 
 /** 全局离线提示：说清哪些能用、哪些不能。提醒只是页面内提示，不是系统通知 */
@@ -195,6 +251,8 @@ function OfflineBanner() {
     </div>
   );
 }
+
+const ROOT_PATHS = new Set(['/', '/run', '/english', '/habits', '/stats']);
 
 const TOAST_VARIANT_CLASS: Record<ToastVariant, string> = {
   info: '',
@@ -253,42 +311,100 @@ function ToastRegion({
   );
 }
 
+/** 骨架屏超过 1.5s 才出现的说明（方案 P1-17）：
+ *  真机冷启动实测 8–10 秒（PGlite 首次初始化），这几秒里如果只有一个静止骨架，
+ *  用户会以为卡死。文案如实说「在准备本地数据」，不承诺秒开。 */
+function SlowLoadHint({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+  return (
+    <p className="loading-hint" role="status">
+      正在准备本地数据…
+    </p>
+  );
+}
+
 function Shell() {
   const { loading } = useHabits();
-  const { toasts, dismissToast } = useToast();
+  /* 系统字体放大只放大文字、不放大 rem（见 hooks/useTextZoom.ts）：
+     打上 data-textzoom 让 CSS 走大字排版 */
+  useTextZoom();
+  const [slowLoad, setSlowLoad] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      setSlowLoad(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowLoad(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+  const { toasts, dismissToast, showToast } = useToast();
+  const { effectiveTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
-  const scrolled = useScrolledHeader();
-  const setHeaderEl = useMeasuredHeader();
+  const navigationType = useNavigationType();
+  /* 返回键回调里要读到**最新**的路由，不能闭包住第一次渲染时的值 */
+  const pathRef = useRef(location.pathname);
+  pathRef.current = location.pathname;
+  /* 记住最近停留的 Tab 首页：设置/计时页从任意 Tab 进来，返回时回那个 Tab */
+  noteRoute(location.pathname);
+  /* 前进右滑入、返回左滑入、根页签淡入；方向对了，转场才像真的"翻页" */
+  const routeClass = ROOT_PATHS.has(location.pathname)
+    ? 'route-fade'
+    : navigationType === 'POP'
+      ? 'route-back'
+      : 'route-slide';
+
+  /* 原生状态栏跟随主题；跑步实时页固定浅底，所以强制定为浅色样式 */
+  useEffect(() => {
+    const live = location.pathname === '/run/live';
+    void applyNativeStatusBar(live ? 'light' : effectiveTheme);
+  }, [location.pathname, effectiveTheme]);
+
+  /* 首屏数据就绪 → 通知 App 内启动页淡出（方案 §4.1：总时长 ≤1.8s）。
+     启动页自己也带硬超时，所以这里丢了事件也不会卡住。 */
+  useEffect(() => {
+    if (loading) return;
+    (window as { __jiweiReady?: boolean }).__jiweiReady = true;
+    window.dispatchEvent(new Event('jiwei:ready'));
+  }, [loading]);
+
+  /* 原生壳：接管 Android 返回键（弹层优先 → 路由层级回退 → 两次连按退出） */
+  useEffect(() => {
+    let dispose: (() => void) | undefined;
+    let cancelled = false;
+    void installBackButton({
+      getPath: () => pathRef.current,
+      navigate: (path) => navigate(path),
+      onExitHint: () => showToast('再按一次返回键退出积微', { variant: 'info' }),
+    }).then((fn) => {
+      if (cancelled) fn();
+      else dispose = fn;
+    });
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
+  }, [navigate, showToast]);
 
   if (loading) {
-    /* 首屏用骨架屏，不是空白页也不是裸文字（方案 §5.1 硬规则 1） */
+    /* 首屏用骨架屏，不是空白页也不是裸文字（方案 §5.1 硬规则 1）。
+       今日页的骨架与真布局 1:1，加载完不会整块跳动（P1-17）。 */
+    const isHome = location.pathname === '/';
     return (
       <div className="app-shell">
-        <header className="app-header" ref={setHeaderEl}>
-          <span className="brand">
-            <Sprout stage={2} size={34} />
-            <span>积微</span>
-          </span>
-        </header>
+        <AppNav />
         <main className="app-main">
-          <SkeletonPage cards={2} />
+          <SlowLoadHint visible={slowLoad} />
+          {isHome ? <SkeletonToday /> : <SkeletonPage cards={2} />}
         </main>
+        {location.pathname !== '/run/live' && <BottomNav />}
       </div>
     );
   }
 
   return (
     <div className="app-shell">
-      <header className={`app-header${scrolled ? ' scrolled' : ''}`} ref={setHeaderEl}>
-        <Link to="/" className="brand">
-          <Sprout stage={2} size={34} />
-          <span>积微</span>
-        </Link>
-        <Link to="/settings" className="icon-button" aria-label="设置">
-          <Settings size={20} />
-        </Link>
-      </header>
+      <AppNav />
       <main className="app-main">
         {/* key 绑定路由：页面崩了以后只要切到别的页签就自动恢复，不用刷新整站 */}
         <ErrorBoundary
@@ -297,7 +413,8 @@ function Shell() {
           onGoHome={() => navigate('/')}
         >
           <Suspense fallback={<SkeletonPage cards={1} />}>
-            <Routes>
+            <div key={location.pathname} className={routeClass}>
+              <Routes>
               <Route path="/" element={<TodayPage />} />
               <Route path="/run" element={<RunPage />} />
               <Route path="/run/live" element={<RunLivePage />} />
@@ -311,6 +428,7 @@ function Shell() {
               <Route path="/english/ielts" element={<IeltsHomePage />} />
               <Route path="/english/ielts/reading" element={<IeltsReadingPage />} />
               <Route path="/english/ielts/listening" element={<IeltsListeningPage />} />
+              <Route path="/english/ielts/listening/paper/:id" element={<IeltsPaperPage />} />
               <Route path="/english/ielts/writing" element={<IeltsWritingPage />} />
               <Route path="/english/ielts/speaking" element={<IeltsSpeakingPage />} />
               <Route path="/english/ielts/attempt/:id" element={<IeltsAttemptPage />} />
@@ -319,12 +437,15 @@ function Shell() {
               <Route path="/stats" element={<StatsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+              </Routes>
+            </div>
           </Suspense>
         </ErrorBoundary>
       </main>
-      <BottomNav />
+      {location.pathname !== '/run/live' && <BottomNav />}
       <ReminderBanner />
+      <NativeReminderSync />
+      <FocusTimerWatcher />
       <OfflineBanner />
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
     </div>
@@ -337,7 +458,9 @@ export default function App() {
       <ProfileProvider>
         <HabitsProvider>
           <ThemeProvider>
-            <Shell />
+            <PageSubtitleProvider>
+              <Shell />
+            </PageSubtitleProvider>
           </ThemeProvider>
         </HabitsProvider>
       </ProfileProvider>

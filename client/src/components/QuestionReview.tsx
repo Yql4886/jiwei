@@ -35,7 +35,7 @@ export default function QuestionReview({ questions, detail }: QuestionReviewProp
               const number = counter++;
               return (
                 <div
-                  className={`quiz-item glass-card review ${isCorrect ? 'ok' : yours === null ? 'skipped' : 'bad'}`}
+                  className={`quiz-item review ${isCorrect ? 'ok' : yours === null ? 'skipped' : 'bad'}`}
                   key={question.id}
                 >
                   <div className="quiz-stem">

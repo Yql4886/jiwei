@@ -1,0 +1,58 @@
+{
+  "id": "book-05-test-1",
+  "book": 5,
+  "test": 1,
+  "title": "剑桥雅思 5 · Test 1",
+  "pdf": "Cambridge-IELTS-05.pdf",
+  "pages": [
+    {
+      "page": 11,
+      "file": "p11.jpg",
+      "bytes": 50180
+    },
+    {
+      "page": 12,
+      "file": "p12.jpg",
+      "bytes": 43790
+    },
+    {
+      "page": 13,
+      "file": "p13.jpg",
+      "bytes": 64576
+    },
+    {
+      "page": 14,
+      "file": "p14.jpg",
+      "bytes": 46594
+    },
+    {
+      "page": 15,
+      "file": "p15.jpg",
+      "bytes": 42854
+    },
+    {
+      "page": 16,
+      "file": "p16.jpg",
+      "bytes": 88642
+    }
+  ],
+  "sections": {
+    "1": [
+      11,
+      12
+    ],
+    "2": [
+      13
+    ],
+    "3": [
+      14,
+      15
+    ],
+    "4": [
+      16
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

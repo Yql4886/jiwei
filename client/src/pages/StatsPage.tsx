@@ -3,13 +3,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import BarChart from '../components/BarChart';
 import EmptyState from '../components/EmptyState';
 import ErrorState from '../components/ErrorState';
+import HabitIcon from '../components/HabitIcon';
 import Heatmap from '../components/Heatmap';
 import InlineBanner from '../components/InlineBanner';
-import ProgressRing from '../components/ProgressRing';
 import { SkeletonHeatmap, SkeletonStats } from '../components/Skeleton';
 import { api } from '../api';
 import { useHabits } from '../hooks/useHabits';
-import { formatDuration, monthString } from '../lib/date';
+import { formatDuration, localDateString, monthString } from '../lib/date';
 import type { FocusSummary, Habit, HeatmapDay } from '../types';
 
 function shiftMonth(month: string, delta: number): string {
@@ -103,7 +103,7 @@ export default function StatsPage() {
     heatmap.length > 0 && heatmap.every((d) => d.checkins === 0 && d.focusMinutes === 0);
 
   return (
-    <div className="page">
+    <div className="page page-stats">
       <section className="section">
         <div className="section-head">
           <h2>专注时长</h2>
@@ -130,20 +130,20 @@ export default function StatsPage() {
                 正在显示上次成功读取的数据。恢复网络后可以点重试。
               </InlineBanner>
             )}
-            <div className="stats-cards">
-              <div className="stat-card glass-card">
+            <div className="stat-group">
+              <div className="stat-card">
                 <span>今日专注</span>
                 <strong className="num">{minutesLabel(focus.todayMinutes)}</strong>
               </div>
-              <div className="stat-card glass-card">
+              <div className="stat-card">
                 <span>本周专注</span>
                 <strong className="num">{minutesLabel(focus.weekMinutes)}</strong>
               </div>
-              <div className="stat-card glass-card">
+              <div className="stat-card">
                 <span>累计专注</span>
                 <strong className="num">{minutesLabel(focus.totalMinutes)}</strong>
               </div>
-              <div className="stat-card glass-card">
+              <div className="stat-card">
                 <span>累计打卡</span>
                 <strong className="num">{totalCheckins} 次</strong>
               </div>
@@ -197,7 +197,7 @@ export default function StatsPage() {
                 正在显示上次读取的数据。
               </InlineBanner>
             )}
-            <Heatmap days={heatmap} monthLabel={month} />
+            <Heatmap days={heatmap} monthLabel={month} today={localDateString()} />
           </div>
         )}
       </section>
@@ -206,30 +206,39 @@ export default function StatsPage() {
         <div className="section-head">
           <h2>本周进度</h2>
         </div>
-        <div className="ring-grid">
-          {habits.map((habit) => {
-            const progress =
-              habit.stats.weekTarget > 0 ? habit.stats.weekCount / habit.stats.weekTarget : 0;
-            return (
-              <div key={habit.id} className="ring-card glass-card">
-                <ProgressRing
-                  size={76}
-                  stroke={6}
-                  progress={progress}
-                  label={`${habit.name} 本周 ${habit.stats.weekCount} / ${habit.stats.weekTarget}`}
-                >
-                  <span className="ring-emoji" aria-hidden="true">
-                    {habit.icon}
+        {habits.length === 0 ? (
+          <p className="muted">还没有习惯。创建习惯后，这里会显示每周完成进度。</p>
+        ) : (
+          <div className="progress-list glass-card">
+            {habits.map((habit) => {
+              const target = Math.max(habit.stats.weekTarget, 1);
+              const percent = Math.min(100, Math.round((habit.stats.weekCount / target) * 100));
+              return (
+                <div key={habit.id} className="progress-row">
+                  <span className="progress-row-icon" aria-hidden="true">
+                    <HabitIcon icon={habit.icon} size={18} />
                   </span>
-                </ProgressRing>
-                <span className="ring-name">{habit.name}</span>
-                <span className="ring-value num">
-                  {habit.stats.weekCount}/{habit.stats.weekTarget}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+                  <span className="progress-row-main">
+                    <span className="progress-row-name">{habit.name}</span>
+                    <span
+                      className="progress-bar"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={habit.stats.weekTarget}
+                      aria-valuenow={habit.stats.weekCount}
+                      aria-label={`${habit.name} 本周 ${habit.stats.weekCount} / ${habit.stats.weekTarget}`}
+                    >
+                      <span style={{ width: `${percent}%` }} />
+                    </span>
+                  </span>
+                  <span className="progress-row-value num">
+                    {habit.stats.weekCount}/{habit.stats.weekTarget}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="section">
@@ -252,7 +261,7 @@ export default function StatsPage() {
           {streaks.map((habit) => (
             <div key={habit.id} className="streak-row glass-card">
               <span className="habit-icon" aria-hidden="true">
-                {habit.icon}
+                <HabitIcon icon={habit.icon} />
               </span>
               <span className="habit-name">{habit.name}</span>
               <strong className="num">{streakLabel(habit)}</strong>

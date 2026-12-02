@@ -115,4 +115,33 @@ export function createApi(transport: ApiTransport = httpTransport): Api {
   };
 }
 
-export const api: Api = createApi();
+/**
+ * 最终传输层选择。
+ *
+ * - **网页 / 生产单端口**（默认）：走 `httpTransport`，同源 `/api`（或 `VITE_API_BASE` 指定的基址）。
+ * - **打包成手机 App**（构建时 `VITE_INAPP=true`）：走 `localTransport`，请求直接交给 WebView 里
+ *   运行的 Express 兼容层 + PGlite —— 数据落在手机上，不走网络，因此 `VITE_API_BASE` 在 App 形态下无意义。
+ *
+ * 那份 App 内实现用**动态 import**：Web 构建里 `IN_APP` 是字面量 false，
+ * Rollup 会把整个分支去掉，网页版产物不会背上 PGlite 那十几 MB。
+ */
+const IN_APP = import.meta.env.VITE_INAPP === 'true';
+
+let localTransportPromise: Promise<ApiTransport> | null = null;
+
+function pickTransport(): Promise<ApiTransport> {
+  if (!IN_APP) return Promise.resolve(httpTransport);
+  localTransportPromise ??= import('./inapp/localTransport').then((mod) => mod.localTransport);
+  return localTransportPromise;
+}
+
+const runtimeTransport: ApiTransport = async <T>(
+  path: string,
+  init: RequestInit,
+  options: RequestOptions
+): Promise<T> => {
+  const transport = await pickTransport();
+  return transport<T>(path, init, options);
+};
+
+export const api: Api = createApi(runtimeTransport);

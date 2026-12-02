@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  App 内启动页（窗口背景）
+      ====
+  两层：矢量渐变底 + 居中品牌图层（透明 PNG，含光环 / 小苗 / 字标）。
+  品牌图层用 gravity="center" 而不是默认的 fill：
+  位图作为窗口背景时默认会被非等比拉伸，这是方案 P0-01 的根因。
+  center 保留原始像素尺寸（按 density 桶折算成 dp），任何屏幕比例下都不变形。
+  按 9:20 / 20:9 出图，所以竖屏与横屏都不裁切。
+
+  进度线、光环旋转、字标淡出这些**动效**由 Web 层的 AppSplash 组件承担：
+  Android 11 的窗口背景是静态图，放动画进去只会变成一张定格截图。
+  两层的底色同源（#0B2B2D 中段色），所以衔接是「同一画面继续生长」。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/splash_bg" />
+    <item
+        android:drawable="@drawable/splash_mark"
+        android:gravity="center" />
+</layer-list>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
@@ -15,7 +15,6 @@ import { localDateString } from '../lib/date';
 import { wordCount } from '../lib/text';
 import type { ExamPaperPublic, ExamSubmitResult, QuizQuestion } from '../types';
 import { SkeletonPage } from '../components/Skeleton';
-import PageBack from '../components/PageBack';
 
 function ClozePassage({ passage }: { passage: string }) {
   const parts = passage.split(/(\{\{\d+\}\})/g);
@@ -184,9 +183,8 @@ export default function ExamTakePage() {
   let numbering = 1;
 
   return (
-    <div className="page exam-page">
+    <div className="page exam-page has-dock">
       <section className="exam-bar glass-card">
-        <PageBack fallbackTo="/english/exam" label="模考" />
         <div className="exam-bar-info">
           <strong>{paper.title}</strong>
           {/* 倒计时每秒变一次，必须等宽数字，否则整行左右抖 */}
@@ -360,7 +358,7 @@ export default function ExamTakePage() {
             <option value="">不关联</option>
             {habits.map((habit) => (
               <option key={habit.id} value={habit.id}>
-                {habit.icon} {habit.name}
+                {habit.name}
               </option>
             ))}
           </select>

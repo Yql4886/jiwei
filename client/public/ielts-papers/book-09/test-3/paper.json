@@ -1,0 +1,63 @@
+{
+  "id": "book-09-test-3",
+  "book": 9,
+  "test": 3,
+  "title": "剑桥雅思 9 · Test 3",
+  "pdf": "Cambridge-IELTS-09.pdf",
+  "pages": [
+    {
+      "page": 57,
+      "file": "p57.jpg",
+      "bytes": 100586
+    },
+    {
+      "page": 58,
+      "file": "p58.jpg",
+      "bytes": 88182
+    },
+    {
+      "page": 59,
+      "file": "p59.jpg",
+      "bytes": 104656
+    },
+    {
+      "page": 60,
+      "file": "p60.jpg",
+      "bytes": 91101
+    },
+    {
+      "page": 61,
+      "file": "p61.jpg",
+      "bytes": 108247
+    },
+    {
+      "page": 62,
+      "file": "p62.jpg",
+      "bytes": 110167
+    },
+    {
+      "page": 63,
+      "file": "p63.jpg",
+      "bytes": 77944
+    }
+  ],
+  "sections": {
+    "1": [
+      57,
+      58
+    ],
+    "2": [
+      59,
+      60
+    ],
+    "3": [
+      61
+    ],
+    "4": [
+      62
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

@@ -55,7 +55,6 @@ export default function IeltsReadingPage() {
         durationMinutes={test.durationMinutes}
         title={test.title}
         note={test.note}
-        backTo="/english/ielts"
         submitPath="/ielts/reading/submit"
         sections={test.passages.map((passage) => ({
           id: passage.id,

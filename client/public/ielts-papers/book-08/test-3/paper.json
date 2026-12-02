@@ -1,0 +1,76 @@
+{
+  "id": "book-08-test-3",
+  "book": 8,
+  "test": 3,
+  "title": "剑桥雅思 8 · Test 3",
+  "pdf": "Cambridge-IELTS-08.pdf",
+  "pages": [
+    {
+      "page": 55,
+      "file": "p55.jpg",
+      "bytes": 117756
+    },
+    {
+      "page": 56,
+      "file": "p56.jpg",
+      "bytes": 154595
+    },
+    {
+      "page": 57,
+      "file": "p57.jpg",
+      "bytes": 70151
+    },
+    {
+      "page": 58,
+      "file": "p58.jpg",
+      "bytes": 135038
+    },
+    {
+      "page": 59,
+      "file": "p59.jpg",
+      "bytes": 159960
+    },
+    {
+      "page": 60,
+      "file": "p60.jpg",
+      "bytes": 188855
+    },
+    {
+      "page": 61,
+      "file": "p61.jpg",
+      "bytes": 95914
+    },
+    {
+      "page": 62,
+      "file": "p62.jpg",
+      "bytes": 171070
+    },
+    {
+      "page": 63,
+      "file": "p63.jpg",
+      "bytes": 144669
+    }
+  ],
+  "sections": {
+    "1": [
+      55,
+      56,
+      57
+    ],
+    "2": [
+      58,
+      59
+    ],
+    "3": [
+      60,
+      61
+    ],
+    "4": [
+      62,
+      63
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

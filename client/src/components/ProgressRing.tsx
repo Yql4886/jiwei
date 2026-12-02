@@ -4,7 +4,8 @@ interface ProgressRingProps {
   /** SVG 坐标系边长（内部比例基准） */
   size?: number;
   /** 视觉尺寸（CSS 值）。不给则用 `${size}px`。
-      传 rem/百分比可让圆环随字体放大与屏宽一起变，避免 200% 下数字溢出。 */
+      传 rem 可让圆环随字体放大一起变 —— 200% 字号下环内的数字会大一倍，
+      环不跟着长就会被撑破（方案 §9.4「200% 字号不横向滚动、不裁切」）。 */
   box?: string;
   stroke?: number;
   progress: number;
@@ -13,6 +14,7 @@ interface ProgressRingProps {
   role?: 'img' | 'timer' | 'progressbar';
   /** 刷新恢复计时的那一帧：禁用过渡，避免环从 0% 转过去 */
   resuming?: boolean;
+  className?: string;
   children?: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export default function ProgressRing({
   label,
   role = 'img',
   resuming = false,
+  className,
   children,
 }: ProgressRingProps) {
   const radius = (size - stroke) / 2;
@@ -34,13 +37,15 @@ export default function ProgressRing({
 
   return (
     <div
-      className={`progress-ring${resuming ? ' resuming' : ''}`}
+      className={`progress-ring${resuming ? ' resuming' : ''}${className ? ` ${className}` : ''}`}
       style={{ width: visual, height: visual }}
       role={label ? role : undefined}
       aria-label={label}
+      aria-valuemin={label && role === 'progressbar' ? 0 : undefined}
+      aria-valuemax={label && role === 'progressbar' ? 100 : undefined}
       aria-valuenow={label && role === 'progressbar' ? Math.round(clamped * 100) : undefined}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" aria-hidden="true">
         <circle
           className="progress-ring-track"
           cx={size / 2}

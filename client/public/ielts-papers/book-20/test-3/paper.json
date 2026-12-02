@@ -1,0 +1,70 @@
+{
+  "id": "book-20-test-3",
+  "book": 20,
+  "test": 3,
+  "title": "剑桥雅思 20 · Test 3",
+  "pdf": "Cambridge-IELTS-20.pdf",
+  "pages": [
+    {
+      "page": 77,
+      "file": "p77.jpg",
+      "bytes": 122980
+    },
+    {
+      "page": 78,
+      "file": "p78.jpg",
+      "bytes": 132219
+    },
+    {
+      "page": 79,
+      "file": "p79.jpg",
+      "bytes": 64649
+    },
+    {
+      "page": 80,
+      "file": "p80.jpg",
+      "bytes": 139313
+    },
+    {
+      "page": 81,
+      "file": "p81.jpg",
+      "bytes": 67884
+    },
+    {
+      "page": 82,
+      "file": "p82.jpg",
+      "bytes": 147589
+    },
+    {
+      "page": 83,
+      "file": "p83.jpg",
+      "bytes": 137384
+    },
+    {
+      "page": 84,
+      "file": "p84.jpg",
+      "bytes": 157254
+    }
+  ],
+  "sections": {
+    "1": [
+      77
+    ],
+    "2": [
+      78,
+      79,
+      80,
+      81
+    ],
+    "3": [
+      82,
+      83
+    ],
+    "4": [
+      84
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

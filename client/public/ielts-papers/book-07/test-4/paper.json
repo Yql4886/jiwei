@@ -1,0 +1,70 @@
+{
+  "id": "book-07-test-4",
+  "book": 7,
+  "test": 4,
+  "title": "剑桥雅思 7 · Test 4",
+  "pdf": "Cambridge-IELTS-07.pdf",
+  "pages": [
+    {
+      "page": 85,
+      "file": "p85.jpg",
+      "bytes": 88202
+    },
+    {
+      "page": 86,
+      "file": "p86.jpg",
+      "bytes": 49303
+    },
+    {
+      "page": 87,
+      "file": "p87.jpg",
+      "bytes": 57091
+    },
+    {
+      "page": 88,
+      "file": "p88.jpg",
+      "bytes": 110304
+    },
+    {
+      "page": 89,
+      "file": "p89.jpg",
+      "bytes": 75683
+    },
+    {
+      "page": 90,
+      "file": "p90.jpg",
+      "bytes": 58482
+    },
+    {
+      "page": 91,
+      "file": "p91.jpg",
+      "bytes": 71310
+    },
+    {
+      "page": 92,
+      "file": "p92.jpg",
+      "bytes": 83021
+    }
+  ],
+  "sections": {
+    "1": [
+      85,
+      86
+    ],
+    "2": [
+      87,
+      88
+    ],
+    "3": [
+      89,
+      90
+    ],
+    "4": [
+      91,
+      92
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}

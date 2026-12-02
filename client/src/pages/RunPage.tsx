@@ -54,7 +54,7 @@ export default function RunPage() {
   );
 
   return (
-    <div className="page">
+    <div className="page page-run">
       <section className="run-hero glass-card">
         <div className="run-hero-head">
           <div>
@@ -76,10 +76,12 @@ export default function RunPage() {
           </div>
         </div>
 
-        <div className="glass-card chart-card run-chart">
+        <div className="run-chart">
           <BarChart data={bars} />
         </div>
+      </section>
 
+      <section className="run-actions">
         <Link to="/run/live?plan=free" className="btn btn-primary btn-block btn-large">
           <Play size={18} fill="currentColor" />
           开始跑步
@@ -93,16 +95,22 @@ export default function RunPage() {
         <div className="section-head">
           <h2>训练课程</h2>
         </div>
-        <div className="plan-grid">
+        <div className="entry-group">
           {RUN_PLANS.map((plan) => (
-            <Link key={plan.id} to={`/run/live?plan=${plan.id}`} className="plan-card glass-card">
-              <strong>{plan.name}</strong>
-              <span>{plan.summary}</span>
-              <em>
-                {plan.stages.length > 0
-                  ? `共 ${Math.round(planTotalSeconds(plan) / 60)} 分钟 · ${plan.stages.length} 个阶段`
-                  : '不限时长'}
-              </em>
+            <Link key={plan.id} to={`/run/live?plan=${plan.id}`} className="entry-row">
+              <span className="entry-icon" aria-hidden="true">
+                <Activity size={18} />
+              </span>
+              <span className="entry-main">
+                <strong>{plan.name}</strong>
+                <span>{plan.summary}</span>
+                <span className="entry-meta">
+                  {plan.stages.length > 0
+                    ? `共 ${Math.round(planTotalSeconds(plan) / 60)} 分钟 · ${plan.stages.length} 个阶段`
+                    : '不限时长'}
+                </span>
+              </span>
+              <ChevronRight size={18} className="entry-chevron" aria-hidden="true" />
             </Link>
           ))}
         </div>
@@ -130,7 +138,7 @@ export default function RunPage() {
         ) : (
           <div className="run-list">
             {runs.map((run) => (
-              <Link key={run.id} to={`/run/${run.id}`} className="run-list-row glass-card">
+              <Link key={run.id} to={`/run/${run.id}`} className="run-list-row">
                 <span className="run-list-icon">
                   <Flame size={18} />
                 </span>

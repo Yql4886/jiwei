@@ -10,6 +10,8 @@
  * 为什么顺序重要：手机上用 http://192.168.x.x 打开时，浏览器会直接拒绝定位，
  * 旧实现一律报「定位权限被拒绝」，把环境限制说成用户误操作（测试方案 TC-RISK-010/034）。
  */
+import { isNative } from './native';
+
 export type PermissionKind = 'insecure' | 'unsupported' | 'denied' | 'transient';
 export type PermissionSubject = 'location' | 'microphone';
 
@@ -53,7 +55,11 @@ interface Copy {
   fallbackLabel: string;
 }
 
-export function permissionCopy(kind: PermissionKind, subject: PermissionSubject): Copy {
+export function permissionCopy(
+  kind: PermissionKind,
+  subject: PermissionSubject,
+  native: boolean = isNative()
+): Copy {
   const word = SUBJECT_WORD[subject];
   const degrade = subject === 'location' ? '只记时长，继续' : '只计时不录音';
 
@@ -77,12 +83,17 @@ export function permissionCopy(kind: PermissionKind, subject: PermissionSubject)
     };
   }
   if (kind === 'denied') {
+    /* App 里没有「地址栏站点设置」这回事，入口在系统设置 */
+    const where = native
+      ? subject === 'location'
+        ? '在「设置 → 应用 → 积微 → 权限」里把「位置信息」改为允许，再回来点重试。'
+        : '在「设置 → 应用 → 积微 → 权限」里把「麦克风」改为允许，再回来点重试。'
+      : subject === 'location'
+        ? '在浏览器地址栏左侧的站点设置里把「位置」改为允许，再点重试。'
+        : '在浏览器地址栏左侧的站点设置里把「麦克风」改为允许，再点重试。';
     return {
       title: `${word}权限被拒绝`,
-      body:
-        subject === 'location'
-          ? '本次只记录时长与阶段，不画轨迹。在浏览器地址栏左侧的站点设置里把「位置」改为允许，再点重试。'
-          : '本次只计时、不录音。在浏览器地址栏左侧的站点设置里把「麦克风」改为允许，再点重试。',
+      body: `本次${subject === 'location' ? '只记录时长与阶段，不画轨迹' : '只计时、不录音'}。${where}`,
       primary: 'retry',
       primaryLabel: `重新申请${word}`,
       fallbackLabel: degrade,

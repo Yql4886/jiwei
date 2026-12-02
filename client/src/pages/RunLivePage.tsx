@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Pause, Play, Square } from 'lucide-react';
+import { Check, ChevronLeft, Pause, Play, Square } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import ConfirmDialog from '../components/ConfirmDialog';
 import InlineBanner from '../components/InlineBanner';
@@ -16,6 +16,8 @@ import { formatClock, formatKm, formatPace, formatRunDuration } from '../lib/geo
 import { INTENSITY_LABEL } from '../lib/runPlans';
 import { localDateString } from '../lib/date';
 import { initialPermissionKind } from '../lib/permission';
+import { registerBackHandler } from '../lib/backButton';
+
 import {
   clearRunDraft,
   formatDraftTime,
@@ -76,6 +78,23 @@ export default function RunLivePage() {
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
   }, [running, paused]);
+
+  /* 返回键 / 顶部返回：跑步中先确认结束，上传中直接拦住，别把整段记录带走 */
+  useEffect(() => {
+    if (!started) return;
+    return registerBackHandler(() => {
+      if (saving) return true;
+      if (running || paused) {
+        setConfirmOpen(true);
+        return true;
+      }
+      if (tracker.status === 'finished' && !sheetOpen) {
+        setSheetOpen(true);
+        return true;
+      }
+      return false;
+    });
+  }, [started, saving, running, paused, tracker.status, sheetOpen]);
 
   function buildPayload(res: NonNullable<typeof result>): RunDraftPayload {
     return {
@@ -160,7 +179,20 @@ export default function RunLivePage() {
 
   if (!started) {
     return (
-      <div className="page">
+      /* 全屏独立布局：不依赖 TabBar 容器，也不依赖全局导航（D-14） */
+      <div className="page run-start-page">
+        <header className="immersive-head">
+          <button
+            type="button"
+            className="nav-back"
+            aria-label="返回跑步"
+            onClick={() => navigate('/run')}
+          >
+            <ChevronLeft size={26} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <span className="immersive-title">{tracker.plan.name}</span>
+        </header>
+
         <section className="glass-card run-start-card">
           <p className="eyebrow">训练课程</p>
           <h1>{tracker.plan.name}</h1>
@@ -268,22 +300,22 @@ export default function RunLivePage() {
       )}
 
       <section className="run-metrics">
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>距离</span>
           <strong>{formatKm(tracker.distanceMeters)}</strong>
           <small>公里</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>时长</span>
           <strong>{formatClock(tracker.elapsedSeconds)}</strong>
           <small>时:分:秒</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>当前配速</span>
           <strong>{formatPace(tracker.currentPace)}</strong>
           <small>每公里</small>
         </div>
-        <div className="run-metric glass-card">
+        <div className="run-metric">
           <span>平均配速</span>
           <strong>{formatPace(tracker.avgPace)}</strong>
           <small>每公里</small>
@@ -296,7 +328,15 @@ export default function RunLivePage() {
             静态详情页才做着色。 */}
         <RouteMap points={tracker.points} height={200} colorByPace={false} />
         <div className="gps-line">
-          {tracker.gps.kind && tracker.gps.kind !== 'transient' ? (
+          {tracker.gps.locationDisabled ? (
+            /* 系统定位关着：必须引导用户去打开，否则轨迹一直是空的（真机上最常见的原因） */
+            <>
+              <span className="muted">系统定位未开启，轨迹无法记录</span>
+              <button className="btn btn-ghost btn-small" onClick={tracker.openLocationSettings}>
+                去开启
+              </button>
+            </>
+          ) : tracker.gps.kind && tracker.gps.kind !== 'transient' ? (
             /* 三分支：各自的原因与下一步都不同（方案 §4.5） */
             <PermissionNotice
               kind={tracker.gps.kind}
@@ -308,9 +348,16 @@ export default function RunLivePage() {
             <span className="muted">{tracker.gps.error ?? '正在重试定位…'}</span>
           ) : !tracker.gps.ready ? (
             <span className="muted">正在搜索卫星…</span>
+          ) : tracker.gps.weakSignal ? (
+            /* 精度差于 25m：这个点不进轨迹，距离会偏小；如实说，别让用户以为跑够了 */
+            <span className="warn-text">
+              GPS 信号弱（精度约 <span className="num">{Math.round(tracker.gps.accuracy ?? 0)}</span>{' '}
+              米），距离仅供参考
+            </span>
           ) : (
             <span className="success-text">
               定位已就绪 · 精度约 <span className="num">{Math.round(tracker.gps.accuracy ?? 0)}</span> 米
+              {(tracker.gps.droppedPoints ?? 0) > 3 ? ' · 已丢弃若干漂移点' : ''}
             </span>
           )}
         </div>
@@ -363,17 +410,17 @@ export default function RunLivePage() {
         {result && (
           <>
             <div className="run-metrics sheet-metrics">
-              <div className="run-metric glass-card">
+              <div className="run-metric">
                 <span>距离</span>
                 <strong>{formatKm(result.distanceMeters)}</strong>
                 <small>公里</small>
               </div>
-              <div className="run-metric glass-card">
+              <div className="run-metric">
                 <span>时长</span>
                 <strong>{formatRunDuration(result.durationSeconds)}</strong>
                 <small>&nbsp;</small>
               </div>
-              <div className="run-metric glass-card">
+              <div className="run-metric">
                 <span>平均配速</span>
                 <strong>
                   {formatPace(
@@ -384,7 +431,7 @@ export default function RunLivePage() {
                 </strong>
                 <small>每公里</small>
               </div>
-              <div className="run-metric glass-card">
+              <div className="run-metric">
                 <span>消耗</span>
                 <strong>{result.calories}</strong>
                 <small>千卡（估算）</small>
@@ -401,7 +448,7 @@ export default function RunLivePage() {
                 <option value="">不关联</option>
                 {habits.map((habit) => (
                   <option key={habit.id} value={habit.id}>
-                    {habit.icon} {habit.name}
+                    {habit.name}
                   </option>
                 ))}
               </select>

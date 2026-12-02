@@ -1,0 +1,58 @@
+{
+  "id": "book-17-test-2",
+  "book": 17,
+  "test": 2,
+  "title": "剑桥雅思 17 · Test 2",
+  "pdf": "Cambridge-IELTS-17.pdf",
+  "pages": [
+    {
+      "page": 24,
+      "file": "p24.jpg",
+      "bytes": 117472
+    },
+    {
+      "page": 25,
+      "file": "p25.jpg",
+      "bytes": 78169
+    },
+    {
+      "page": 26,
+      "file": "p26.jpg",
+      "bytes": 70006
+    },
+    {
+      "page": 27,
+      "file": "p27.jpg",
+      "bytes": 120854
+    },
+    {
+      "page": 28,
+      "file": "p28.jpg",
+      "bytes": 72592
+    },
+    {
+      "page": 29,
+      "file": "p29.jpg",
+      "bytes": 144648
+    }
+  ],
+  "sections": {
+    "1": [
+      24,
+      25
+    ],
+    "2": [
+      26
+    ],
+    "3": [
+      27,
+      28
+    ],
+    "4": [
+      29
+    ]
+  },
+  "questionCount": 40,
+  "answerSource": "manual",
+  "scored": true
+}
