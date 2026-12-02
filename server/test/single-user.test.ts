@@ -38,6 +38,25 @@ describe('单机用户（无登录）', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('主题色预设可保存并读回，默认青绿，非法值被拒（TC-42）', async () => {
+    const initial = await request(ctx.app).get('/api/me').expect(200);
+    expect(initial.body.user.accent).toBe('teal');
+
+    await request(ctx.app).put('/api/me/accent').send({ accent: 'amber' }).expect(200);
+    const afterAmber = await request(ctx.app).get('/api/me').expect(200);
+    expect(afterAmber.body.user.accent).toBe('amber');
+
+    await request(ctx.app).put('/api/me/accent').send({ accent: 'indigo' }).expect(200);
+    const afterIndigo = await request(ctx.app).get('/api/me').expect(200);
+    expect(afterIndigo.body.user.accent).toBe('indigo');
+
+    /* 不做自由取色：任意 hex 必须被拒，否则对比度会崩 */
+    const bad = await request(ctx.app).put('/api/me/accent').send({ accent: '#ff00ff' });
+    expect(bad.status).toBe(400);
+    const stillIndigo = await request(ctx.app).get('/api/me').expect(200);
+    expect(stillIndigo.body.user.accent).toBe('indigo');
+  });
+
   it('登录相关接口已下线', async () => {
     await request(ctx.app).get('/api/auth/me').expect(404);
     await request(ctx.app).post('/api/auth/login').send({ username: 'a', password: 'b' }).expect(404);

@@ -32,6 +32,13 @@ const checkinSchema = z.object({
   source: z.enum(['manual', 'focus']).default('manual'),
 });
 
+/** 形如 2026-13-40 也能过上一条正则，这里再确认它是真实存在的一天 */
+function isRealDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 function toHabitRow(row: HabitRow) {
   return {
     id: Number(row.id),
@@ -68,8 +75,15 @@ export function habitsRouter(db: Db): Router {
         byHabit.set(c.habit_id, list);
       }
       const today = todayString();
+      /* 今天的打卡 id 一起下发：客户端冷启动后才知道该删哪一条，
+         否则「撤销打卡」只能靠本次会话里内存记下的 id（P0-02 的根因）。 */
+      const todayIds = new Map<string, string>();
+      for (const c of checkins.rows) {
+        if (c.date === today) todayIds.set(c.habit_id, c.id);
+      }
       const result = habits.rows.map((h) => ({
         ...toHabitRow(h),
+        todayCheckinId: todayIds.has(h.id) ? Number(todayIds.get(h.id)) : null,
         stats: computeHabitStats(h, byHabit.get(h.id) ?? [], today),
       }));
       res.json({ habits: result });
@@ -175,6 +189,38 @@ export function habitsRouter(db: Db): Router {
           )
         ).rows[0];
       res.status(201).json({ checkin });
+    })
+  );
+
+  /* 按「习惯 + 日期」撤销：天然幂等，不依赖客户端记住 checkin id。
+     没打上卡时 changed=false，客户端据此提示「今天还没有打卡」而不是假成功。 */
+  router.delete(
+    '/:id/checkins',
+    asyncHandler(async (req, res) => {
+      const habitId = Number(req.params.id);
+      const raw = typeof req.query.date === 'string' ? req.query.date : '';
+      if (!isRealDate(raw)) {
+        res.status(400).json({ error: 'date 需要 YYYY-MM-DD' });
+        return;
+      }
+      const owned = await db.query<{ id: string }>(
+        `SELECT id FROM habits WHERE id = $1 AND user_id = $2`,
+        [habitId, req.user!.id]
+      );
+      if (!owned.rows[0]) {
+        res.status(404).json({ error: '习惯不存在' });
+        return;
+      }
+      const removed = await db.query<{ id: string }>(
+        `DELETE FROM checkins
+         WHERE habit_id = $1 AND user_id = $2 AND date = $3
+         RETURNING id`,
+        [habitId, req.user!.id, raw]
+      );
+      res.json({
+        changed: Boolean(removed.rows[0]),
+        checkinId: removed.rows[0] ? Number(removed.rows[0].id) : null,
+      });
     })
   );
 

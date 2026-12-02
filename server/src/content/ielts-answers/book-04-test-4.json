@@ -1,0 +1,146 @@
+{
+  "id": "book-04-test-4",
+  "book": 4,
+  "test": 4,
+  "scored": true,
+  "answers": {
+    "1": [
+      "college dining room"
+    ],
+    "2": [
+      "office staff"
+    ],
+    "3": [
+      "students"
+    ],
+    "4": [
+      "10th december",
+      "10 december",
+      "december 10th"
+    ],
+    "5": [
+      "coffee break"
+    ],
+    "6": [
+      "6"
+    ],
+    "7": [
+      "dictionaries"
+    ],
+    "8": [
+      "music"
+    ],
+    "9": [
+      "photos"
+    ],
+    "10": [
+      "speech"
+    ],
+    "11": [
+      "B"
+    ],
+    "12": [
+      "A"
+    ],
+    "13": [
+      "A"
+    ],
+    "14": [
+      "A"
+    ],
+    "15": [
+      "B"
+    ],
+    "16": [
+      "180"
+    ],
+    "17": [
+      "nearest station"
+    ],
+    "18": [
+      "local history"
+    ],
+    "19": [
+      "690"
+    ],
+    "20": [
+      "local walking club",
+      "walking club"
+    ],
+    "21": [
+      "20 balloons",
+      "twenty balloons"
+    ],
+    "22": [
+      "units of measurement",
+      "measurements",
+      "measurement units"
+    ],
+    "23": [
+      "rock salt",
+      "salt"
+    ],
+    "24": [
+      "crystals"
+    ],
+    "25": [
+      "strings",
+      "piece of string"
+    ],
+    "26": [
+      "ordinary white light",
+      "white light",
+      "light"
+    ],
+    "27": [
+      "H"
+    ],
+    "28": [
+      "B"
+    ],
+    "29": [
+      "E"
+    ],
+    "30": [
+      "C"
+    ],
+    "31": [
+      "795"
+    ],
+    "32": [
+      "tail"
+    ],
+    "33": [
+      "floor"
+    ],
+    "34": [
+      "sense of smell"
+    ],
+    "35": [
+      "A"
+    ],
+    "36": [
+      "A"
+    ],
+    "37": [
+      "B"
+    ],
+    "38": [
+      "B"
+    ],
+    "39": [
+      "B",
+      "E"
+    ],
+    "40": [
+      "E",
+      "B"
+    ]
+  },
+  "eitherOrder": [
+    [
+      39,
+      40
+    ]
+  ]
+}

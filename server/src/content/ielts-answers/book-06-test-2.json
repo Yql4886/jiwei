@@ -1,0 +1,146 @@
+{
+  "id": "book-06-test-2",
+  "book": 6,
+  "test": 2,
+  "scored": true,
+  "answers": {
+    "1": [
+      "8"
+    ],
+    "2": [
+      "tamer",
+      "in tamer",
+      "on tamer"
+    ],
+    "3": [
+      "green button"
+    ],
+    "4": [
+      "library"
+    ],
+    "5": [
+      "education department"
+    ],
+    "6": [
+      "castles"
+    ],
+    "7": [
+      "old clothes"
+    ],
+    "8": [
+      "bottle tops"
+    ],
+    "9": [
+      "undersea worlds"
+    ],
+    "10": [
+      "silver paper"
+    ],
+    "11": [
+      "king street"
+    ],
+    "12": [
+      "central"
+    ],
+    "13": [
+      "half hour",
+      "30 minutes",
+      "half an hour"
+    ],
+    "14": [
+      "refreshments"
+    ],
+    "15": [
+      "10.15",
+      "10:15"
+    ],
+    "16": [
+      "advance"
+    ],
+    "17": [
+      "seat reservations",
+      "reservations"
+    ],
+    "18": [
+      "C"
+    ],
+    "19": [
+      "D"
+    ],
+    "20": [
+      "G"
+    ],
+    "21": [
+      "catalogue",
+      "catalogues",
+      "catalog",
+      "catalogs"
+    ],
+    "22": [
+      "computer centre",
+      "computer center"
+    ],
+    "23": [
+      "checklist"
+    ],
+    "24": [
+      "teaching experience"
+    ],
+    "25": [
+      "classroom"
+    ],
+    "26": [
+      "review"
+    ],
+    "27": [
+      "schools"
+    ],
+    "28": [
+      "2000",
+      "the year 2000"
+    ],
+    "29": [
+      "end of term"
+    ],
+    "30": [
+      "research"
+    ],
+    "31": [
+      "A"
+    ],
+    "32": [
+      "B"
+    ],
+    "33": [
+      "C"
+    ],
+    "34": [
+      "A"
+    ],
+    "35": [
+      "A"
+    ],
+    "36": [
+      "C"
+    ],
+    "37": [
+      "A"
+    ],
+    "38": [
+      "great train robbery"
+    ],
+    "39": [
+      "sound effects"
+    ],
+    "40": [
+      "poor sound quality"
+    ]
+  },
+  "eitherOrder": [
+    [
+      18,
+      19,
+      20
+    ]
+  ]
+}

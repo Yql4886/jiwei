@@ -1,0 +1,161 @@
+{
+  "id": "book-04-test-3",
+  "book": 4,
+  "test": 3,
+  "scored": true,
+  "answers": {
+    "1": [
+      "1.5 years",
+      "1-1/2 years",
+      "one and a half years"
+    ],
+    "2": [
+      "forest",
+      "forrest"
+    ],
+    "3": [
+      "academic"
+    ],
+    "4": [
+      "thursday"
+    ],
+    "5": [
+      "B"
+    ],
+    "6": [
+      "B"
+    ],
+    "7": [
+      "A"
+    ],
+    "8": [
+      "deposit"
+    ],
+    "9": [
+      "monthly"
+    ],
+    "10": [
+      "telephone",
+      "phone"
+    ],
+    "11": [
+      "C"
+    ],
+    "12": [
+      "A"
+    ],
+    "13": [
+      "C"
+    ],
+    "14": [
+      "B"
+    ],
+    "15": [
+      "lighting",
+      "lights",
+      "light"
+    ],
+    "16": [
+      "adult",
+      "adults"
+    ],
+    "17": [
+      "studio theatre",
+      "studio theater",
+      "the studio theatre"
+    ],
+    "18": [
+      "the whole family",
+      "all the family",
+      "families"
+    ],
+    "19": [
+      "city gardens",
+      "in city gardens",
+      "the city gardens",
+      "outdoors"
+    ],
+    "20": [
+      "young children",
+      "younger children",
+      "children"
+    ],
+    "21": [
+      "A"
+    ],
+    "22": [
+      "B"
+    ],
+    "23": [
+      "C"
+    ],
+    "24": [
+      "A"
+    ],
+    "25": [
+      "B"
+    ],
+    "26": [
+      "A"
+    ],
+    "27": [
+      "C"
+    ],
+    "28": [
+      "B"
+    ],
+    "29": [
+      "B"
+    ],
+    "30": [
+      "B"
+    ],
+    "31": [
+      "questionnaire"
+    ],
+    "32": [
+      "approximately 2,000",
+      "about 2,000",
+      "2000"
+    ],
+    "33": [
+      "education"
+    ],
+    "34": [
+      "halls of residence",
+      "living quarters"
+    ],
+    "35": [
+      "traffic, parking",
+      "traffic parking",
+      "traffic and parking"
+    ],
+    "36": [
+      "lecture rooms",
+      "lecture halls"
+    ],
+    "37": [
+      "facilities"
+    ],
+    "38": [
+      "df",
+      "fd",
+      "d f",
+      "f d",
+      "d and f",
+      "d,f"
+    ],
+    "39": [
+      "B"
+    ],
+    "40": [
+      "ac",
+      "ca",
+      "a c",
+      "c a",
+      "a and c",
+      "a,c"
+    ]
+  },
+  "eitherOrder": []
+}

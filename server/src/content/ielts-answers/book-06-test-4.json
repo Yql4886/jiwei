@@ -1,0 +1,145 @@
+{
+  "id": "book-06-test-4",
+  "book": 6,
+  "test": 4,
+  "scored": true,
+  "answers": {
+    "1": [
+      "75"
+    ],
+    "2": [
+      "cheque",
+      "check"
+    ],
+    "3": [
+      "15"
+    ],
+    "4": [
+      "25"
+    ],
+    "5": [
+      "10 minutes",
+      "10 minute",
+      "10 mins",
+      "10 min"
+    ],
+    "6": [
+      "conference pack"
+    ],
+    "7": [
+      "south"
+    ],
+    "8": [
+      "library"
+    ],
+    "9": [
+      "5"
+    ],
+    "10": [
+      "21a",
+      "21 a"
+    ],
+    "11": [
+      "D"
+    ],
+    "12": [
+      "A"
+    ],
+    "13": [
+      "C"
+    ],
+    "14": [
+      "tax"
+    ],
+    "15": [
+      "security"
+    ],
+    "16": [
+      "ground floor"
+    ],
+    "17": [
+      "lecture room 311"
+    ],
+    "18": [
+      "safety at work"
+    ],
+    "19": [
+      "main hall"
+    ],
+    "20": [
+      "team leaders"
+    ],
+    "21": [
+      "reference"
+    ],
+    "22": [
+      "textbooks"
+    ],
+    "23": [
+      "secondary"
+    ],
+    "24": [
+      "primary"
+    ],
+    "25": [
+      "back"
+    ],
+    "26": [
+      "overdue books",
+      "overdue ones",
+      "overdue books ones"
+    ],
+    "27": [
+      "7 working days",
+      "seven working days"
+    ],
+    "28": [
+      "C"
+    ],
+    "29": [
+      "E"
+    ],
+    "30": [
+      "F"
+    ],
+    "31": [
+      "B"
+    ],
+    "32": [
+      "A"
+    ],
+    "33": [
+      "B"
+    ],
+    "34": [
+      "C"
+    ],
+    "35": [
+      "1450",
+      "1,450"
+    ],
+    "36": [
+      "disease"
+    ],
+    "37": [
+      "prince",
+      "wealthy prince"
+    ],
+    "38": [
+      "diet"
+    ],
+    "39": [
+      "attack humans"
+    ],
+    "40": [
+      "leadership"
+    ]
+  },
+  "eitherOrder": [
+    [
+      28,
+      29,
+      30
+    ]
+  ]
+}

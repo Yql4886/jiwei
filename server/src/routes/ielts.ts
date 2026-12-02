@@ -18,7 +18,8 @@ import {
   speakingTest,
   writingTest,
 } from '../content/papers.js';
-import { scoreAnswers } from '../scoring.js';
+import { scoreAnswers, scoreListeningPaper, listeningPaperBand } from '../scoring.js';
+import { findPaper, listPapers, publicPaper } from '../content/ieltsPapers.js';
 
 const objectiveSubmitSchema = z.object({
   answers: z.record(z.number().int().min(0).max(20)).default({}),
@@ -49,6 +50,17 @@ const IELTS_KINDS = [
   'ielts-writing',
   'ielts-speaking',
 ] as const;
+
+/**
+ * 真题（页面镜像）提交：答案是**文本**，不是选项下标。
+ * 允许 1–40 缺答（当作答错），但必须至少答一题，否则判分没有意义。
+ */
+const paperSubmitSchema = z.object({
+  answers: z.record(z.string().trim().max(120)).default({}),
+  durationSeconds: z.number().int().min(0).max(24 * 3600).default(0),
+  habitId: z.number().int().nullable().optional(),
+  checkinDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+});
 
 export function ieltsRouter(db: Db): Router {
   const router = Router();
@@ -118,6 +130,18 @@ export function ieltsRouter(db: Db): Router {
       }
       const reading = findReadingTest();
       const listening = findListeningTest();
+
+      /* 真题（页面镜像）的记录：没有结构化题目，回传试卷信息 + 文本判分明细 */
+      const paper = findPaper(row.paper_id);
+      if (paper) {
+        res.json({
+          attempt: toAttempt(row, true),
+          reviewQuestions: [],
+          paper: publicPaper(paper.paper),
+        });
+        return;
+      }
+
       const questions =
         row.kind === 'ielts-reading'
           ? readingQuestionDetails(reading)
@@ -178,6 +202,112 @@ export function ieltsRouter(db: Db): Router {
     '/listening',
     asyncHandler(async (_req, res) => {
       res.json({ test: publicListeningTest(findListeningTest()) });
+    })
+  );
+
+  /* ---------------- 真题（页面镜像，方案 B） ---------------- */
+
+  router.get(
+    '/listening/papers',
+    asyncHandler(async (_req, res) => {
+      res.json({ papers: listPapers() });
+    })
+  );
+
+  router.get(
+    '/listening/paper/:id',
+    asyncHandler(async (req, res) => {
+      const found = findPaper(String(req.params.id));
+      if (!found) {
+        res.status(404).json({ error: '这套真题还没导入' });
+        return;
+      }
+      res.json({ paper: publicPaper(found.paper) });
+    })
+  );
+
+  router.post(
+    '/listening/paper/:id/submit',
+    asyncHandler(async (req, res) => {
+      const found = findPaper(String(req.params.id));
+      if (!found) {
+        res.status(404).json({ error: '这套真题还没导入' });
+        return;
+      }
+      const { paper, answers } = found;
+      const body = paperSubmitSchema.parse(req.body);
+      if (Object.values(body.answers).every((value) => !value.trim())) {
+        res.status(400).json({ error: '至少先答一题再提交' });
+        return;
+      }
+
+      /* 练习模式（决定 1 的 C 层）：没有可靠答案的书照样能交卷，
+         但**不判分、不给对错**，只记录"做了这套"并回显作答。
+         硬规则：answerSource 是 draft 的永远不置 scored —— 草稿只用来减少打字。 */
+      if (!answers || !paper.scored) {
+        const items = Object.entries(body.answers)
+          .filter(([, value]) => value.trim().length > 0)
+          .map(([no, yours]) => ({
+            no: Number(no),
+            answers: [] as string[],
+            yours: yours.trim(),
+            correct: false,
+            nearMiss: false,
+          }))
+          .sort((a, b) => a.no - b.no);
+
+        const inserted = await insertAttempt(db, {
+          userId: req.user!.id,
+          kind: 'ielts-listening',
+          paperId: paper.id,
+          paperTitle: paper.title,
+          totalQuestions: paper.questionCount,
+          correctCount: 0,
+          scorePercent: 0,
+          band: null,
+          durationSeconds: body.durationSeconds,
+          detail: items,
+        });
+        const checkin = await maybeCheckin(db, req.user!.id, body.habitId, body.checkinDate, 'exam');
+        res.status(201).json({
+          attempt: toAttempt(inserted, true),
+          checkin,
+          band: null,
+          practice: true,
+          score: null,
+          result: items,
+        });
+        return;
+      }
+
+      const scored = scoreListeningPaper(answers.answers, answers.eitherOrder, body.answers);
+      const band = listeningPaperBand(scored.correct, scored.total);
+
+      const inserted = await insertAttempt(db, {
+        userId: req.user!.id,
+        kind: 'ielts-listening',
+        paperId: paper.id,
+        paperTitle: paper.title,
+        totalQuestions: scored.total,
+        correctCount: scored.correct,
+        scorePercent: scored.scorePercent,
+        band,
+        durationSeconds: body.durationSeconds,
+        detail: scored.items,
+      });
+      const checkin = await maybeCheckin(db, req.user!.id, body.habitId, body.checkinDate, 'exam');
+
+      res.status(201).json({
+        attempt: toAttempt(inserted, true),
+        checkin,
+        band,
+        score: {
+          correct: scored.correct,
+          total: scored.total,
+          scorePercent: scored.scorePercent,
+        },
+        result: scored.items,
+      });
     })
   );
 

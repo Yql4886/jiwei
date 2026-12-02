@@ -6,16 +6,7 @@ import type { Db } from './db.js';
 import type { UserRecord } from './user.js';
 import { config } from './config.js';
 import { cors, errorHandler, withUser } from './middleware.js';
-import { checkinsRouter, habitsRouter } from './routes/habits.js';
-import { focusRouter } from './routes/focus.js';
-import { runsRouter } from './routes/runs.js';
-import { statsRouter } from './routes/stats.js';
-import { templatesRouter } from './routes/templates.js';
-import { dictRouter } from './routes/dict.js';
-import { examsRouter } from './routes/exams.js';
-import { ieltsRouter } from './routes/ielts.js';
-import { meRouter } from './routes/me.js';
-import { healthRouter } from './routes/health.js';
+import { mountApi } from './routes/index.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(currentDir, '../../client/dist');
@@ -40,20 +31,13 @@ export function createApp(db: Db, user: UserRecord, options: AppOptions = {}) {
   // 词表导入单次可达 4MB（dict 导入 schema）：只给这一条路由放宽 body 上限，
   // 其余接口保持 256kb，避免把 DoS 面一起放大。body-parser 解析过一次后不会再解析。
   app.use('/api/dict/import', express.json({ limit: '6mb' }));
+  /* 备份恢复要带轨迹点，整份 JSON 可能几十 MB；只给这一条路由放宽。 */
+  app.use('/api/backup', express.json({ limit: '32mb' }));
   app.use(express.json({ limit: '256kb' }));
   app.use(withUser(user));
 
-  app.use('/api/healthz', healthRouter(db));
-  app.use('/api/me', meRouter(db));
-  app.use('/api/habits', habitsRouter(db));
-  app.use('/api/checkins', checkinsRouter(db));
-  app.use('/api/focus-sessions', focusRouter(db));
-  app.use('/api/runs', runsRouter(db));
-  app.use('/api/stats', statsRouter(db));
-  app.use('/api/templates', templatesRouter(db));
-  app.use('/api/dict', dictRouter(db));
-  app.use('/api/exams', examsRouter(db));
-  app.use('/api/ielts', ieltsRouter(db));
+  // 路由清单只有一处（server/src/routes/index.ts）：服务端与 App 内 shim 共用，避免两边漂移
+  mountApi(app, db);
 
   if (fs.existsSync(clientDist)) {
     app.use(

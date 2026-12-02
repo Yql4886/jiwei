@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
   username TEXT NOT NULL UNIQUE,
   theme_mode TEXT NOT NULL DEFAULT 'auto',
+  accent TEXT NOT NULL DEFAULT 'teal',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -271,6 +272,16 @@ ALTER TABLE checkins ADD CONSTRAINT checkins_source_check
   CHECK (source IN ('manual', 'focus', 'run', 'exam'));
 `;
 
+/**
+ * 主题色预设（TC-42）。
+ *
+ * 只加一列存"选了哪套预设"，配色本身仍在 CSS token 里 ——
+ * 这样加预设不用动数据、也不用担心用户存了非法色值导致对比度崩掉。
+ */
+const ACCENT_SQL = `
+ALTER TABLE users ADD COLUMN IF NOT EXISTS accent TEXT NOT NULL DEFAULT 'teal';
+`;
+
 async function runMigration(db: Db) {
   await db.query(
     `CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -290,6 +301,9 @@ async function runMigration(db: Db) {
     { name: '003_drop_auth', sql: DROP_AUTH_SQL },
     { name: '004_runs', sql: RUN_SQL },
     { name: '005_english', sql: ENGLISH_SQL },
+    /* TC-42：主题色预设。只加一列，不动整体配色体系；
+       自由取色留到后续（要额外处理对比度与深色适配）。 */
+    { name: '006_accent', sql: ACCENT_SQL },
   ];
 
   for (const migration of migrations) {
@@ -380,9 +394,19 @@ export function createDbFromPglite(pgLite: PGlite): Db {
   return new PGliteDb(pgLite);
 }
 
-export async function createMemoryDb(): Promise<Db> {
-  const pgLite = new PGlite();
+/**
+ * 在给定目标上开一个 PGlite 并跑迁移。
+ * - 不传 target：内存库（测试用）
+ * - `'idb://jiwei'`：浏览器 / App 内持久化到 IndexedDB（离线自用形态）
+ * - 传目录路径：Node 侧落盘（与服务端 createDb 等价，但更直接）
+ */
+export async function createPgliteDb(target?: string): Promise<Db> {
+  const pgLite = target ? new PGlite(target) : new PGlite();
   const db = new PGliteDb(pgLite);
   await runMigration(db);
   return db;
+}
+
+export async function createMemoryDb(): Promise<Db> {
+  return createPgliteDb();
 }
