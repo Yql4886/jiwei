@@ -46,8 +46,9 @@
 | 测试代码 | 1,983 行 / 14 文件 | `server/test` |
 | 工程脚本 | 2,929 行 / 20 文件 | `scripts` |
 | 原生侧 | 1,604 行 / 72 文件 | `client/android/app/src` |
-| 项目文档 | 20 篇 / 5,074 行 | `docs/**/*.md` |
-| Git | 30 次提交 / 0 tag / 无远程 | `git rev-list --count HEAD` |
+| 项目文档 | **28 篇 Markdown / 约 5.3k 行**（含 ADR、发布说明、演示脚本） | `docs/**/*.md` |
+| 仓库体积 | **739 个纳入版本控制的文件 / 33.3 MB 工作树**（不含 `node_modules`、`dist`、Android 构建产物、真题页与音频） | `git ls-files` + 逐文件大小 |
+| Git | 39 次提交 / 1 个 tag（`v1.0.0`） | `git rev-list --count HEAD` |
 
 ## 四、内容与素材
 
