@@ -1,91 +1,164 @@
-# 积微 jiwei
+# 积微 · jiwei
 
-专注计时 + 习惯追踪 + 跑步记录 + 英语学习（词典 / 模考 / 雅思）的**单机版 Web 应用**。
+> 积微成著。*《荀子·强国》：「能积微者速成。」*
 
-- **版本**：0.1.0 ｜ **平台**：当前为 Web（移动端优先的响应式 SPA）；**计划打包为手机 App（见下节）**
-- **前端**：Vite + React 18 + react-router（路由级 `lazy()`）
-- **后端**：Express + TypeScript + zod + **内置 PGlite**（可切外部 PostgreSQL）
-- **运行形态**：生产单端口 `3000` 同时托管前端静态资源与 `/api/*`
-- **账号体系**：**无登录、无鉴权**，启动时解析唯一本机用户
+**一个离线优先的个人效率 App**：专注计时（番茄钟）＋ 习惯打卡 ＋ 户外跑步 ＋ 英语备考（词典 / 四六级 / 雅思真题）。
+
+Web 与 Android **共用同一套后端逻辑**；手机端不依赖服务器，断网可用，数据留在本机。
+
+`主形态：React 18 + Express + PGlite` ｜ `移动端：Capacitor 8 + WebView 内 PGlite`
+
+[English](README.en.md) ｜ [实测数据](docs/benchmarks.md) ｜ [文档索引](docs/README.md)
+
+<p align="center">
+  <img src="docs/readme/01-today.png" width="150" alt="今日页" />
+  <img src="docs/readme/02-timer.png" width="150" alt="专注计时" />
+  <img src="docs/readme/03-run.png" width="150" alt="跑步详情" />
+  <img src="docs/readme/04-ielts-score.png" width="150" alt="雅思判分" />
+  <img src="docs/readme/05-ielts-books.png" width="150" alt="听力按册" />
+  <img src="docs/readme/06-stats.png" width="150" alt="统计热力图" />
+</p>
 
 ---
 
-## 打包为手机 App（规划中，未落地）
+## 60 秒看懂：三个硬骨头
 
-产品方已明确本项目**要打包为手机软件**。当前仓库里**没有打包脚手架**
-（无 `mobile/`、无 `capacitor.config.*`、依赖里没有 capacitor/cordova/electron/tauri），
-只有 `.gitignore` 预留了 `mobile/android/…`、`*.apk`、`capacitor.config.json`。
+这不是又一个「番茄钟 Demo」。真正花时间的是下面三件事——它们也定义了这份代码的形状。
 
-设计侧已把这条件写进方案：**[`docs/UI-方案-iOS风格.md`](docs/UI-方案-iOS风格.md) §12**（含被推翻的旧前提、
-逐项设计改动、iOS/Android 原生配置清单、打包后必须重新验收的项）。
+**1. 双形态，一套 API：47 个 handler 零改动复用。**
+Express 依赖 Node 的 `http/stream/net`，跑不进 WebView。所以没有「重写一套离线版数据层」，而是写了极小的 Express 兼容层
+（`server/src/inapp/express-shim.ts`：`Router()`、`:param` 匹配、`req/body/query/params`、`res.json`），
+让 `server/src/routes/**` 的 **47 条 handler 一行不改**同时跑在 Node 和手机里；挂载清单只有 `mountApi()` 一处，两端不会漂移。
+代价是 WebView 里多了 14 MB 的 PGlite（`wasm` + `data`），收益是**不存在「电脑上能用、手机上少接口」这一类 bug**。
 
-**动手前必须先拍板两件事**（细节见该文档 §12.1）：
+**2. 计时交给时间戳，不交给定时器。**
+真机上出现过「倒计时归零后卡在 00:00」「结束没有声音/通知」——根因是把「完成」写成了定时器回调里的动作。
+重做成 **`endsAtMs` + `reconcile()` 幂等对账 + `elapsedRealtime()` 单调时钟 + 系统精确闹钟**：
+页面关掉、锁屏、改系统时间，回来都能按开始时刻自动结算，且只结算一次。配套 22 项状态机断言。
 
-1. **数据落在哪**：手机只是连 PC 服务端的遥控器（出门即不可用，且需先解决 HTTPS 与无鉴权），
-   还是把后端也搬进 App（真正离线可用，但要重写数据层）。这决定了离线策略、错误文案与权限可用性。
-2. **部署与鉴权**：测试方案把 `D-12 部署形态` 标为 P0 最高影响项；在 App 长期连着无鉴权端口之前需要结论。
+**3. 1.4 GB 音频不进安装包。**
+雅思真题音频不随仓库、也不随 APK 分发：清单里只放样例元数据，按册下载 → 原生解压到私有目录 → staging + rename 原子替换 → 启动对账。
+安装包从 **123 MB 降到 61 MB**；72 套真题（剑 4–21 / 18 本）仍全部可判分，答案有三道护栏（齐全性校验、三处一致性、`draft` 永不 scored）。
 
+---
+
+## 架构
+
+两种构建形态，一份业务代码：
+
+```mermaid
+flowchart LR
+  subgraph W["网页 / 生产（单端口 3000）"]
+    W1["React 18 SPA<br/>client/dist"] -->|"fetch /api/*"| W2["Express + TypeScript<br/>server/dist"]
+    W2 --> W3[("PGlite<br/>server/data")]
+  end
+  subgraph A["Android App（VITE_INAPP=true）"]
+    A1["同一份页面代码"] --> A2["localTransport<br/>（动态 import）"]
+    A2 --> A3["express-shim<br/>47 个 handler 原样复用"]
+    A3 --> A4[("PGlite WASM<br/>IndexedDB idb://jiwei")]
+  end
+```
+
+接缝只有一处——`client/src/api.ts` 的 `ApiTransport`：
+
+```mermaid
+flowchart LR
+  P["页面组件"] --> S["api.ts · ApiTransport"]
+  S -->|"网页构建"| F["fetch → /api/*"]
+  S -->|"VITE_INAPP=true"| L["localTransport"]
+  L --> M["mountApi()"]
+  M --> R["routes/** · 47 handlers"]
+  R --> D[("PGlite")]
+```
+
+- **编译期开关**：`VITE_INAPP` 是常量，网页构建里整个 App 分支被消掉——网页版不会背上那十几 MB。
+- **类型隔离**：客户端不 import 服务端源码（否则 `tsc` 会把整套服务端放进 DOM 环境检查而报错），改用
+  `client/src/inapp/backend-contract.d.ts` 手写契约 + `tsconfig paths`，运行时由 vite alias 指向真实实现。
+- **Node 桩**：`server/src/inapp/stubs/`（`pg` / `fs` / `fs/promises` / `node:url` / `path` / `dotenv.config`）；
+  vite alias **必须是精确正则**（`/^fs$/`），前缀替换会把 `fs/promises` 改坏。
+- **App 内与 HTTP 形态的有意差异**：没有 body 大小闸门（导入上限只剩 zod 的 4 MB）、没有 CORS、没有静态资源与 SPA fallback。
+
+## 实测数据（可复现）
+
+完整表格、测量命令与「未测项」见 **[docs/benchmarks.md](docs/benchmarks.md)**。
+
+| 指标 | 值 |
+| --- | --- |
+| 冷启动首帧（OPPO PDVM00 / Android 11 真机） | **1.30 s**（3 次中位） |
+| 服务端启动 → `/api/healthz` 200 | **1.90 s**（含 PGlite 初始化与迁移） |
+| 首屏关键资源（gzip） | **102.8 KB** |
+| 网页形态 `dist` | 48.67 MB（其中 47.4 MB 是 72 套真题页面图，按需加载） |
+| Android APK | **61.36 MB**（`v1.1`） |
+| 测试 | **140 例全过**（服务端 130 + App 内后端 10） |
+| 类型检查 | 0 error（双端） |
+| 手写源码 | 24,863 行 / 137 文件 / 21 个页面 |
 
 ---
 
 ## 快速开始
 
 ```bash
-# 开发（server 3000 + client 5173，前端 /api 代理到后端）
+# 开发：server 3000 + client 5173（/api 代理到后端）
 npm run dev
 
-# 生产（先构建，再单端口启动）
+# 生产：构建后单端口 3000 同时托管前端与接口
 npm run build      # = build:client + build:server
 npm start          # = node server/dist/index.js
 ```
 
 浏览器打开 `http://127.0.0.1:3000`（生产）或 `http://localhost:5173`（开发）。
 
+### 运行形态与安全边界（LAN_MODE）
+
+**默认只在本机可访问**；只有显式开启 `LAN_MODE` 才允许同网段设备访问。这是在「手机跑步需要同一 WiFi」和
+「无鉴权、任何能访问端口的设备都能读写全部数据」之间取的最小风险折中。
+
+| 模式 | 设置 | 后端监听 | 适用场景 |
+| --- | --- | --- | --- |
+| **本机模式（默认）** | 不设 / `false` / `0` | `127.0.0.1:<PORT>` | 日常自用，最安全 |
+| **局域网模式** | `LAN_MODE=true` 或 `1` | `0.0.0.0:<PORT>` | 手机在同一 WiFi 下跑步 / 口语录音 |
+
+> ⚠️ 局域网模式下**无鉴权、明文 HTTP**：同网段任何设备都能读写你的全部数据。
+> 且 `http://<局域网IP>` 属于非安全上下文，浏览器会禁用定位与麦克风；用 `adb reverse tcp:5173 tcp:5173` 走 localhost 可绕过。
+> 本项目按「本机 + 可选局域网」设计，**不面向公网或多人使用**。
+
 ---
 
-## 部署与访问模式（LAN_MODE）
+## 手机 App（Android）
 
-**默认只在本机可访问**；只有显式开启 `LAN_MODE` 后才允许同网段设备访问。这是为了在「手机跑步需要连同一 WiFi」和「无鉴权、任何能访问端口的设备都能读写全部数据」之间取一个最小风险的折中（测试方案 D-12）。
+### 两种构建形态
 
-| 模式 | 设置 | 后端监听 | 前端 dev server | 适用场景 |
-| --- | --- | --- | --- | --- |
-| **本机模式（默认）** | 不设 `LAN_MODE`，或设为 `false` / `0` | `127.0.0.1:<PORT>` | `host: 'localhost'` | 日常自用，最安全 |
-| **局域网模式** | `LAN_MODE=true` 或 `LAN_MODE=1` | `0.0.0.0:<PORT>` | `host: true`（监听全网卡） | 手机在同一 WiFi 下跑步 / 口语录音 |
+| | 网页版（默认） | App 版（`VITE_INAPP=true`） |
+| --- | --- | --- |
+| 数据在哪 | 电脑上的 `server/data` | **手机本地**：WebView 内 PGlite → IndexedDB（`idb://jiwei`） |
+| 请求怎么走 | HTTP `/api` | **不走网络**：直接交给 WebView 里的 Express 兼容层 |
+| 是否需要服务端进程 | 需要 | **不需要**（离线可用） |
 
-### 开启方式
+### ⚠️ 两种构建共用 `client/dist`
 
-```bash
-# 方式一：临时（当前终端）
-LAN_MODE=true npm start                    # Linux / macOS
-$env:LAN_MODE='true'; npm start            # Windows PowerShell
-
-# 方式二：写进 server/.env（后端已内置 dotenv，无需额外依赖）
-# server/.env
-# LAN_MODE=true
+```powershell
+npm --prefix client run build                            # 之后 dist = 网页版
+$env:VITE_INAPP='true'; npm --prefix client run build    # 之后 dist = App 版
 ```
 
-`server/.env.example` 里已给出带注释的模板；开发模式（`npm run dev`）下前后端读的是**同一个** `LAN_MODE` 环境变量，不需要分别配置。
+打完 APK 要跑网页版或冒烟，**必须重跑不带 `VITE_INAPP` 的那条**，否则 `dist` 还是 App 版。
 
-### 启动日志
+### 构建 APK
 
+```powershell
+# 1) 一次性安装工具链（JDK 21 + Android SDK 36，免管理员，落在 %LOCALAPPDATA%\jiwei-toolchain）
+powershell -ExecutionPolicy Bypass -File scripts\install-android-toolchain.ps1 -JdkMajor 21
+
+# 2) 一键出包（App 形态构建 → 自检 wasm → cap sync → 镜像下 Gradle → assembleDebug）
+powershell -ExecutionPolicy Bypass -File scripts\build-apk.ps1
+
+# 3) 装到手机
+$adb = "$env:LOCALAPPDATA\jiwei-toolchain\android-sdk\platform-tools\adb.exe"
+& $adb install -r client\android\app\build\outputs\apk\debug\app-debug.apk
 ```
-# 本机模式
-积微已启动：仅本机可访问 http://127.0.0.1:3000
 
-# 局域网模式
-积微服务已启动：局域网模式，监听 0.0.0.0:3000
-  本机访问：http://localhost:3000
-  同网段访问：http://<本机IP>:3000
-⚠️ 局域网模式已开启：同网段任何设备均可读写全部数据（无鉴权）。请仅在可信网络使用。
-```
-
-### ⚠️ 局域网模式的风险
-
-- **无鉴权**：同网段任何设备只要访问到端口，就能读取、修改、删除你的**全部**数据（习惯、打卡、跑步轨迹、模考成绩）。
-- **明文传输**：默认 HTTP，不建议在不可信网络（咖啡厅、酒店 WiFi）开启。
-- **另外**：`http://<局域网IP>` 属于**非安全上下文**，浏览器会直接禁用**定位（GPS）**与**麦克风录音**。手机跑步要用 GPS 时，除 `LAN_MODE=true` 外还需要 HTTPS，或改用 `adb reverse tcp:5173 tcp:5173` 把手机端口转发到本机（这样手机侧仍是 `localhost`，属安全上下文）。
-
-> 本项目按「本机 + 可选局域网」设计，**不面向公网或多人使用**。若要给他人用，必须另加鉴权，这不是当前范围。
+雅思音频不进安装包，因此 App 必须知道音频来源（`client/.env` 的 `VITE_IELTS_AUDIO_BASE`，或出包时传 `-AudioBase`）；
+没配会直接失败，避免出个「装得上、听不了」的包。细节见 [docs/雅思音频分发方案.md](docs/雅思音频分发方案.md) §七。
 
 ---
 
@@ -93,47 +166,60 @@ $env:LAN_MODE='true'; npm start            # Windows PowerShell
 
 | 资产 | 内容 |
 | --- | --- |
-| `server/test/` | 8 个 vitest 文件 / **44 例**（含 `hardening.test.ts` 的输入与边界加固回归） |
-| `scripts/smoke.ps1` | **生产模式冒烟**：14 项检查，**退出码 = 失败项数**（0 = 全过） |
-| `.github/workflows/ci.yml` | CI 门禁：安装依赖 → 双端构建 → 类型检查 → 单测 → 启动服务 → 健康检查 → 冒烟 → 收尾 |
-| `scripts/ci.sh` | 上述门禁的**本地等价脚本**，一条命令复现 |
+| `server/test/` | 12 个 vitest 文件 / **130 例**（`npm --prefix server test` 会连 App 内后端 10 例一起跑，共 **140 例**） |
+| `scripts/smoke.ps1` | 生产模式冒烟 14 项，**退出码 = 失败项数**（0 = 全过） |
+| `scripts/verify-timer-machine.mts` | 计时状态机 22 项断言（幂等完成 / 暂停 / 改系统时间 / 长休息边界） |
+| `.github/workflows/ci.yml` | 门禁：安装 → 双端构建 → 类型检查 → 单测 → 起服务 → 健康检查 → 冒烟 → 收尾 |
+| `scripts/ci.sh` | 上述门禁的本地等价脚本，一条命令复现 |
 
-### 本地复现 CI
+> ⚠️ **双端 rebuild 防坑**：冒烟与 CI 跑的是编译产物。只重建一端会出现**假绿**（后端改了没编译，检查项依然"通过"）
+> 或**假红**。所以 CI 与 `ci.sh` 都把 `build:server` → `build:client` 作为强制前置，顺序固定。
 
 ```bash
-bash scripts/ci.sh          # Linux / macOS（需要 pwsh）
+bash scripts/ci.sh                 # 本地复现 CI
+powershell -File scripts\smoke.ps1 # 只跑冒烟（会自己起服务、跑完自动停）
 ```
-```powershell
-# Windows：脚本内部会自动选 powershell/pwsh，用 Git Bash 或 WSL 执行同一条命令
-bash scripts/ci.sh
-```
-
-只想跑冒烟（服务需已构建）：
-
-```powershell
-npm --prefix server run build
-npm --prefix client run build
-powershell -ExecutionPolicy Bypass -File scripts\smoke.ps1     # 脚本会自己起服务、跑完自动停
-```
-
-### ⚠️ 双端 rebuild 防坑（必须记住）
-
-冒烟与 CI 跑的是**编译产物**（`server/dist`、`client/dist`），不是源码：
-
-- **只重建一端** → 冒烟会在旧产物上运行，出现**假绿**（改了服务端却没编译，检查项依然"通过"）或**假红**（前端产物缺失）。
-- 因此 `scripts/ci.sh` 与 CI 都把 `npm --prefix server run build` 和 `npm --prefix client run build` 作为**强制前置步骤**，顺序为 **server 先、client 后**。
-
-### CI 必过项 / 可选扩展 / 排查入口
-
-| 类别 | 内容 |
-| --- | --- |
-| **必过（阻断合并与发版）** | 双端构建成功；`npm run typecheck` 0 error；`npm --prefix server test` 44 例全过；健康检查 30 秒内 200；`scripts/smoke.ps1` 退出码 0（14/14） |
-| **可选扩展** | 每日定时（`ci.yml` 里的 `schedule` 注释块）；切换 runner 到 `windows-latest`；接入 Playwright 后跑 WebKit 与移动 viewport 组合（**仓库当前无 Playwright 配置，待确认**） |
-| **失败排查入口** | Health 失败看 `.ci/server.log` / `.ci/server.err`；冒烟失败看脚本打印的结果表（Result / Code / Expect / Detail）与退出码；CI 上这两处日志会作为 `ci-logs` artifact 上传 |
 
 ---
 
-## 环境差异（待确认）
+## 我刻意不做的
 
-- 仓库 `engines` 要求 **Node >= 20**；本机开发环境实测 **Node 26.9.0 / npm 11.19.1**。
-- CI 默认使用 **Node 22（LTS）**。若要与开发机完全一致，把 `ci.yml` 里的 `node-version` 改成 `26` —— 该版本在 GitHub 托管 runner 上是否已提供**待确认**，未确认前保持 22。
+明确划出不做的范围，比含糊地"以后再说"更诚实：
+
+| 不做 | 原因 |
+| --- | --- |
+| **iOS** | 需 macOS + 苹果开发者账号；平台差异与可复用部分已列在 [docs/iOS-预案.md](docs/iOS-预案.md) |
+| **多用户 / 登录 / 鉴权** | 单机自用定位：数据不出本机。要做公网或多用户，鉴权是前置条件，不在当前范围 |
+| **云同步 / 账号体系** | 同上；电脑 ↔ 手机的数据迁移是已知欠账（整库导出/导入已可用） |
+| **埋点与上报** | 当前无任何网络上报；代价是计时开始/完成、通知触发、前台服务启动这几类节点出问题只能靠人工回归 |
+| **公网 Demo** | 应用无鉴权，公开实例等于公开数据；用截图与真机演示替代 |
+
+## 版权与数据
+
+- 仓库**不含**雅思真题音频与 PDF 原件；`英语雅思听力/` 等素材目录已在 `.gitignore` 中。
+- 安装包不内置整册音频，只保留 1–2 册样例元数据；音频由使用者本地导入或按册下载。
+- 应用无账号、无服务端上报，习惯/跑步/成绩数据只存在本机（网页形态在 `server/data`，App 形态在应用私有目录）。
+
+## 文档地图
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/benchmarks.md](docs/benchmarks.md) | 实测数据表与复现命令 |
+| [docs/优化落地-2026-11-21.md](docs/优化落地-2026-11-21.md) | 计时状态机、精确闹钟、中英双向词典 |
+| [docs/全面测试优化落地-2026-11-24.md](docs/全面测试优化落地-2026-11-24.md) | 第四轮真机测试的问题与修复 |
+| [docs/答案页普查与题库分层.md](docs/答案页普查与题库分层.md) | 72 套真题的答案护栏 |
+| [docs/雅思音频分发方案.md](docs/雅思音频分发方案.md) | 音频按册下载与导入 |
+| [docs/UI-方案-融合版.md](docs/UI-方案-融合版.md) | iOS 风格界面规范与验收 |
+| [docs/README.md](docs/README.md) | 全部文档索引 |
+
+## 已知欠账
+
+- iOS 工程与签名（`docs/iOS-预案.md` 已列成本与可复用部分）；
+- 跑步实时页在长距离下的分段性能；
+- 电脑 ↔ 手机数据迁移；
+- 计时 / 通知 / 前台服务四个关键节点的埋点；
+- 冷启动「首帧 → 数据就绪」耗时尚未重测并优化（历史记录 7–10 s）。
+
+---
+
+<sub>个人项目，非商业分发。题库与音频版权归原权利人，仓库不含受版权保护的原始素材。</sub>
