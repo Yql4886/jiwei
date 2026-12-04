@@ -21,6 +21,23 @@ function paperDir(book: number, test: number): string {
   return fileURLToPath(new URL(`book-${String(book).padStart(2, '0')}/test-${test}/`, PAPERS_DIR));
 }
 
+/**
+ * 页面扫描图是否随仓库分发。
+ *
+ * 答案是**否**：`*.jpg` 是剑桥真题的版权扫描页，已在 `.gitignore` 里排除，
+ * 原始图由 `scripts/prepare-ielts-papers.py` 从本地 PDF 生成。
+ * 所以「图片在磁盘上」这条断言只在**本地有素材**时生效；CI 上明确跳过并打印原因，
+ * 而不是静默通过——否则本地删了图也发现不了。
+ * 需要强制模拟「素材未就位」时：`JIWEI_PAPERS_NO_IMAGES=1 npm --prefix server test`
+ */
+const PAGE_ASSETS_PRESENT = (() => {
+  if (process.env.JIWEI_PAPERS_NO_IMAGES === '1') return false;
+  const first = IELTS_PAPERS[0];
+  if (!first) return false;
+  const dir = paperDir(first.paper.book, first.paper.test);
+  return first.paper.pages.some((page) => existsSync(dir + page.file));
+})();
+
 describe('雅思真题题库数据', () => {
   it('72 套、id 唯一、题量统一为 40', () => {
     expect(IELTS_PAPERS).toHaveLength(72);
@@ -53,7 +70,16 @@ describe('雅思真题题库数据', () => {
     }
   });
 
-  it('页面图片真的在磁盘上', () => {
+  it('页面图片真的在磁盘上（素材未随仓库分发时跳过）', (ctx) => {
+    if (!PAGE_ASSETS_PRESENT) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        '[ielts-data] 未检测到页面扫描图，跳过「图片在磁盘上」检查。' +
+          '仓库不含版权扫描页，CI 属预期；本地请先跑 scripts/prepare-ielts-papers.py。',
+      );
+      ctx.skip();
+      return;
+    }
     const missing: string[] = [];
     for (const { paper } of IELTS_PAPERS) {
       const dir = paperDir(paper.book, paper.test);
