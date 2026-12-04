@@ -1,5 +1,7 @@
 # Jiwei (积微)
 
+[![CI](https://github.com/Yql4886/jiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/Yql4886/jiwei/actions/workflows/ci.yml)
+
 > *"Ji wei zhe su cheng"* — 「能积微者速成」, from Xunzi: **whoever accumulates the small things succeeds fast.**
 
 **An offline-first personal productivity app**: focus timer (pomodoro), habit check-ins, outdoor running, and English exam prep

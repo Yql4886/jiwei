@@ -30,7 +30,8 @@
 | App 内后端单测 | **10 例通过 / 1 文件 / 3.4 s** | 同上（会一起跑） |
 | 合计 | **140 例全过，0 失败** | |
 | 类型检查 | **0 error**（server + client 双端） | `npm run typecheck` |
-| 生产冒烟 | 14 项（退出码 = 失败项数） | `powershell -File scripts\smoke.ps1`（本轮未跑，历史记录 14/14） |
+| 生产冒烟 | **14/14 通过**（退出码 = 失败项数） | `powershell -File scripts\smoke.ps1` |
+| GitHub Actions CI | **首次全绿：6 步全过，214 s**（2026-12-04，run 47329239171；含健康检查与 14 项冒烟） | push 到 `main` |
 | 计时状态机断言 | 22 项（不需要浏览器） | `scripts/verify-timer-machine.mts`（本轮未跑） |
 
 题库相关的硬断言也在单测里：**72 套 / 18 本真题全部可判分**（剑 4–21，剑 12 套号为 Test 5–8）。

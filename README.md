@@ -1,5 +1,8 @@
 # 积微 · jiwei
 
+[![CI](https://github.com/Yql4886/jiwei/actions/workflows/ci.yml/badge.svg)](https://github.com/Yql4886/jiwei/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yql4886/jiwei)](https://github.com/Yql4886/jiwei/releases)
+
 > 积微成著。*《荀子·强国》：「能积微者速成。」*
 
 **一个离线优先的个人效率 App**：专注计时（番茄钟）＋ 习惯打卡 ＋ 户外跑步 ＋ 英语备考（词典 / 四六级 / 雅思真题）。
